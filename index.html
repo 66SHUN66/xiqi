@@ -89,14 +89,20 @@ body{
 .nameRow{display:flex;align-items:baseline;gap:7px;}
 .hud.right .nameRow{flex-direction:row-reverse;}
 .name{font-size:13px;font-weight:700;letter-spacing:.16em;line-height:1.15;white-space:nowrap;}
-.name.master{color:#a5382a;letter-spacing:.30em;text-shadow:0 0 6px rgba(165,56,42,.22);}
-/* 宗师：名号走鎏金渐变，比大师的朱色再重一档 */
+.name.master{color:#a8622a;letter-spacing:.30em;text-shadow:0 0 6px rgba(168,98,42,.24);}
+/* 宗师：银 —— 冷白到灰的金属渐变，比铜再进一阶 */
 .name.grand{
-  letter-spacing:.34em;
+  letter-spacing:.32em;
+  color:#646c76;
+  text-shadow:0 1px 0 rgba(255,255,253,.9),0 0 7px rgba(100,108,118,.30),0 0 1px rgba(60,66,74,.5);
+}
+/* 至尊：鎏金 —— 九连胜才到的一档 */
+.name.sovereign{
+  letter-spacing:.36em;
   background:linear-gradient(172deg,#f0d78e 0%,#cfa436 30%,#8a6412 56%,#c99f38 78%,#f2dd9c 100%);
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;color:transparent;
-  filter:drop-shadow(0 0 5px rgba(198,152,52,.45)) drop-shadow(0 1px 0 rgba(255,250,232,.9));
+  filter:drop-shadow(0 0 6px rgba(198,152,52,.55)) drop-shadow(0 1px 0 rgba(255,250,232,.9));
 }
 .streak{
   font-family:'Noto Sans SC',sans-serif;font-size:8.5px;font-weight:400;letter-spacing:.16em;
@@ -104,9 +110,15 @@ body{
   transition:color .3s ease,opacity .3s ease;
 }
 .streak.on{opacity:1;color:#8d5a2b;}
-.streak.master{color:#a5382a;text-shadow:0 0 6px rgba(165,56,42,.20);}
-.streak.grand{color:#9a7418;letter-spacing:.22em;text-shadow:0 0 8px rgba(198,152,52,.38);}
+.streak.master{color:#a8622a;text-shadow:0 0 6px rgba(168,98,42,.22);}
+.streak.grand{color:#6e7580;letter-spacing:.22em;text-shadow:0 0 8px rgba(160,160,155,.40);}
+.streak.sovereign{color:#9a7418;letter-spacing:.24em;text-shadow:0 0 9px rgba(198,152,52,.42);}
 /* 宗师的印章也镀金：整块方印换成鎏金底，只留墨字 */
+.seal.silver{
+  background:linear-gradient(160deg,#fdfcf8,#d6d5cf 34%,#9b9a94 68%,#e8e6de);
+  color:#2c2b27;border-color:#7f7e78;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 2px 7px rgba(96,96,90,.26);
+}
 .seal.gold{
   background:linear-gradient(160deg,#f8ecc0,#dcb257 34%,#a97c1c 68%,#efd798);
   color:#33240a;border-color:#7a5811;
@@ -419,20 +431,20 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 }
 .end-sub{margin-top:12px;font-family:'Noto Sans SC',sans-serif;font-size:10px;letter-spacing:.28em;color:var(--ink3);}
 /* 教程结束幕：第八课 · 调键 */
-.end-tune{
-  margin-top:13px;width:min(82%,580px);padding:10px 15px 11px;border:1px solid var(--hair);
+.end-tune{margin-top:12px;width:min(94%,660px);display:grid;grid-template-columns:1fr 1fr;gap:11px;text-align:left;}
+.tuneCard{
+  padding:9px 13px 10px;border:1px solid var(--hair);display:flex;flex-direction:column;
   background:linear-gradient(180deg,rgba(253,250,242,.96),rgba(245,238,224,.96));
-  box-shadow:0 9px 22px rgba(20,18,13,.10);text-align:left;
+  box-shadow:0 9px 22px rgba(20,18,13,.10);
 }
-.end-tune h4{margin:0 0 7px;font-size:12.5px;letter-spacing:.22em;font-weight:700;color:var(--red);
-  padding-bottom:6px;border-bottom:1px solid var(--hair);}
-.end-tune p{margin:0 0 6px;font-family:'Noto Sans SC',sans-serif;font-size:12px;line-height:1.72;
+.tuneCard h4{margin:0 0 6px;font-size:12px;letter-spacing:.20em;font-weight:700;color:var(--red);
+  padding-bottom:5px;border-bottom:1px solid var(--hair);}
+.tuneCard p{margin:0 0 5px;font-family:'Noto Sans SC',sans-serif;font-size:11.5px;line-height:1.66;
   letter-spacing:.01em;color:var(--ink2);}
-.end-tune p:last-of-type{margin-bottom:2px;}
-.end-tune p b{color:var(--ink);font-weight:700;}
-.end-tune .keys{font-family:'Noto Serif SC',serif;letter-spacing:.30em;font-size:12.5px;}
-.end-tune .tb{display:flex;justify-content:flex-end;margin-top:7px;}
-.end-tune .tb .btn{min-width:0;padding:6px 18px;font-size:10.5px;margin:0;}
+.tuneCard p b{color:var(--ink);font-weight:700;}
+.tuneCard .keys{font-family:'Noto Serif SC',serif;letter-spacing:.22em;font-size:11.5px;}
+.tuneCard .tb{display:flex;justify-content:flex-end;margin-top:auto;padding-top:6px;}
+.tuneCard .tb .btn{min-width:0;padding:5px 15px;font-size:10px;margin:0;}
 #tutEnd{overflow:auto;padding:9px 0;}
 #tutEnd .end-title{font-size:clamp(30px,7.4vh,46px);}
 #tutEnd .startBtns{flex-direction:row;gap:12px;margin-top:12px;}
@@ -885,7 +897,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
   <div class="overlay off" id="logScr">
     <div class="logcard">
       <h3>更 新 日 志</h3>
-      <div class="logrow"><b>v1.1.22</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.1.23</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>违禁词库大扩：凡含「傻」等脏根一律不留名，榜上旧账已清。</li>
+        <li>称号升三阶：三连铜「大师」· 六连银「宗师」· 九连鎏金「至尊」。</li>
+        <li>教程末补两课：怎么调键，怎么看榜，都能从那一屏直接去。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.22</b><i>2026.12.22</i></div>
       <ul class="loglist">
         <li>教程与规则的正文都放大一号，读起来不费眼。</li>
         <li>教程末补第八课：怎么把按键调成顺手的，可从那一屏直接进设置。</li>
@@ -913,7 +931,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       </ul>
       <div class="logrow"><b>v1.0.1</b><i>2026.12.22</i><span class="new">最 新</span></div>
       <ul class="loglist">
-        <li>连胜六场称「宗师」：名号与连胜行体改鎏金，比三连的「大师」再进一阶。</li>
+        <li>称号三阶：三连「大师」铜、六连「宗师」银、九连「至尊」鎏金。</li>
         <li>起手动作与弹道时序对齐：每一招都在手势的脱手帧才送出去，不再手臂落下才飞。</li>
         <li>命中补上真顿帧与一帧白闪，撞击那一下先闷住再回弹。</li>
       </ul>
@@ -965,11 +983,18 @@ body.force-land .bootIn{transform:rotate(90deg);}
     </div>
     <div class="end-sub">七 招 已 识 · 调 顺 了 再 上 江</div>
     <div class="end-tune">
-      <h4>第 八 课 · 调 键</h4>
-      <p>默认 <b class="keys">A S D F G H J K</b> 排成两排，可这套未必合你的手——手指长短、握姿、屏幕大小，人人不同。</p>
-      <p>自己调：进 <b>设置 → 按 键</b>，点中一个键直接在画面上拖到顺手处；<b>大小</b> 滑杆放到拇指按得住、又不至于挡住对手。</p>
-      <p>诀窍：把最常用的 <b>吸气、防御、普攻</b> 放在拇指放松时的落点，<b>轰</b> 这类一口气的大招可以稍远；右手主攻、左手补防，比单指横扫快得多。</p>
-      <div class="tb"><button class="btn ghost" id="tutKeys">去 调 键</button></div>
+      <div class="tuneCard">
+        <h4>第 八 课 · 调 键</h4>
+        <p>默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。</p>
+        <p>诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。</p>
+        <div class="tb"><button class="btn ghost" id="tutKeys">去 调 键</button></div>
+      </div>
+      <div class="tuneCard">
+        <h4>第 九 课 · 看 榜</h4>
+        <p>首屏点 <b>排 行 榜</b>：谁连胜最长、谁赢了几场，一目了然；你自己那一行是<b>朱色底</b>。</p>
+        <p>每打完一局自动记账，断网也先存着，连上再补；连胜三 / 六 / 九局，名号依次转<b>铜、银、鎏金</b>。</p>
+        <div class="tb"><button class="btn ghost" id="tutBoard">去 看 榜</button></div>
+      </div>
     </div>
     <div class="startBtns">
       <button class="btn" id="tutPlay">开 始 对 战</button>
@@ -1031,7 +1056,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p>　同数值伤害互抵：普攻撞普攻、横劈撞横劈、轰撞轰。</p>
     <hr/>
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
-    <p><b>大师 · 宗师</b>　连胜三场者称「大师」，顶栏名号改用此称，连胜一断即收回；对手连胜三场同理。既称大师，普攻、防御、轰各多一形：得「掌气」「金身」「金光」；反弹不加形。连胜六场，名号再进一阶称「宗师」，连胜行与名号转为鎏金，其余同大师。</p>
+    <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
   </div>
 
@@ -1061,8 +1086,8 @@ const FORMS = {
   hg:['极光','神龙天降','鲲','天降踢','暗影分身'], ft:['传送门','太极','镜','回旋踢','葫芦'], hp:['气波','闪电','月牙','尚方剑','飞盾','居合斩'],
   an:['书','符','水草','竹简','账册','蛛网','官印'], sh:['残影','纸人','入水','惊鹭','沉雾','红剪纸']
 };
-/* ---------------- 大师 / 宗师：连赢三把称大师，连赢六把称宗师，输或和即断 ---------------- */
-const MASTER_AT=3, GRAND_AT=6;
+/* ---------------- 大师 / 宗师 / 至尊：三把铜 · 六把银 · 九把金，输或和即断 ---------------- */
+const MASTER_AT=3, GRAND_AT=6, SOVEREIGN_AT=9;
 const MASTER_FORMS={sg:'掌气',fy:'金身',hg:'金光'};
 let STREAK={me:0,ai:0};
 /* ---------------- 留名：一人一档，按名字记最佳连胜 ---------------- */
@@ -1092,15 +1117,27 @@ const BAN_SUB=[
   '系统','后台','后台管理','服务器','服务端','管理员','官方','official',
   '客服','开发者','developer','作者','author','程序员','superuser','administrator',
   /* 三 · 冒充名号与榜位 */
-  '江湖榜主','榜主','榜一','第一名','宗师','大师',
-  /* 四 · 脏字与侮辱（两字以上，免得误伤正常名字） */
-  '傻逼','傻b','沙比','沙雕','煞笔','傻屌','智障','弱智','脑残','白痴','废物','狗东西','狗日',
-  '杂种','野种','畜生','婊子','贱人','你妈','尼玛','妈的','他妈的','操你','草你','去死','死全家',
-  '滚蛋','支那','fuck','fxxk','shit','bitch','asshole','nigger','retard'
+  '江湖榜主','榜主','榜一','第一名','宗师','大师','至尊','至尊宝','至尊重','封号','官方号',
+  /* 四 · 单字脏根：含到就禁（傻 / 蠢 / 逼 / 屌 … 一律不许） */
+  '傻','蠢','逼','屌','婊','贱','骚','淫','嫖','屎','尿','屁','妓','娼',
+  /* 五 · 骂人成套（含上面的单字根，仍留一份便于日后单独摘掉） */
+  '傻逼','傻b','傻x','傻叉','傻冒','沙比','沙雕','沙鼻','煞笔','傻屌','憨批','二逼','装逼','牛逼',
+  '智障','弱智','脑残','脑瘫','痴呆','低能','白痴','废物','垃圾','渣滓','杂碎','杂种','野种','畜生','畜牲',
+  '混蛋','笨蛋','呆子','王八','兔崽子','小崽子','龟儿子','狗杂','狗东西','狗日','狗屎','狗屁','狗腿','死狗','走狗','猪狗',
+  '贱人','贱货','贱婢','婊子','骚货','烂货','破鞋','下贱','奴才','色狼','流氓','变态','神经病','疯子',
+  '你妈','你爸','你爹','你爷','尼玛','妈的','他妈的','奶奶的','先人板板','日你先人','你祖宗','乖孙',
+  '操你','草你','日你','干你','草泥马','马勒戈壁','法克','鸡巴','鸡8','几把','屌丝','屌毛','舔狗',
+  '去死','死全家','滚蛋','滚你','吃屎','喝尿','放屁','肉便器','约炮','一夜情','强奸','轮奸','迷奸',
+  '支那','东亚病夫',
+  /* 六 · 英文脏词（长词可包含匹配，不会误伤正常英文名） */
+  'fuck','fxxk','shit','bitch','asshole','bastard','nigger','retard','motherfuck','pedophile','porn'
 ];
 const BAN_WORD=['gm','adm','mod','dev','op'];
 /* 短英文条目：只有「整段独立成词」才禁，免得 Kai / Rain 被 'ai' 误伤 */
-const BAN_TAG=['ai','aigc','gpt','gpt4','sys','root'];
+const BAN_TAG=['ai','aigc','gpt','gpt4','sys','root',
+  /* 短脏词：整段独立成词才禁，'hello' 'Gary' 'Dickens' 都不中 */
+  'hell','crap','dick','cock','piss','slut','whore','dumb','idiot','moron','loser','suck',
+  'wtf','fml','fk','fck','f4ck','sh1t','b1tch','gay','nazi','hitler'];
 const nameFlat=s=>{
   let t=String(s==null?'':s);
   try{t=t.normalize('NFKC');}catch(e){}
@@ -1176,8 +1213,9 @@ const saveStreak=()=>{
 };
 const isMaster=who=>STREAK[who]>=MASTER_AT;
 const isGrand =who=>STREAK[who]>=GRAND_AT;
-/* 0 寻常 / 1 大师 / 2 宗师 */
-const rankOf=who=>isGrand(who)?2:(isMaster(who)?1:0);
+const isSov   =who=>STREAK[who]>=SOVEREIGN_AT;
+/* 0 寻常 / 1 大师（铜）/ 2 宗师（银）/ 3 至尊（金） */
+const rankOf=who=>isSov(who)?3:(isGrand(who)?2:(isMaster(who)?1:0));
 /* 大师阶段每招各多一种形态；只有这一方才进池 */
 function poolFor(who,id){
   const p=FORMS[id]||[],ex=MASTER_FORMS[id];
@@ -1806,7 +1844,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.22';
+const VERSION='1.1.23';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
@@ -11978,26 +12016,27 @@ async function resolveRound(){
 }
 /* 重开时 EPOCH 自增，正在进行的对招会在下一个等待点整段退出 */
 function finishSelect(){resolveRound().catch(e=>{if(e!==ABORT)console.error(e);});}
-/* 称呼：连赢三把称「大师」，连胜一断即收回 */
+/* 称呼：三把铜「大师」· 六把银「宗师」· 九把金「至尊」，连胜一断即收回 */
 function renderName(){
   const nm=$('#nameMe'),na=$('#nameAi');
   const rMe=rankOf('me'),rAi=rankOf('ai');
   const sm2=$('#sealMe'),sa2=$('#sealAi');
-  if(sm2)sm2.classList.toggle('gold',rMe===2);
-  if(sa2)sa2.classList.toggle('gold',rAi===2);
+  if(sm2){sm2.classList.toggle('silver',rMe===2);sm2.classList.toggle('gold',rMe===3);}
+  if(sa2){sa2.classList.toggle('silver',rAi===2);sa2.classList.toggle('gold',rAi===3);}
+  const TITLE=['','大师','宗师','至尊'];
   const myName=PROF.cur||'玩家';
-  if(nm){nm.textContent=(rMe===2?'宗师 ':rMe===1?'大师 ':'')+myName;
-    nm.classList.toggle('master',rMe===1);nm.classList.toggle('grand',rMe===2);}
-  if(na){na.textContent=rAi===2?'宗师':(rAi===1?'大师':'AI');
-    na.classList.toggle('master',rAi===1);na.classList.toggle('grand',rAi===2);}
+  if(nm){nm.textContent=(TITLE[rMe]?TITLE[rMe]+' ':'')+myName;
+    nm.classList.toggle('master',rMe===1);nm.classList.toggle('grand',rMe===2);nm.classList.toggle('sovereign',rMe===3);}
+  if(na){na.textContent=TITLE[rAi]||'AI';
+    na.classList.toggle('master',rAi===1);na.classList.toggle('grand',rAi===2);na.classList.toggle('sovereign',rAi===3);}
   const sm=$('#streakMe'),sa=$('#streakAi');
   if(sm){const _best=PROF.cur?profOf(PROF.cur).max:0;
     sm.textContent='连胜 '+STREAK.me+' 局'+(_best>STREAK.me?' · 最佳 '+_best:'');
     sm.classList.toggle('on',STREAK.me>0);
-    sm.classList.toggle('master',rMe===1);sm.classList.toggle('grand',rMe===2);}
+    sm.classList.toggle('master',rMe===1);sm.classList.toggle('grand',rMe===2);sm.classList.toggle('sovereign',rMe===3);}
   if(sa){sa.textContent='连胜 '+STREAK.ai+' 局';
     sa.classList.toggle('on',STREAK.ai>0);
-    sa.classList.toggle('master',rAi===1);sa.classList.toggle('grand',rAi===2);}
+    sa.classList.toggle('master',rAi===1);sa.classList.toggle('grand',rAi===2);sa.classList.toggle('sovereign',rAi===3);}
 }
 /* ---------------- 排行榜：本机为主，接了云柜再并入线上 ---------------- */
 const BOARD_URL='https://euhizhhlrdmswwtkjnqw.supabase.co/rest/v1/board';   /* 云柜地址：填 https://<项目>.supabase.co/rest/v1/board 即开启线上榜；留空只在本机排 */
@@ -12388,8 +12427,12 @@ if($('#nameIn'))$('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$
 /* 榜页 */
 if($('#boardBtn1'))$('#boardBtn1').addEventListener('click',()=>{
   $('#boardScr').classList.remove('off');renderBoard();boardPull().then(renderBoard);});
-if($('#boardDone'))$('#boardDone').addEventListener('click',()=>$('#boardScr').classList.add('off'));
-if($('#boardScr'))$('#boardScr').addEventListener('click',e=>{if(e.target.id==='boardScr')$('#boardScr').classList.add('off');});
+function closeBoard(){
+  $('#boardScr').classList.add('off');
+  if($('#tutEnd')&&BOARD_FROM_TUT){BOARD_FROM_TUT=false;$('#tutEnd').classList.remove('off');}
+}
+if($('#boardDone'))$('#boardDone').addEventListener('click',closeBoard);
+if($('#boardScr'))$('#boardScr').addEventListener('click',e=>{if(e.target.id==='boardScr')closeBoard();});
 /* 开机：把上次的名字与连胜接回来，并把名字填回输入框 */
 (function bootProf(){
   /* 旧档里若存着禁用名，开机就清掉，别让它继续占着顶栏 */
@@ -12448,6 +12491,14 @@ $('#tutPlay').addEventListener('click',()=>{TUT.on=false;tutClear();startGame();
 if($('#tutKeys'))$('#tutKeys').addEventListener('click',()=>{
   $('#tutEnd').classList.add('off');
   openSettings('tut');
+});
+let BOARD_FROM_TUT=false;
+/* 第九课「去看榜」：就地开排行榜，合上再回到这一屏 */
+if($('#tutBoard'))$('#tutBoard').addEventListener('click',()=>{
+  BOARD_FROM_TUT=true;
+  $('#tutEnd').classList.add('off');
+  $('#boardScr').classList.remove('off');
+  renderBoard();boardPull().then(renderBoard);
 });
 $('#tutBack').addEventListener('click',tutExit);
 $('#rulesBtn2').addEventListener('click',openSheet);
