@@ -866,7 +866,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
   <div class="overlay off" id="logScr">
     <div class="logcard">
       <h3>更 新 日 志</h3>
-      <div class="logrow"><b>v1.1.19</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.1.20</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>受保护的名字各有各的口令，答错退回重报；新增一个占名位。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.19</b><i>2026.12.22</i></div>
       <ul class="loglist">
         <li>纸纹那一层换成普通叠加：墨色浓淡分毫不动，合成器却不必逐像素读背底，实测 35→50 帧。</li>
         <li>中央水印烘成一张实测大小的图；雾带的渐变与折线也跨帧复用，不再逐帧重算。</li>
@@ -1101,11 +1105,12 @@ function showNameWarn(msg,which){
   if(w){w.textContent=txt;w.classList.toggle('on',!!txt);}
   if(i){i.classList.toggle('bad',!!txt);if(txt){i.classList.remove('bad');void i.offsetWidth;i.classList.add('bad');i.focus();}}
 }
-const NAME_LOCK={'shun':1,'顺':1}, NAME_CODE='6666';
+/* 占名口令：一个名字一支口令，各认各的 */
+const NAME_PASS={'shun':'6666','顺':'6666','shuan':'0115'};
 const NAME_KEYWARN='你 很 勇 哦';
+const nameKey=raw=>nameFlat(raw).replace(/[\s·・.\-_]/g,'');
 function nameLocked(raw){
-  const k=nameFlat(raw).replace(/[\s·・.\-_]/g,'');
-  return !!NAME_LOCK[k];
+  return !!NAME_PASS[nameKey(raw)];
 }
 /* 名字过一遍规矩：返回 '' 表示可用，否则返回该报的话 */
 function nameCheck(raw){
@@ -1766,7 +1771,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.19';
+const VERSION='1.1.20';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
@@ -12205,7 +12210,8 @@ function verClose(){
 function verCommit(){
   const i=$('#verIn'),w=$('#verWarn');
   const v=String(i?i.value:'').replace(/\D/g,'');
-  if(v===NAME_CODE){
+  const pass=NAME_PASS[nameKey(PENDN||'')];
+  if(v&&pass&&v===pass){
     enterPlayer(PENDN||'',true);
     saveNameToInputs();
     $('#nameScr').classList.add('off');
