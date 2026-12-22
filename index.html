@@ -866,7 +866,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
   <div class="overlay off" id="logScr">
     <div class="logcard">
       <h3>更 新 日 志</h3>
-      <div class="logrow"><b>v1.1.20</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.1.21</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>排行榜改按连胜、胜场、场次的次序排，名次不再看胜率。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.20</b><i>2026.12.22</i></div>
       <ul class="loglist">
         <li>受保护的名字各有各的口令，答错退回重报；新增一个占名位。</li>
       </ul>
@@ -1771,7 +1775,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.20';
+const VERSION='1.1.21';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
@@ -11999,20 +12003,20 @@ function boardRows(){
     a.g+=(o.games|0);a.w+=(o.wins|0);a.d+=(o.d|0);a.ail=Math.max(a.ail,o.ail|0);return a;
   },{g:0,w:0,d:0,ail:0});
   m.set('AI',{n:'AI',max:sum.ail,games:sum.g,wins:Math.max(0,sum.g-sum.w-sum.d),ai:true,me:false});
-  /* 排名：连胜 → 胜率 → 场次 → 名字首字母（拼音序） */
-  const bdRate=o=>o.games>0?o.wins/o.games:-1;
+  /* 排名：最佳连胜 → 总胜场 → 总场次 → 名字（拼音序） */
   return Array.from(m.values()).sort((a,b)=>
-    b.max-a.max || bdRate(b)-bdRate(a) || b.games-a.games || BD_COLL.compare(a.n,b.n));
+    b.max-a.max || (b.wins|0)-(a.wins|0) || b.games-a.games || BD_COLL.compare(a.n,b.n));
 }
 function renderBoard(){
   const el=document.getElementById('bdList');if(!el)return;
   const rows=boardRows();
   const humans=rows.filter(o=>!o.ai).length;
   el.innerHTML=rows.length
-    ? '<div class="bdRow hd"><div class="rk">序</div><div class="nm">名</div><div class="num">最佳连胜</div><div class="num">场次</div><div class="num">胜</div><div class="num">胜率</div></div>'
+    ? '<div class="bdRow hd"><div class="rk">序</div><div class="nm">名</div><div class="num">最佳连胜</div><div class="num">胜</div><div class="num">场次</div><div class="num">胜率</div></div>'
       + rows.slice(0,20).map((o,i)=>'<div class="bdRow'+(o.me?' me':'')+(o.ai?' ai':'')+'"><div class="rk">'+(i+1)+'</div>'
-        +'<div class="nm">'+bdEsc(o.n)+(o.ai?'<span class="aiTag">对 手</span>':'')+'</div><div class="num">'+o.max+'</div><div class="num">'+(o.games||'—')+'</div>'
+        +'<div class="nm">'+bdEsc(o.n)+(o.ai?'<span class="aiTag">对 手</span>':'')+'</div><div class="num">'+o.max+'</div>'
         +'<div class="num">'+(o.games?(o.wins|0):'—')+'</div>'
+        +'<div class="num">'+(o.games||'—')+'</div>'
         +'<div class="num">'+(o.games?Math.round(o.wins/o.games*100)+'%':'—')+'</div></div>').join('')
       + (humans?'':'<div class="bdEmpty">还 没 有 人 留 名</div>')
     : '<div class="bdEmpty">还 没 有 人 留 名</div>';
