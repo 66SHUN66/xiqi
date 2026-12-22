@@ -1,0 +1,31 @@
+name: bump
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bump.part2'
+      - '.github/workflows/bump.yml'
+permissions:
+  contents: write
+jobs:
+  bump:
+    if: "!contains(github.event.head_commit.message, 'v1.1.23:')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply patch
+        run: |
+          set -e
+          cat bump.part0 bump.part1 bump.part2 | tr -d '\n' | base64 -d | gunzip -c > /tmp/bump.patch
+          wc -c /tmp/bump.patch
+          git apply --whitespace=nowarn /tmp/bump.patch
+          grep -c "1.1.23" index.html
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name "66SHUN66"
+          git config user.email "359465532+66SHUN66@users.noreply.github.com"
+          git rm -q bump.part0 bump.part1 bump.part2 .github/workflows/probe.yml
+          git add index.html
+          git commit -q -m "v1.1.23: 违禁词扩容清榜，称号三阶铜银金，教程补看榜"
+          git push
