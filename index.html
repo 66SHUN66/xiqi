@@ -376,7 +376,7 @@ body.kb .skill .disc{transition:transform .16s ease;}
 /* ============ 新手教程：提示条 · 引流高亮 ============ */
 .tut{
   position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translate(-50%,-8px);
-  z-index:13;width:min(60%,486px);padding:8px 13px 9px;border:1px solid var(--hair);
+  z-index:13;width:min(66%,540px);padding:9px 15px 10px;border:1px solid var(--hair);
   background:linear-gradient(180deg,rgba(253,250,242,.97),rgba(245,238,222,.97));
   box-shadow:0 10px 26px rgba(20,18,13,.16);
   opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;
@@ -386,19 +386,19 @@ body.kb .skill .disc{transition:transform .16s ease;}
 @keyframes tutBlink{0%,100%{opacity:1}50%{opacity:.62}}
 .tut-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
   padding-bottom:5px;margin-bottom:6px;border-bottom:1px solid var(--hair);}
-.tut-head b{font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--red);}
+.tut-head b{font-size:12.5px;font-weight:700;letter-spacing:.22em;color:var(--red);}
 .tut-head button{border:0;background:none;padding:0;cursor:pointer;color:var(--ink3);
-  font-family:'Noto Sans SC',sans-serif;font-size:9.5px;letter-spacing:.18em;}
-.tut p{margin:0;font-family:'Noto Sans SC',sans-serif;font-size:11px;line-height:1.72;
+  font-family:'Noto Sans SC',sans-serif;font-size:10.5px;letter-spacing:.18em;}
+.tut p{margin:0;font-family:'Noto Sans SC',sans-serif;font-size:13.5px;line-height:1.7;
   letter-spacing:.01em;color:var(--ink2);}
 .tut p b{color:var(--ink);font-weight:700;}
 .tut p.shake{animation:tutShake .34s ease;}
 body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 .tut-foot{margin-top:5px;text-align:right;font-family:'Noto Sans SC',sans-serif;
-  font-size:8.5px;letter-spacing:.24em;color:var(--ink3);opacity:.85;}
+  font-size:9.5px;letter-spacing:.24em;color:var(--ink3);opacity:.85;}
 /* 时限条：写清逐回合收紧的时限，教程里常驻，不再被错过 */
 .tut-time{margin-top:6px;padding-top:5px;border-top:1px dashed var(--hair);
-  font-family:'Noto Sans SC',sans-serif;font-size:9px;line-height:1.5;
+  font-family:'Noto Sans SC',sans-serif;font-size:10.5px;line-height:1.55;
   letter-spacing:.06em;color:var(--ink3);}
 .tut-time b{color:var(--red);font-weight:700;letter-spacing:.08em;}
 .tut-time i{font-style:normal;color:var(--ink2);font-weight:700;}
@@ -418,6 +418,25 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
   background:var(--red);border-radius:2px;padding:3px 4px;transform:rotate(-6deg);
 }
 .end-sub{margin-top:12px;font-family:'Noto Sans SC',sans-serif;font-size:10px;letter-spacing:.28em;color:var(--ink3);}
+/* 教程结束幕：第八课 · 调键 */
+.end-tune{
+  margin-top:13px;width:min(82%,580px);padding:10px 15px 11px;border:1px solid var(--hair);
+  background:linear-gradient(180deg,rgba(253,250,242,.96),rgba(245,238,224,.96));
+  box-shadow:0 9px 22px rgba(20,18,13,.10);text-align:left;
+}
+.end-tune h4{margin:0 0 7px;font-size:12.5px;letter-spacing:.22em;font-weight:700;color:var(--red);
+  padding-bottom:6px;border-bottom:1px solid var(--hair);}
+.end-tune p{margin:0 0 6px;font-family:'Noto Sans SC',sans-serif;font-size:12px;line-height:1.72;
+  letter-spacing:.01em;color:var(--ink2);}
+.end-tune p:last-of-type{margin-bottom:2px;}
+.end-tune p b{color:var(--ink);font-weight:700;}
+.end-tune .keys{font-family:'Noto Serif SC',serif;letter-spacing:.30em;font-size:12.5px;}
+.end-tune .tb{display:flex;justify-content:flex-end;margin-top:7px;}
+.end-tune .tb .btn{min-width:0;padding:6px 18px;font-size:10.5px;margin:0;}
+#tutEnd{overflow:auto;padding:9px 0;}
+#tutEnd .end-title{font-size:clamp(30px,7.4vh,46px);}
+#tutEnd .startBtns{flex-direction:row;gap:12px;margin-top:12px;}
+#tutEnd .startBtns .btn{min-width:0;padding:9px 26px;}
 .end-stats{
   margin-top:24px;display:flex;gap:0;font-family:'Noto Sans SC',sans-serif;font-size:9.5px;
   letter-spacing:.14em;color:var(--ink3);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
@@ -553,7 +572,7 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 
 /* ============ 规则抽屉 ============ */
 .sheet{
-  position:absolute;right:0;top:0;bottom:0;width:min(80vw,430px);z-index:30;overflow:auto;
+  position:absolute;right:0;top:0;bottom:0;width:min(88vw,478px);z-index:30;overflow:auto;
   background:linear-gradient(180deg,var(--paper-hi),#f2ebda);border-left:1px solid var(--ink);
   padding:18px 20px calc(22px + env(safe-area-inset-bottom));
   transform:translateX(102%);transition:transform .32s cubic-bezier(.3,1,.4,1);
@@ -561,23 +580,23 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 }
 .sheet.on{transform:translateX(0);}
 .sheet h3{
-  margin:0 0 12px;font-size:13px;letter-spacing:.26em;font-weight:700;
+  margin:0 0 13px;font-size:15px;letter-spacing:.26em;font-weight:700;
   display:flex;justify-content:space-between;align-items:baseline;gap:10px;
   padding-bottom:9px;border-bottom:1px solid var(--hair);
 }
-.sheet h3 span{font-family:'Noto Sans SC',sans-serif;font-size:8.5px;letter-spacing:.14em;color:var(--ink3);font-weight:400;white-space:nowrap;}
-.sheet p{margin:0 0 8px;font-family:'Noto Sans SC',sans-serif;font-size:10.5px;font-weight:300;line-height:1.9;color:var(--ink2);letter-spacing:.02em;}
+.sheet h3 span{font-family:'Noto Sans SC',sans-serif;font-size:9.5px;letter-spacing:.14em;color:var(--ink3);font-weight:400;white-space:nowrap;}
+.sheet p{margin:0 0 9px;font-family:'Noto Sans SC',sans-serif;font-size:12.5px;font-weight:300;line-height:1.85;color:var(--ink2);letter-spacing:.02em;}
 .sheet p b{color:var(--ink);font-weight:500;}
 /* 规则页的按键图注：照甲板上真键的样子缩成模样，招名在圆内、金点在圆底 */
-.keyCap{margin:6px 0 9px!important;font-size:9px!important;color:var(--ink3)!important;letter-spacing:.1em!important;}
+.keyCap{margin:7px 0 10px!important;font-size:10px!important;color:var(--ink3)!important;letter-spacing:.1em!important;}
 .mvNote{display:flex;align-items:flex-start;gap:11px;margin:0 0 10px;}
 .mvNote .mk{
-  position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  position:relative;flex:0 0 auto;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(120% 120% at 32% 24%,#fffdf8 0%,#f3ecdb 52%,#e4d9c1 100%);
   border:1px solid rgba(20,18,13,.42);
   box-shadow:0 5px 12px rgba(46,34,16,.16),inset 0 -3px 7px rgba(20,18,13,.06),inset 0 2px 3px rgba(255,255,255,.95);
 }
-.mvNote .mk b{font-family:'Noto Serif SC',serif;font-size:10.5px;font-weight:700;line-height:1;letter-spacing:.02em;color:var(--ink);transform:translateY(-2.5px);}
+.mvNote .mk b{font-family:'Noto Serif SC',serif;font-size:11.5px;font-weight:700;line-height:1;letter-spacing:.02em;color:var(--ink);transform:translateY(-2.5px);}
 .mvNote .mk i{position:absolute;bottom:13%;display:flex;gap:3px;}
 .mvNote .mk i s{display:block;width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.85;}
 .mvNote p{margin:0!important;flex:1 1 auto;}
@@ -866,7 +885,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
   <div class="overlay off" id="logScr">
     <div class="logcard">
       <h3>更 新 日 志</h3>
-      <div class="logrow"><b>v1.1.21</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.1.22</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>教程与规则的正文都放大一号，读起来不费眼。</li>
+        <li>教程末补第八课：怎么把按键调成顺手的，可从那一屏直接进设置。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.21</b><i>2026.12.22</i></div>
       <ul class="loglist">
         <li>排行榜改按连胜、胜场、场次的次序排，名次不再看胜率。</li>
       </ul>
@@ -939,7 +963,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="end-title">教 程 已 毕</div>
       <div class="end-seal">通</div>
     </div>
-    <div class="end-sub">七 招 已 识 · 去 江 上 试 手</div>
+    <div class="end-sub">七 招 已 识 · 调 顺 了 再 上 江</div>
+    <div class="end-tune">
+      <h4>第 八 课 · 调 键</h4>
+      <p>默认 <b class="keys">A S D F G H J K</b> 排成两排，可这套未必合你的手——手指长短、握姿、屏幕大小，人人不同。</p>
+      <p>自己调：进 <b>设置 → 按 键</b>，点中一个键直接在画面上拖到顺手处；<b>大小</b> 滑杆放到拇指按得住、又不至于挡住对手。</p>
+      <p>诀窍：把最常用的 <b>吸气、防御、普攻</b> 放在拇指放松时的落点，<b>轰</b> 这类一口气的大招可以稍远；右手主攻、左手补防，比单指横扫快得多。</p>
+      <div class="tb"><button class="btn ghost" id="tutKeys">去 调 键</button></div>
+    </div>
     <div class="startBtns">
       <button class="btn" id="tutPlay">开 始 对 战</button>
       <button class="btn ghost" id="tutBack">返 回 首 屏</button>
@@ -1775,7 +1806,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.21';
+const VERSION='1.1.22';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
@@ -12281,6 +12312,7 @@ function closeSettings(){
   $('#setScr').classList.add('off');
   exitEdit();saveSettings();
   if(SET_FROM==='pause')$('#pauseScr').classList.remove('off');
+  else if(SET_FROM==='tut')$('#tutEnd').classList.remove('off');
 }
 /* 拖动改位置 */
 function fanRect(){return {width:fanMe.offsetWidth,height:fanMe.offsetHeight};}
@@ -12412,6 +12444,11 @@ $('#rulesBtn1').addEventListener('click',openSheet);
 $('#tutBtn').addEventListener('click',startTutorial);
 $('#tutQuit').addEventListener('click',tutExit);
 $('#tutPlay').addEventListener('click',()=>{TUT.on=false;tutClear();startGame();});
+/* 第八课「去调键」：从教程结束幕直接进设置，改完退回这一屏，别把人丢在首页 */
+if($('#tutKeys'))$('#tutKeys').addEventListener('click',()=>{
+  $('#tutEnd').classList.add('off');
+  openSettings('tut');
+});
 $('#tutBack').addEventListener('click',tutExit);
 $('#rulesBtn2').addEventListener('click',openSheet);
 $('#rulesBtn3').addEventListener('click',openSheet);
