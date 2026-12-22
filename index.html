@@ -1063,7 +1063,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.1.31</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.1.32</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>葫芦换成一窑五色：墨绿 / 朱漆 / 青瓷 / 琥珀 / 素白，每回摸出来的一只都不一样。</li>
+        <li>圆盾换了五种料：银 / 铜 / 铁 / 玉 / 木，纹样、包边、碎法各随其料；横劈甩出去的飞盾也跟着换料。</li>
+        <li>横劈的气波与月牙各抽一色：墨 / 朱砂 / 花青 / 藤黄 / 石绿，命中那一下的爆点同色。</li>
+        <li>钢琴彩蛋修好一处：普攻那颗键原先接的是个旧名字，根本没进琴；如今七颗键各归各音，且按下去就响，气不够、被封、已出手都不拦音。</li>
+        <li>琴音每个音延长到 1.2 倍，尾巴改成渐弱收——高次泛音先落，越到后面越暗。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.31</b><i>2026.12.22</i></div>
       <ul class="loglist">
         <li>音效整体加厚：每颗键按下去各有各的声音，吸气是一口气，防御是木栅，反弹是铁相击。</li>
         <li>打击、挥砍、护盾、爆裂都补了一层细节，同一下不再每次都一模一样。</li>
@@ -1254,8 +1262,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p class="keyCap">键样　圆内为招名，圆底金点即气耗（0 气无点）。</p>
     <div class="mvNote"><span class="mk"><b>吸气</b></span><p>0 气 · 气 +1，无伤害。形：莲华 / 圆辉 / 紫阵 / 星屑 / 篆轮。</p></div>
     <div class="mvNote"><span class="mk"><b>普攻</b><i><s></s></i></span><p>1 气 · 1 格伤害。形：火球 / 冰锥 / 手里剑 / 墨鸦 / 花镖。</p></div>
-    <div class="mvNote"><span class="mk"><b>防御</b></span><p>0 气 · 抵消 1 格伤害。形：土盾 / 水盾 / 火墙 / 风障 / 金钟罩 / 银盾。</p></div>
-    <div class="mvNote"><span class="mk"><b>反弹</b><i><s></s></i></span><p>1 气 · 对方总伤害恰为 1 格时，免伤并把 1 格原样送回。形：传送门 / 太极 / 镜 / 回旋踢 / 葫芦。</p></div>
+    <div class="mvNote"><span class="mk"><b>防御</b></span><p>0 气 · 抵消 1 格伤害。形：土盾 / 水盾 / 火墙 / 风障 / 金钟罩 / 盾（银 / 铜 / 铁 / 玉 / 木）。</p></div>
+    <div class="mvNote"><span class="mk"><b>反弹</b><i><s></s></i></span><p>1 气 · 对方总伤害恰为 1 格时，免伤并把 1 格原样送回。形：传送门 / 太极 / 镜 / 回旋踢 / 葫芦（墨绿 / 朱漆 / 青瓷 / 琥珀 / 素白）。</p></div>
     <div class="mvNote"><span class="mk"><b>安</b><i><s></s><s></s></i></span><p>2 气 · 全局仅一次；免一切伤害与效果（横劈除外），并封死对方本回合所出之招，该招整局不可再用。唯「吸气」例外：当回合那口气照得，只是往后不能再吸。形：书 / 符 / 水草 / 竹简 / 账册 / 蛛网 / 官印。</p></div>
     <div class="mvNote"><span class="mk"><b>横劈</b><i><s></s><s></s></i></span><p>2 气 · 1 格伤害，穿透「安」的免伤，且不可被封。形：气波 / 天雷 / 月牙 / 尚方剑 / 飞盾 / 居合斩。</p></div>
     <div class="mvNote"><span class="mk"><b>闪</b></span><p>0 气 · 全局仅一次；本回合一切来招落空，自己也不伤人、不涨气。形：残影 / 纸人 / 入水 / 惊鹭 / 沉雾 / 红剪纸。</p></div>
@@ -1306,7 +1314,7 @@ const MOVES = {
 };
 const FORMS = {
   sg:['火球','冰锥','手里剑','墨鸦','花镖'], xi:['莲华','圆辉','紫阵','星屑','篆轮'],
-  fy:['土盾','水盾','火墙','风障','金钟罩','银盾'],
+  fy:['土盾','水盾','火墙','风障','金钟罩','盾'],
   hg:['极光','神龙天降','鲲','天降踢','暗影分身'], ft:['传送门','太极','镜','回旋踢','葫芦'], hp:['气波','闪电','月牙','尚方剑','飞盾','居合斩'],
   an:['书','符','水草','竹简','账册','蛛网','官印'], sh:['残影','纸人','入水','惊鹭','沉雾','红剪纸']
 };
@@ -1503,6 +1511,83 @@ function rollKinds(){
 const rgb3=a=>a[0]+','+a[1]+','+a[2];
 const dragonPal=who=>DRAGON_SKIN[MATCHKIND[who].dg];
 const auroraPal=who=>AURORA_SKIN[MATCHKIND[who].au];
+
+/* #region 器物配色：葫芦釉色 / 盾牌材质 / 气刃墨色
+   都是现抽现用、不存盘：同一场里葫芦也会换釉、盾也会换料、气刃也会换色 */
+const pickSkin=a=>a[(Math.random()*a.length)|0];
+const zeroA=c=>c.replace(/[\d.]+\)$/,'0)');   /* 同色收成全透明 */
+/* 葫芦：一窑五色，每回摸出来的一只都不一样 */
+const GOURD_SKIN=[
+ {n:'墨绿',g:['rgba(96,116,98,.99)','rgba(56,76,64,.99)','rgba(24,36,32,.99)'],
+  hi:'rgba(196,214,196,.34)',ln:'rgba(14,22,20,.9)',tie:'rgba(158,44,34,.95)',
+  glow:['rgba(250,246,226,.92)','rgba(216,186,112,.42)']},
+ {n:'朱漆',g:['rgba(220,118,88,.99)','rgba(168,52,36,.99)','rgba(88,20,14,.99)'],
+  hi:'rgba(255,208,184,.36)',ln:'rgba(44,10,6,.9)',tie:'rgba(206,172,104,.95)',
+  glow:['rgba(255,242,218,.92)','rgba(232,142,82,.44)']},
+ {n:'青瓷',g:['rgba(202,228,222,.99)','rgba(126,178,172,.99)','rgba(60,108,106,.99)'],
+  hi:'rgba(252,255,253,.42)',ln:'rgba(26,54,54,.9)',tie:'rgba(96,58,40,.95)',
+  glow:['rgba(248,255,252,.92)','rgba(160,214,206,.44)']},
+ {n:'琥珀',g:['rgba(242,198,112,.99)','rgba(196,130,46,.99)','rgba(110,60,18,.99)'],
+  hi:'rgba(255,238,190,.38)',ln:'rgba(52,26,6,.9)',tie:'rgba(126,44,30,.95)',
+  glow:['rgba(255,248,218,.94)','rgba(234,178,86,.46)']},
+ {n:'素白',g:['rgba(252,250,244,.99)','rgba(216,210,198,.99)','rgba(148,142,130,.99)'],
+  hi:'rgba(255,255,255,.58)',ln:'rgba(48,46,42,.88)',tie:'rgba(58,98,140,.95)',
+  glow:['rgba(255,253,248,.94)','rgba(208,200,182,.42)']}
+];
+/* 盾：同一面圆盾，五种料——银、铜、铁、玉、木，各自有各自的纹与碎法 */
+const SHIELD_MAT=[
+ {n:'银盾',detail:'cloud',
+  g:['rgba(250,252,254,.97)','rgba(206,218,228,.97)','rgba(150,168,182,.96)','rgba(96,114,128,.95)'],
+  ln:'rgba(58,70,80,.92)',rim1:'rgba(238,244,248,.95)',rim2:'rgba(72,86,98,.75)',
+  stud:'rgba(244,248,251,.95)',pat:'rgba(84,100,112,.55)',
+  boss:['rgba(255,255,255,1)','rgba(214,226,234,.98)','rgba(126,144,158,.96)'],
+  hi:'rgba(255,255,255,.9)',arm:'rgba(196,208,216,.9)',
+  glow:['rgba(228,240,246,.50)','rgba(176,200,214,.22)','rgba(120,150,170,0)'],
+  frag:{c1:'rgba(244,250,253,.97)',c2:'rgba(116,138,154,.93)',cs:'rgba(58,70,80,.9)',splash:'rgba(214,230,238,1)'}},
+ {n:'铜盾',detail:'cloud',patina:1,
+  g:['rgba(248,220,158,.97)','rgba(216,168,92,.97)','rgba(160,110,48,.96)','rgba(96,62,26,.95)'],
+  ln:'rgba(54,32,10,.95)',rim1:'rgba(250,232,186,.95)',rim2:'rgba(92,60,24,.75)',
+  stud:'rgba(252,236,196,.95)',pat:'rgba(74,104,82,.60)',
+  boss:['rgba(255,246,218,1)','rgba(228,188,116,.98)','rgba(148,98,40,.96)'],
+  hi:'rgba(255,248,222,.88)',arm:'rgba(212,188,148,.85)',
+  glow:['rgba(242,216,166,.46)','rgba(198,154,88,.20)','rgba(120,84,34,0)'],
+  frag:{c1:'rgba(250,232,186,.97)',c2:'rgba(134,88,34,.93)',cs:'rgba(54,32,10,.9)',splash:'rgba(242,216,164,1)'}},
+ {n:'铁盾',detail:'hammer',
+  g:['rgba(160,162,160,.97)','rgba(108,110,110,.97)','rgba(66,68,70,.96)','rgba(30,32,34,.95)'],
+  ln:'rgba(14,16,18,.95)',rim1:'rgba(186,188,186,.90)',rim2:'rgba(18,20,22,.80)',
+  stud:'rgba(196,198,196,.95)',pat:'rgba(178,120,64,.72)',
+  boss:['rgba(202,204,202,1)','rgba(126,128,130,.98)','rgba(46,48,50,.96)'],
+  hi:'rgba(226,228,226,.70)',arm:'rgba(176,180,184,.85)',
+  glow:['rgba(186,190,192,.34)','rgba(132,136,140,.16)','rgba(62,66,70,0)'],
+  frag:{c1:'rgba(178,180,180,.97)',c2:'rgba(56,58,60,.93)',cs:'rgba(14,16,18,.9)',splash:'rgba(186,188,188,1)'}},
+ {n:'玉盾',detail:'jade',
+  g:['rgba(238,250,242,.97)','rgba(184,224,202,.97)','rgba(126,180,156,.96)','rgba(68,122,102,.95)'],
+  ln:'rgba(32,64,54,.92)',rim1:'rgba(246,252,244,.92)',rim2:'rgba(70,110,96,.75)',
+  stud:'rgba(250,254,248,.95)',pat:'rgba(52,106,88,.50)',
+  boss:['rgba(255,255,255,1)','rgba(208,240,222,.98)','rgba(112,168,142,.96)'],
+  hi:'rgba(255,255,255,.85)',arm:'rgba(176,214,196,.85)',
+  glow:['rgba(216,244,230,.46)','rgba(140,198,172,.20)','rgba(70,124,104,0)'],
+  frag:{c1:'rgba(238,252,244,.97)',c2:'rgba(104,160,136,.93)',cs:'rgba(32,64,54,.9)',splash:'rgba(216,244,228,1)'}},
+ {n:'木盾',detail:'grain',
+  g:['rgba(216,170,112,.97)','rgba(168,116,62,.97)','rgba(118,76,40,.96)','rgba(70,42,20,.95)'],
+  ln:'rgba(38,22,8,.95)',rim1:'rgba(150,152,152,.92)',rim2:'rgba(40,42,44,.80)',
+  stud:'rgba(176,178,178,.95)',pat:'rgba(88,56,24,.60)',
+  boss:['rgba(226,188,140,1)','rgba(172,124,70,.98)','rgba(94,56,24,.96)'],
+  hi:'rgba(248,226,190,.55)',arm:'rgba(198,178,150,.85)',
+  glow:['rgba(220,190,150,.34)','rgba(170,126,78,.16)','rgba(90,60,30,0)'],
+  frag:{c1:'rgba(214,170,116,.97)',c2:'rgba(110,70,34,.93)',cs:'rgba(38,22,8,.9)',splash:'rgba(206,168,116,1)'}}
+];
+/* 气刃：墨、朱砂、花青、藤黄、石绿——横劈的气波与月牙各抽各的色 */
+const EDGE_SKIN=[
+ {n:'墨',fill:'rgba(24,26,24,.94)',edge:'rgba(246,240,226,.80)',aura:'rgba(196,156,60,.90)'},
+ {n:'朱砂',fill:'rgba(178,46,34,.92)',edge:'rgba(255,226,204,.85)',aura:'rgba(226,120,80,.90)'},
+ {n:'花青',fill:'rgba(34,76,102,.92)',edge:'rgba(222,242,250,.82)',aura:'rgba(96,158,192,.90)'},
+ {n:'藤黄',fill:'rgba(206,160,52,.94)',edge:'rgba(255,246,214,.86)',aura:'rgba(196,146,44,.92)'},
+ {n:'石绿',fill:'rgba(46,98,78,.92)',edge:'rgba(222,246,232,.82)',aura:'rgba(226,190,96,.90)'}
+];
+let SHOT_EDGE=null;      /* 当前这一发气刃的色，命中爆点跟着它走 */
+// #endregion
+
 /* 每招形态：开局抽一套，此后每过八回合整套换一次；同一招双方形态互不相同 */
 const MATCHFORM={me:{},ai:{}};
 function rollForms(keepScene){
@@ -1941,7 +2026,7 @@ function noise(dur,opt,bus){
 }
 /* 钢琴彩蛋：开与不开都只在本局有效，不写进存档 */
 let PIANO=false;
-const PIANO_MAP={xi:523.25,pg:587.33,fy:659.25,an:698.46,hg:783.99,ft:880.00,hp:987.77};
+const PIANO_MAP={xi:523.25,sg:587.33,fy:659.25,an:698.46,hg:783.99,ft:880.00,hp:987.77};
 /* 一颗键按下去该有的声音：吸气是一口气，防御是木栅，反弹是铁相击…… */
 const KEYVOICE={
   xi:()=>{noise(.40,{type:'bandpass',freq:280,to:1600,q:1.1,vol:.052});tone(172,.32,'sine',.028,150);setTimeout(()=>noise(.20,{type:'lowpass',freq:900,to:300,q:.6,vol:.026}),150);},
@@ -1961,21 +2046,31 @@ function pianoNote(freq,vol){
     if(actx.state==='suspended')actx.resume();
     const t=actx.currentTime,bus=busNode('sfx')||actx.destination;
     const g=actx.createGain(),f=actx.createBiquadFilter();
+    const T=1.45*1.2;                       /* 每个音延长到 1.2 倍 */
+    const v=vol||.12;
+    const sus=Math.max(v*.56,.0004);        /* 落在弦上的那一档 */
+    const hold=T*.70;                       /* 前七成留着，后三成才收 */
     f.type='lowpass';
     f.frequency.setValueAtTime(freq*6.5,t);
-    f.frequency.exponentialRampToValueAtTime(Math.max(520,freq*1.5),t+1.0);
-    const v=vol||.12;
+    /* 越到后面滤得越暗：收尾是「弱下去」，不是被掐断 */
+    f.frequency.exponentialRampToValueAtTime(Math.max(900,freq*3.2),t+hold*.7);
+    f.frequency.exponentialRampToValueAtTime(Math.max(420,freq*1.15),t+T);
     g.gain.setValueAtTime(.0001,t);
-    g.gain.exponentialRampToValueAtTime(v,t+.007);
-    g.gain.exponentialRampToValueAtTime(.0001,t+1.45);
+    g.gain.exponentialRampToValueAtTime(v,t+.008);
+    g.gain.exponentialRampToValueAtTime(sus,t+.26);
+    g.gain.setValueAtTime(sus,t+hold);
+    g.gain.exponentialRampToValueAtTime(.0001,t+T);   /* 渐弱收尾 */
     [[1,1],[2,.32],[3,.15],[4.02,.075]].forEach(([m,amp])=>{
       const o=actx.createOscillator(),gg=actx.createGain();
       o.type=m===1?'triangle':'sine';
       o.frequency.value=freq*m;
       o.detune.value=(Math.random()-.5)*5;
-      gg.gain.value=amp;
+      /* 高次泛音落得更快：起音亮，尾音暖 */
+      gg.gain.setValueAtTime(amp,t);
+      gg.gain.exponentialRampToValueAtTime(Math.max(amp*(m>2?.10:.20),.0004),t+hold);
+      gg.gain.exponentialRampToValueAtTime(.0004,t+T);
       o.connect(gg);gg.connect(f);
-      o.start(t);o.stop(t+1.55);
+      o.start(t);o.stop(t+T+.15);
     });
     f.connect(g);g.connect(bus);
     const n=actx.createBufferSource();n.buffer=noiseBuf();
@@ -2133,7 +2228,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.31';
+const VERSION='1.1.32';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
@@ -2995,7 +3090,7 @@ function clipPose(name,p){
     }
     P.handR='palm';P.handL='palm';return P;
   }
-  if(name==='shieldUp'){              /* 银盾：把盾提到胸前顶住，肩往前送，另一手压在腕后 */
+  if(name==='shieldUp'){              /* 盾：把盾提到胸前顶住，肩往前送，另一手压在腕后 */
     if(p<.28){const t=snap(p/.28);
       P.hR=mixArr([.10,.26],[.30,-.02],t);P.hL=mixArr([.26,-.04],[.14,-.06],t);
       P.spine=.10*t;P.crouch=.02*t;P.fL=[.20,.27];P.fR=[-.26,.28];
@@ -4457,7 +4552,7 @@ function goldBody(who){
 function holdShield(who,form){
   const a=anchor(who),u=geo.unit(),gy=geo.ground();
   const cx=a.x+a.dir*u*.52;
-  /* 银盾是握在手里的小圆盾：盾心在胸前，弹丸要打在盾面上 */
+  /* 盾是握在手里的小圆盾：盾心在胸前，弹丸要打在盾面上 */
   const sxc=a.x+a.dir*u*.36, syc=a.y+u*.01;
   const h=holdFx((g,t,e)=>{
     const grow=easeOut(clamp(t/170,0,1));
@@ -4768,8 +4863,10 @@ function holdShield(who,form){
       g.restore();
       g.restore();return;
     }
-    /* 银盾：一面握在手里的圆银盾，盾面錾云雷纹，挡下就碎成几瓣银片 */
-    if(form==='银盾'){
+    /* 盾：一面握在手里的圆盾，料随每回现摸——银 / 铜 / 铁 / 玉 / 木，
+       各料的纹、缘、碎法都不同，挡下就碎成几瓣 */
+    if(form==='盾'){
+      const M=e.mat||(e.mat=pickSkin(SHIELD_MAT));    /* 这一面盾的料，定了就不再换 */
       const coll=brk?bt:0;
       /* 握在手里的圆盾：盾心压到胸前，半径收到一小面，盾顶刚好齐头顶（原先飘在头上） */
       const R=u*.235*grow, cy3=syc, cxc=sxc;
@@ -4781,9 +4878,9 @@ function holdShield(who,form){
       /* 盾后柔光 */
       if(!brk||coll<.6){
         const gr=g.createRadialGradient(0,0,R*.2,0,0,R*1.5);
-        gr.addColorStop(0,'rgba(228,240,246,.50)');
-        gr.addColorStop(.55,'rgba(176,200,214,.22)');
-        gr.addColorStop(1,'rgba(120,150,170,0)');
+        gr.addColorStop(0,M.glow[0]);
+        gr.addColorStop(.55,M.glow[1]);
+        gr.addColorStop(1,M.glow[2]);
         g.globalAlpha=fade*(1-coll*.6);
         g.fillStyle=gr;g.beginPath();g.arc(0,0,R*1.5,0,TAU);g.fill();
       }
@@ -4795,59 +4892,119 @@ function holdShield(who,form){
       g.moveTo(-u*.34,u*.05);
       g.quadraticCurveTo(-u*.26,-R*.12,-R*.94,R*.08);
       g.stroke();
-      /* 臂上一线暖 */
+      /* 臂上一线反光 */
       g.globalAlpha=fade*.30;
-      g.strokeStyle='rgba(196,208,216,.9)';g.lineWidth=u*.010;
+      g.strokeStyle=M.arm;g.lineWidth=u*.010;
       g.beginPath();
       g.moveTo(-u*.32,u*.01);
       g.quadraticCurveTo(-u*.24,-R*.14,-R*.92,R*.06);
       g.stroke();
       g.globalAlpha=fade;
       if(!gone){
-      /* 盾面：银白到冷灰的斜照 */
+      /* 盾面：斜照由亮到暗，各料自有各料的色阶 */
       const dg=g.createLinearGradient(-R*.8,-R*.8,R*.8,R*.8);
-      dg.addColorStop(0,'rgba(250,252,254,.97)');
-      dg.addColorStop(.38,'rgba(206,218,228,.97)');
-      dg.addColorStop(.68,'rgba(150,168,182,.96)');
-      dg.addColorStop(1,'rgba(96,114,128,.95)');
+      dg.addColorStop(0,M.g[0]);
+      dg.addColorStop(.38,M.g[1]);
+      dg.addColorStop(.68,M.g[2]);
+      dg.addColorStop(1,M.g[3]);
       g.globalAlpha=fade*(1-coll*.35);
       g.fillStyle=dg;
       g.beginPath();g.arc(0,0,R,0,TAU);g.fill();
-      g.strokeStyle='rgba(58,70,80,.92)';g.lineWidth=u*.013;g.stroke();
+      g.strokeStyle=M.ln;g.lineWidth=u*.013;g.stroke();
       /* 盾缘一圈包边 + 铆钉 */
-      g.strokeStyle='rgba(238,244,248,.95)';g.lineWidth=u*.010;
+      g.strokeStyle=M.rim1;g.lineWidth=u*.010;
       g.beginPath();g.arc(0,0,R*.90,0,TAU);g.stroke();
-      g.strokeStyle='rgba(72,86,98,.75)';g.lineWidth=u*.007;
+      g.strokeStyle=M.rim2;g.lineWidth=u*.007;
       g.beginPath();g.arc(0,0,R*.83,0,TAU);g.stroke();
-      g.fillStyle='rgba(244,248,251,.95)';
+      g.fillStyle=M.stud;
       for(let k=0;k<8;k++){
         const ang=k*TAU/8+.39;
         g.beginPath();g.arc(Math.cos(ang)*R*.865,Math.sin(ang)*R*.865,u*.0105,0,TAU);g.fill();
       }
-      /* 錾云雷纹：一圈回字折线 */
-      g.strokeStyle='rgba(84,100,112,.55)';g.lineWidth=u*.007;g.lineCap='square';
-      for(let k=0;k<4;k++){
-        const ang=k*TAU/4+Math.PI*.25;
-        g.save();g.rotate(ang);
-        g.beginPath();
-        g.moveTo(R*.20,-R*.34);g.lineTo(R*.56,-R*.34);g.lineTo(R*.56,R*.10);
-        g.lineTo(R*.34,R*.10);g.lineTo(R*.34,-R*.12);g.lineTo(R*.44,-R*.12);
-        g.stroke();g.restore();
+      /* 盾面纹样：金工錾云雷 / 铜上的绿锈 / 铁上的锤窝 / 玉里的游丝 / 木上的顺纹与铁箍 */
+      if(M.detail==='cloud'){
+        g.strokeStyle=M.pat;g.lineWidth=u*.007;g.lineCap='square';
+        for(let k=0;k<4;k++){
+          const ang=k*TAU/4+Math.PI*.25;
+          g.save();g.rotate(ang);
+          g.beginPath();
+          g.moveTo(R*.20,-R*.34);g.lineTo(R*.56,-R*.34);g.lineTo(R*.56,R*.10);
+          g.lineTo(R*.34,R*.10);g.lineTo(R*.34,-R*.12);g.lineTo(R*.44,-R*.12);
+          g.stroke();g.restore();
+        }
+        if(M.patina){
+          /* 铜锈：几点青绿，越靠下缘越密 */
+          g.fillStyle=M.pat;
+          for(let i=0;i<11;i++){
+            const an=i*1.973, rr=R*(.20+((i*13)%11)/11*.62);
+            const yy=Math.sin(an)*rr;
+            g.globalAlpha=fade*(.20+clamp(yy/R*.5+.5,0,1)*.22);
+            g.beginPath();g.arc(Math.cos(an)*rr,yy,u*(.011+((i*3)%3)*.006),0,TAU);g.fill();
+          }
+          g.globalAlpha=fade*(1-coll*.35);
+        }
+      }else if(M.detail==='hammer'){
+        /* 铁：满面的锤窝，边缘一圈锈 */
+        g.fillStyle=M.pat;
+        for(let i=0;i<26;i++){
+          const an=i*2.399, rr=R*(.14+((i*29)%17)/17*.66);
+          g.globalAlpha=fade*(.28+((i*7)%5)*.05)*(1-coll*.3);
+          g.beginPath();g.ellipse(Math.cos(an)*rr,Math.sin(an)*rr,u*.020,u*.013,an,0,TAU);g.fill();
+        }
+        for(let i=0;i<7;i++){
+          const an=-2.2+i*.63;
+          g.globalAlpha=fade*.40*(1-coll*.3);
+          g.beginPath();g.ellipse(Math.cos(an)*R*.80,Math.sin(an)*R*.80,u*.026,u*.014,an,0,TAU);g.fill();
+        }
+        g.globalAlpha=fade*(1-coll*.35);
+      }else if(M.detail==='jade'){
+        /* 玉：三道游丝，顺着盾面斜走，越靠边越淡 */
+        g.strokeStyle=M.pat;g.lineCap='round';
+        for(let i=0;i<3;i++){
+          g.lineWidth=u*(.0058-i*.0013);
+          g.globalAlpha=fade*(.55-i*.13);
+          g.beginPath();
+          g.moveTo(-R*.64,R*(.30-i*.34));
+          g.bezierCurveTo(-R*.12,R*(.02-i*.30),R*.16,R*(.52-i*.26),R*.62,R*(.12-i*.32));
+          g.stroke();
+        }
+        g.globalAlpha=fade*(1-coll*.35);
+      }else{
+        /* 木：顺纹几条，外加两道铁箍与钉头 */
+        g.strokeStyle=M.pat;g.lineCap='round';
+        for(let i=0;i<7;i++){
+          const yy=-R*.62+i*R*.205;
+          g.lineWidth=u*(.006+((i*7)%3)*.002);
+          g.globalAlpha=fade*(.30+((i*5)%4)*.06);
+          g.beginPath();
+          g.moveTo(-R*.82,yy);
+          g.quadraticCurveTo(-R*.10,yy+u*.014,R*.82,yy-u*.006);
+          g.stroke();
+        }
+        g.globalAlpha=fade*(1-coll*.35);
+        g.strokeStyle=M.rim1;g.lineWidth=u*.018;g.lineCap='butt';
+        g.beginPath();g.moveTo(-R*.74,-R*.42);g.lineTo(R*.74,-R*.42);g.stroke();
+        g.beginPath();g.moveTo(-R*.68,R*.50);g.lineTo(R*.68,R*.50);g.stroke();
+        g.fillStyle=M.stud;
+        for(let i=0;i<5;i++){
+          const xx=(-.62+i*.31)*R;
+          g.beginPath();g.arc(xx*1.06,-R*.42,u*.0095,0,TAU);g.fill();
+        }
       }
-      /* 盾心凸起的银泡 */
+      /* 盾心凸起的一泡 */
       const bg2=g.createRadialGradient(-R*.10,-R*.14,R*.02,0,0,R*.30);
-      bg2.addColorStop(0,'rgba(255,255,255,1)');
-      bg2.addColorStop(.55,'rgba(214,226,234,.98)');
-      bg2.addColorStop(1,'rgba(126,144,158,.96)');
+      bg2.addColorStop(0,M.boss[0]);
+      bg2.addColorStop(.55,M.boss[1]);
+      bg2.addColorStop(1,M.boss[2]);
       g.fillStyle=bg2;g.beginPath();g.arc(0,0,R*.28,0,TAU);g.fill();
-      g.strokeStyle='rgba(58,70,80,.85)';g.lineWidth=u*.009;g.stroke();
+      g.strokeStyle=M.ln;g.lineWidth=u*.009;g.stroke();
       /* 高光斜扫 */
       g.globalAlpha=fade*.55;
-      g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=u*.016;
+      g.strokeStyle=M.hi;g.lineWidth=u*.016;
       g.beginPath();g.arc(0,0,R*.66,-2.30,-1.35);g.stroke();
       g.globalAlpha=fade;
       }
-      /* 碎：整面银盾顺着六道錾纹裂成六瓣，各瓣翻着跟头崩出去，落甲板即暗 */
+      /* 碎：整面盾顺着六道纹裂成六瓣，各瓣翻着跟头崩出去，落甲板即暗 */
       if(gone){
         if(!e.frags){
           const fr=[],n=6;
@@ -4858,9 +5015,9 @@ function holdShield(who,form){
             fr.push(fragPoly(pts,u,{
               vx:Math.cos(mid)*u*.00105,vy:Math.sin(mid)*u*.00075-u*.00028,
               floor:gy-cy3,
-              c1:'rgba(244,250,253,.97)',c2:'rgba(116,138,154,.93)',
-              cs:'rgba(58,70,80,.9)',lw:u*.008,
-              splash:'rgba(214,230,238,1)'
+              c1:M.frag.c1,c2:M.frag.c2,
+              cs:M.frag.cs,lw:u*.008,
+              splash:M.frag.splash
             }));
           }
           e.frags=fr;
@@ -4875,14 +5032,14 @@ function holdShield(who,form){
       g.beginPath();g.ellipse(0,0,u*.046,u*.039,0,0,TAU);g.fill();
       g.fillStyle='rgba(62,58,50,.98)';
       g.beginPath();g.ellipse(u*.014,-u*.008,u*.028,u*.025,0,0,TAU);g.fill();
-      /* 虎口一线银 */
-      g.strokeStyle='rgba(206,218,228,.55)';g.lineWidth=u*.008;g.lineCap='round';
+      /* 虎口一线反光 */
+      g.strokeStyle=M.boss[1];g.lineWidth=u*.008;g.lineCap='round';
       g.beginPath();g.arc(0,0,u*.050,-1.05,.30);g.stroke();
       g.restore();
       g.globalAlpha=fade;
-      /* 挡下的一瞬：银星四溅 */
+      /* 挡下的一瞬：碎屑四溅 */
       if(brk){
-        g.globalAlpha=fade*(1-coll)*.95;g.fillStyle='rgba(246,250,253,1)';
+        g.globalAlpha=fade*(1-coll)*.95;g.fillStyle=M.frag.c1;
         for(let k=0;k<10;k++){
           const ang=-.9+k*.30, sp=R*(.55+coll*.95);
           g.beginPath();g.arc(Math.cos(ang)*sp,Math.sin(ang)*sp,u*.012*(1-coll*.4),0,TAU);g.fill();
@@ -5151,7 +5308,7 @@ function holdShield(who,form){
     g.restore();
   });
   h.low=true;
-  h.point = form==='银盾' ? {x:sxc,y:syc} : {x:cx,y:a.y};
+  h.point = form==='盾' ? {x:sxc,y:syc} : {x:cx,y:a.y};
   return h;
 }
 // #endregion
@@ -5995,10 +6152,11 @@ function fxIaido(who,x,y,u,dir,ms){
   });
 }
 function holdGourd(who){
-  /* 葫芦：从背后摸出一只墨绿酒葫芦，口子对着来招——先吸进去，再吐回去 */
+  /* 葫芦：从背后摸出一只酒葫芦（一窑五色，每回摸到的釉不同），口子对着来招——先吸进去，再吐回去 */
   const a=anchor(who),u=geo.unit();
   const cx=a.x+a.dir*u*.42, cy=a.y-u*.10;
   const h=holdFx((g,t,e)=>{
+    const P=e.skin||(e.skin=pickSkin(GOURD_SKIN));   /* 这一只的釉色，定了就不再变 */
     const open=easeOut(clamp(t/240,0,1));
     const st=e.state, bt=clamp(e.age()/260,0,1);
     let fade=1;
@@ -6015,9 +6173,9 @@ function holdGourd(who){
     g.rotate(.66+.04*Math.sin(t*.0021)+(st==='swallow'?.18*gulp:0));
     /* 葫芦身：上下两截，腰上收 */
     const grd=g.createLinearGradient(-S*.6,-S*.8,S*.6,S*.8);
-    grd.addColorStop(0,'rgba(96,116,98,.99)');
-    grd.addColorStop(.45,'rgba(56,76,64,.99)');
-    grd.addColorStop(1,'rgba(24,36,32,.99)');
+    grd.addColorStop(0,P.g[0]);
+    grd.addColorStop(.45,P.g[1]);
+    grd.addColorStop(1,P.g[2]);
     g.beginPath();
     g.moveTo(0,-S*.72);
     g.bezierCurveTo(S*.30,-S*.72,S*.36,-S*.36,S*.26,-S*.14);
@@ -6026,14 +6184,14 @@ function holdGourd(who){
     g.bezierCurveTo(-S*.36,-S*.36,-S*.30,-S*.72,0,-S*.72);
     g.closePath();
     g.fillStyle=grd;g.fill();
-    g.strokeStyle='rgba(14,22,20,.9)';g.lineWidth=u*.008;g.stroke();
+    g.strokeStyle=P.ln;g.lineWidth=u*.008;g.stroke();
     /* 高光一道 */
-    g.strokeStyle='rgba(196,214,196,.34)';g.lineWidth=u*.012;g.lineCap='round';
+    g.strokeStyle=P.hi;g.lineWidth=u*.012;g.lineCap='round';
     g.beginPath();g.moveTo(-S*.20,-S*.44);g.quadraticCurveTo(-S*.38,-S*.10,-S*.30,S*.30);g.stroke();
-    /* 腰上朱绳与结 */
-    g.strokeStyle='rgba(158,44,34,.95)';g.lineWidth=u*.016;
+    /* 腰上系绳与结 */
+    g.strokeStyle=P.tie;g.lineWidth=u*.016;
     g.beginPath();g.ellipse(0,-S*.12,S*.28,S*.055,0,0,TAU);g.stroke();
-    g.strokeStyle='rgba(158,44,34,.95)';g.lineWidth=u*.011;
+    g.strokeStyle=P.tie;g.lineWidth=u*.011;
     g.beginPath();g.moveTo(S*.20,-S*.10);
     g.quadraticCurveTo(S*.30,S*.16,S*.22,S*.34);g.stroke();
     /* 塞口：木塞 + 金圈 */
@@ -6046,13 +6204,13 @@ function holdGourd(who){
     if(gulp>0){
       g.globalAlpha=fade*gulp*.9;
       const mg=g.createRadialGradient(0,-S*.80,0,0,-S*.80,S*.72);
-      mg.addColorStop(0,'rgba(250,246,226,.92)');
-      mg.addColorStop(.40,'rgba(216,186,112,.42)');
-      mg.addColorStop(1,'rgba(216,186,112,0)');
+      mg.addColorStop(0,P.glow[0]);
+      mg.addColorStop(.40,P.glow[1]);
+      mg.addColorStop(1,zeroA(P.glow[1]));
       g.fillStyle=mg;g.beginPath();g.arc(0,-S*.80,S*.72,0,TAU);g.fill();
       g.globalAlpha=fade;
       /* 被吸进去的那股气丝 */
-      g.strokeStyle='rgba(250,246,226,.85)';g.lineWidth=u*.008;
+      g.strokeStyle=P.glow[0];g.lineWidth=u*.008;
       for(let i=0;i<3;i++){
         const q=(e.age()*.0016+i*.34)%1;
         g.globalAlpha=fade*gulp*(1-q)*.8;
@@ -6444,12 +6602,12 @@ const LOOK={
   fire:{wind:230,fly:200,color:()=>C.fire},
   ice:{wind:220,fly:210,color:()=>C.ice},
   bullet:{wind:120,fly:90,color:()=>INK},
-  wave:{wind:150,fly:190,color:()=>INK},
+  wave:{wind:150,fly:190,color:()=>SHOT_EDGE?SHOT_EDGE.fill:INK},
   bolt:{wind:230,fly:130,color:()=>C.gold},
   beam:{wind:330,fly:230,color:()=>C.gold},
   dragon:{wind:340,fly:300,color:()=>INK},
   crow:{wind:190,fly:150,color:()=>INK},
-  crescent:{wind:170,fly:200,color:()=>INK},
+  crescent:{wind:170,fly:200,color:()=>SHOT_EDGE?SHOT_EDGE.fill:INK},
   petal:{wind:170,fly:190,color:()=>C.red},
   sword:{wind:210,fly:200,color:()=>'#4a86d8'},
   shieldthrow:{wind:190,fly:200,color:()=>'#c8d6de'},
@@ -6503,14 +6661,16 @@ function drawShot(g,look,who,x,y,f,u,dir,from,to,jaw,opt){
     }
     drawShuriken(g,x,y,u*.104,spin,1);
   }else if(look==='wave'){
+    const E=(opt&&opt.edge)||EDGE_SKIN[0];
     for(let i=0;i<3;i++){
       const rr=u*(.30+i*.12);
       let pts=arcPts(x-rr*.4,y,rr,-Math.PI*.42,Math.PI*.42,12);
       if(dir<0)pts=pts.map(q=>[2*x-q[0],q[1]]);       // 朝左飞时整道弧镜像，刃口仍朝前
-      brushStroke(g,pts,u*(.05-i*.01),i===1?INK:C.gold,.8-i*.15);
+      brushStroke(g,pts,u*(.05-i*.01),i===1?E.fill:E.aura,.8-i*.15);
     }
   }else if(look==='crescent'){
     /* 月牙：一弯厚刃，刃口飞白，身后两道残月 */
+    const E=(opt&&opt.edge)||EDGE_SKIN[0];
     const R=u*.30;
     const mir=q=>dir>0?q:[2*x-q[0],q[1]];
     const outer=arcPts(x,y,R*1.16,-Math.PI*.64,Math.PI*.64,18).map(mir);
@@ -6520,13 +6680,13 @@ function drawShot(g,look,who,x,y,f,u,dir,from,to,jaw,opt){
     const all=outer.concat(inner);
     for(let i=0;i<all.length;i++){const q=all[i];i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);}
     g.closePath();
-    g.fillStyle=INK;g.globalAlpha=.94;g.fill();
+    g.fillStyle=E.fill;g.globalAlpha=.94;g.fill();
     g.globalAlpha=1;
-    g.strokeStyle='rgba(246,240,226,.80)';g.lineWidth=u*.013;g.lineCap='round';
+    g.strokeStyle=E.edge;g.lineWidth=u*.013;g.lineCap='round';
     g.beginPath();
     for(let i=0;i<outer.length;i++){const q=outer[i];i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);}
     g.stroke();
-    g.globalAlpha=.20;g.strokeStyle=INK;
+    g.globalAlpha=.20;g.strokeStyle=E.fill;
     for(let k=1;k<=2;k++){
       const pts2=arcPts(x-R*.48*k,y,R*1.06,-Math.PI*.52,Math.PI*.52,12).map(mir);
       g.lineWidth=u*(.048-k*.014);
@@ -6573,13 +6733,14 @@ function drawShot(g,look,who,x,y,f,u,dir,from,to,jaw,opt){
     g.strokeStyle='rgba(148,108,38,.55)';g.lineWidth=Math.max(1,u*.010);
     g.beginPath();g.arc(x,y,R*1.05,0,TAU);g.stroke();
   }else if(look==='shieldthrow'){
-    /* 飞盾：把护身的银圆盾横着甩出去，盾面在旋转里不断侧转 */
+    /* 飞盾：把护身的圆盾横着甩出去，料也是现摸的（银 / 铜 / 铁 / 玉 / 木），盾面在旋转里不断侧转 */
+    const MS=(opt&&opt.mat)||SHIELD_MAT[0];
     g.save();g.translate(x,y);g.rotate(Math.sin(vnow()*.0065)*.13);g.scale(dir,1);
     const R=u*.30, spin=(vnow()*.019)%TAU, c=Math.cos(spin), sx=Math.abs(c)*.80+.20;
     /* 风痕 */
     g.globalAlpha=.20;
     const tg2=g.createLinearGradient(-u*1.05,0,-R,0);
-    tg2.addColorStop(0,'rgba(212,228,238,0)');tg2.addColorStop(1,'rgba(212,228,238,.9)');
+    tg2.addColorStop(0,zeroA(MS.rim1));tg2.addColorStop(1,MS.rim1);
     g.fillStyle=tg2;
     g.beginPath();
     g.moveTo(-u*1.05,-R*.20);g.lineTo(-R,-R*.60);g.lineTo(-R,R*.60);g.lineTo(-u*1.05,R*.20);
@@ -6587,31 +6748,31 @@ function drawShot(g,look,who,x,y,f,u,dir,from,to,jaw,opt){
     g.globalAlpha=1;
     if(Math.abs(c)<.28){
       /* 侧过来的时候只剩一条边 */
-      g.strokeStyle='rgba(210,224,234,.98)';g.lineWidth=u*.022;g.lineCap='round';
+      g.strokeStyle=MS.rim1;g.lineWidth=u*.022;g.lineCap='round';
       g.beginPath();g.moveTo(-R*.15,0);g.lineTo(R*.15,0);g.stroke();
-      g.strokeStyle='rgba(64,76,86,.9)';g.lineWidth=u*.007;
+      g.strokeStyle=MS.ln;g.lineWidth=u*.007;
       g.beginPath();g.moveTo(-R*.15,-u*.013);g.lineTo(R*.15,-u*.013);g.stroke();
     }else{
       g.scale(sx,1);
       const dg2=g.createLinearGradient(-R,-R,R,R);
-      dg2.addColorStop(0,'rgba(250,252,254,.98)');
-      dg2.addColorStop(.42,'rgba(198,212,224,.98)');
-      dg2.addColorStop(.72,'rgba(146,166,182,.97)');
-      dg2.addColorStop(1,'rgba(92,110,126,.97)');
+      dg2.addColorStop(0,MS.g[0]);
+      dg2.addColorStop(.42,MS.g[1]);
+      dg2.addColorStop(.72,MS.g[2]);
+      dg2.addColorStop(1,MS.g[3]);
       g.fillStyle=dg2;g.beginPath();g.arc(0,0,R,0,TAU);g.fill();
-      g.strokeStyle='rgba(48,60,70,.95)';g.lineWidth=u*.014;g.stroke();
-      g.strokeStyle='rgba(240,246,250,.95)';g.lineWidth=u*.009;
+      g.strokeStyle=MS.ln;g.lineWidth=u*.014;g.stroke();
+      g.strokeStyle=MS.rim1;g.lineWidth=u*.009;
       g.beginPath();g.arc(0,0,R*.86,0,TAU);g.stroke();
-      g.strokeStyle='rgba(72,86,98,.7)';g.lineWidth=u*.006;
+      g.strokeStyle=MS.rim2;g.lineWidth=u*.006;
       g.beginPath();g.arc(0,0,R*.79,0,TAU);g.stroke();
       /* 铆钉随转 */
-      g.fillStyle='rgba(244,248,251,.95)';
+      g.fillStyle=MS.stud;
       for(let k=0;k<8;k++){
         const an=k*TAU/8+spin;
         g.beginPath();g.arc(Math.cos(an)*R*.825,Math.sin(an)*R*.825,u*.0095,0,TAU);g.fill();
       }
-      /* 云雷纹随转 */
-      g.strokeStyle='rgba(84,100,112,.5)';g.lineWidth=u*.007;g.lineCap='square';
+      /* 盾面纹样随转（錾纹 / 木纹各随其料） */
+      g.strokeStyle=MS.pat;g.lineWidth=u*.007;g.lineCap='square';
       for(let k=0;k<4;k++){
         g.save();g.rotate(k*TAU/4+Math.PI*.25+spin);
         g.beginPath();
@@ -6621,14 +6782,14 @@ function drawShot(g,look,who,x,y,f,u,dir,from,to,jaw,opt){
       }
       /* 盾心 */
       const bg2=g.createRadialGradient(-R*.10,-R*.14,R*.02,0,0,R*.26);
-      bg2.addColorStop(0,'rgba(255,255,255,1)');
-      bg2.addColorStop(.6,'rgba(212,224,232,.98)');
-      bg2.addColorStop(1,'rgba(120,140,154,.96)');
+      bg2.addColorStop(0,MS.boss[0]);
+      bg2.addColorStop(.6,MS.boss[1]);
+      bg2.addColorStop(1,MS.boss[2]);
       g.fillStyle=bg2;g.beginPath();g.arc(0,0,R*.26,0,TAU);g.fill();
-      g.strokeStyle='rgba(56,68,78,.85)';g.lineWidth=u*.008;g.stroke();
+      g.strokeStyle=MS.ln;g.lineWidth=u*.008;g.stroke();
     }
     /* 旋转的动弧 */
-    g.globalAlpha=.26;g.strokeStyle='rgba(236,246,252,.9)';g.lineWidth=u*.010;
+    g.globalAlpha=.26;g.strokeStyle=MS.rim1;g.lineWidth=u*.010;
     g.beginPath();g.ellipse(0,0,R*1.18,R*.36,0,Math.PI*.12,Math.PI*.88);g.stroke();
     g.restore();
   }else if(look==='sword'){
@@ -7862,7 +8023,7 @@ function fxFinisher(x,y){
   });
 }
 /* 起手特效：掌心焰 / 蓝阵 / 枪口 / 聚云 / 蓄力 */
-function drawWind(g,look,who,t,u,a,from){
+function drawWind(g,look,who,t,u,a,from,opt){
   g.save();
   if(look==='fire'){
     const q=easeOut(t);
@@ -7993,10 +8154,11 @@ function drawWind(g,look,who,t,u,a,from){
       g.restore();
     }
   }else if(look==='wave'){
+    const E=(opt&&opt.edge)||EDGE_SKIN[0];
     g.globalAlpha=t*.7;
     let wp=arcPts(from.x,from.y,u*.2*t,-Math.PI*.5,Math.PI*.5,10);
     if(a.dir<0)wp=wp.map(q=>[2*from.x-q[0],q[1]]);
-    brushStroke(g,wp,u*.02,C.gold,.7);
+    brushStroke(g,wp,u*.02,E.aura,.7);
   }
   g.restore();
 }
@@ -8094,6 +8256,13 @@ function elemOf(look){return ELEM[look]||'water';}
 function launch(look,who,from,to,opt){
   opt=opt||{};
   LAST_LOOK=look;
+  /* 这一发的器物：气刃抽一色、飞盾抽一料——定了就一路跟到底，不再变 */
+  if(look==='wave'||look==='crescent'){
+    if(!opt.edge)opt.edge=pickSkin(EDGE_SKIN);
+    SHOT_EDGE=opt.edge;
+  }else if(look==='shieldthrow'&&!opt.mat){
+    opt.mat=pickSkin(SHIELD_MAT);
+  }
   const u=geo.unit(),a=anchor(who);
   const L=LOOK[look];
   const wind=opt.noWind?0:L.wind, fly=opt.fly||L.fly, hold=opt.hold||0;
@@ -8112,10 +8281,10 @@ function launch(look,who,from,to,opt){
   const tail=wind?(look==='sword'?0:200):0;
   SHOT_FX[who]=addFx('shot',total+tail,(g,p)=>{
     const tms=p*(total+tail);
-    if(tms<wind){drawWind(g,look,who,tms/wind,u,a,from);}
+    if(tms<wind){drawWind(g,look,who,tms/wind,u,a,from,opt);}
     else if(tail&&tms<wind+tail){
       g.save();g.globalAlpha=Math.pow(1-(tms-wind)/tail,1.4);
-      drawWind(g,look,who,1,u,a,from);
+      drawWind(g,look,who,1,u,a,from,opt);
       g.restore();
     }
     if(!fly||tms<wind)return;
@@ -11286,6 +11455,9 @@ function defaultMove(){
 function pick(id){
   if(PAUSED||EDIT)return;
   if(G.phase!=='select')return;
+  /* 钢琴彩蛋：按下去就弹，不管这一招出不出得了（气不够、被封、已用都不拦音） */
+  const piano=!!(PIANO&&PIANO_MAP[id]);
+  if(piano)SFX.press(id);
   if(TUT.on){
     const s=TUT.steps[TUT.step];
     if(s&&id!==s.pick){tutNudge(s.pick);return;}
@@ -11294,7 +11466,7 @@ function pick(id){
   if(G.me.banned.has(id))return;
   if(spentOf(G.me,id))return;
   if(G.me.qi<m.cost)return;
-  G.me.sel=id;SFX.press(id);renderFans();
+  G.me.sel=id;if(!piano)SFX.press(id);renderFans();
   finishSelect();
 }
 /* 头顶弹幕：跟着人走，写明本回合出的招 */
@@ -11430,9 +11602,9 @@ async function resolveRound(){
   if(a==='xi'){playAnim('me','gather',820);fxPetal('me',fMe.xi);}
   if(b==='xi'){playAnim('ai','gather',820);fxPetal('ai',fAi.xi);}
   /* 防御 / 反弹：物件常驻，等弹道来撞 */
-  /* 防御各形自有其手：火墙吐火、土盾插地、水盾翻水、风障推风、金钟罩接钟、银盾提盾 */
+  /* 防御各形自有其手：火墙吐火、土盾插地、水盾翻水、风障推风、金钟罩接钟、盾提盾 */
   const defAnim=f=>f==='火墙'?'breath':(f==='土盾'?'cast':(f==='水盾'?'waterUp'
-                 :(f==='风障'?'fan':(f==='金钟罩'?'bellUp':(f==='银盾'?'shieldUp':'summon')))));
+                 :(f==='风障'?'fan':(f==='金钟罩'?'bellUp':(f==='盾'?'shieldUp':'summon')))));
   if(a==='fy'){
     if(fMe.fy==='金身'){playAnim('me','cast',760);holds.me=goldBody('me');}
     else{playAnim('me',defAnim(fMe.fy),900);holds.me=holdShield('me',fMe.fy);}
