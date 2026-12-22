@@ -540,6 +540,10 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 .bdEmpty{font-size:10px;color:var(--ink3);opacity:.8;padding:14px 2px;letter-spacing:.16em;text-align:center;}
 .bdNote{font-size:8px;color:var(--ink3);opacity:.68;letter-spacing:.1em;margin-top:9px;text-align:center;}
 .bdNote b{color:var(--gold);font-weight:400;}
+/* 自己排在二十名开外时，榜底单钉一行：名次由服务端算，不靠本地猜 */
+.bdRow.bdTail{margin-top:7px;padding-top:6px;border-top:1px solid rgba(179,48,31,.28);border-bottom:none;}
+.bdRow.bdTail .rk{font-size:11.5px;}
+.meTag{font-size:7px;letter-spacing:.16em;color:var(--red);margin-left:7px;opacity:.85;font-weight:400;}
 /* 横屏手机略矮（≤430px）：首屏一列五钮要放得下，整体压一档 */
 @media (max-height:430px){
   .brand{font-size:clamp(34px,9.6vh,54px);}
@@ -897,7 +901,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
   <div class="overlay off" id="logScr">
     <div class="logcard">
       <h3>更 新 日 志</h3>
-      <div class="logrow"><b>v1.1.23</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.1.24</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>榜底给自己留一行：排到二十名开外，也看得见自己是第几。</li>
+        <li>弱机首帧不再硬顶全效：开局先按内存与核数起步，跑得动再升回去。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.23</b><i>2026.12.22</i></div>
       <ul class="loglist">
         <li>违禁词库大扩：凡含「傻」等脏根一律不留名，榜上旧账已清。</li>
         <li>称号升三阶：三连铜「大师」· 六连银「宗师」· 九连鎏金「至尊」。</li>
@@ -1844,7 +1853,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.23';
+const VERSION='1.1.24';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
@@ -1979,7 +1988,16 @@ let W=0,H=0,DPR=1;
 /* 画质分级：2=桌面全效，1=手机（降采样+略减水纹行数），0=卡顿自动降级 */
 const IS_TOUCH=/Android|iPhone|iPad|iPod|HarmonyOS|Mobile|Phone/i.test(navigator.userAgent)
   ||(navigator.maxTouchPoints>0&&Math.min(screen.width||999,screen.height||999)<820);
-let QUAL=IS_TOUCH?1:2;
+/* 首帧别拿高档位硬跑：低内存 / 低核的机器一进来就从最低档起步，
+   省掉「前一秒按全效跑、探针追上来才降档」那一下肉感。
+   deviceMemory 只有 Chrome 系给，缺项时不猜，仍按手机=中档处理。 */
+const HW_MEM=navigator.deviceMemory||0;
+const HW_CORE=navigator.hardwareConcurrency||0;
+const HW_WEAK=(HW_MEM&&HW_MEM<=4)||(HW_CORE&&HW_CORE<=4);
+let QUAL=IS_TOUCH?(HW_WEAK?0:1):2;
+/* 上限是这台机器「理论上能跑到的档」，起步低不代表一直低：
+   开局 60 帧都轻快就允许升回去，降过档则不再升，免得来回跳 */
+let QUAL_CEIL=IS_TOUCH?1:2, QUAL_DOWN=false;
 function dprCap(){return QUAL>=2?2:(QUAL===1?1.6:1.2);}
 /* 开局体检：入局暖场 350ms 后，量 600ms 内的掉帧比例，折算粒子档位
    （2 高 / 1 中 / 0 低）。看的是「比最快帧慢 1.6 倍以上的帧占多少」，
@@ -10767,8 +10785,11 @@ function loop(){
     /* 只在真打的时候量：首页本来就锁 30 帧，别把「省电的 33ms」当成撑不住 */
     const playing=(G.phase!=='init'&&G.phase!=='idle');
     if(playing&&avg>24&&avg<90&&!document.hidden&&booted){
-      if(QUAL>0){QUAL--;resizeCanvas();}
+      if(QUAL>0){QUAL--;QUAL_DOWN=true;resizeCanvas();}
       else if(!SKIP.cap){SKIP.cap=30;SKIP.at=0;}
+    }else if(playing&&avg<17&&QUAL<QUAL_CEIL&&!QUAL_DOWN&&booted){
+      /* 起步被硬件预判压低了，但实测跑得动：升回去，一场只升一次 */
+      QUAL++;resizeCanvas();
     }else if(playing&&avg<19&&SKIP.cap&&booted){
       SKIP.cap=0;SKIP.at=0;
     }
@@ -12077,6 +12098,35 @@ function boardRows(){
   return Array.from(m.values()).sort((a,b)=>
     b.max-a.max || (b.wins|0)-(a.wins|0) || b.games-a.games || BD_COLL.compare(a.n,b.n));
 }
+/* 榜只拉前 50 行、只显示前 20 行，排到 20 名开外的人打开榜就找不到自己。
+   名次交给服务端的 board_rank() 算（口径与本地四级排序一致：连胜→胜场→场次），
+   一次 POST 返回一个整数，比自己翻页便宜。 */
+let MY_RANK=null;
+function tailRow(rows){
+  if(!PROF.cur||!MY_RANK)return '';
+  const idx=rows.findIndex(o=>o.me);
+  if(idx>=0&&idx<20)return '';   /* 已经在前二十里露过脸，不再重复一遍 */
+  const p=profOf(PROF.cur);
+  return '<div class="bdRow me bdTail"><div class="rk">'+MY_RANK+'</div>'
+    +'<div class="nm">'+bdEsc(PROF.cur)+'<span class="meTag">你</span></div>'
+    +'<div class="num">'+(p.max|0)+'</div>'
+    +'<div class="num">'+(p.games?(p.wins|0):'—')+'</div>'
+    +'<div class="num">'+(p.games||'—')+'</div>'
+    +'<div class="num">'+(p.games?Math.round(p.wins/p.games*100)+'%':'—')+'</div></div>';
+}
+async function boardMyRank(){
+  if(!BOARD_URL||!BOARD_KEY||!PROF.cur){MY_RANK=null;return;}
+  const p=profOf(PROF.cur);
+  try{
+    const r=await fetch(BOARD_URL.replace(/\/board\/?$/,'/rpc/board_rank'),{
+      method:'POST',cache:'no-store',headers:bdHdr(),
+      body:JSON.stringify({p_max:p.max|0,p_wins:p.wins|0,p_games:p.games|0})});
+    if(!r.ok){MY_RANK=null;return;}
+    const j=await r.json();
+    const n=Array.isArray(j)?+j[0]:+j;
+    MY_RANK=(n>0)?n:null;
+  }catch(e){MY_RANK=null;}
+}
 function renderBoard(){
   const el=document.getElementById('bdList');if(!el)return;
   const rows=boardRows();
@@ -12089,6 +12139,7 @@ function renderBoard(){
         +'<div class="num">'+(o.games||'—')+'</div>'
         +'<div class="num">'+(o.games?Math.round(o.wins/o.games*100)+'%':'—')+'</div></div>').join('')
       + (humans?'':'<div class="bdEmpty">还 没 有 人 留 名</div>')
+      + tailRow(rows)
     : '<div class="bdEmpty">还 没 有 人 留 名</div>';
   const note=document.getElementById('bdNote');
   if(note)note.innerHTML=(BOARD_URL
@@ -12104,6 +12155,7 @@ async function boardPull(){
     const r=await fetch(u,{cache:'no-store',headers:bdHdr()});
     const j=await r.json();BOARD_ROWS=Array.isArray(j)?j:((j&&j.rows)||[]);
   }catch(e){BOARD_ROWS=BOARD_ROWS||[];}
+  await boardMyRank();
 }
 /* 战绩队列：写不出去就先存本机，下次开页或连上网补交。
    以前 fetch 一失败就 catch 吞掉，地铁上打的一局等于白打。 */
