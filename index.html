@@ -804,6 +804,42 @@ body.key-edit:not(.key-live) .fan .skill{pointer-events:none!important;cursor:de
   overscroll-behavior:contain;touch-action:pan-y;padding:0 4px 6px 0;}
 .setpane{display:none;}
 .setpane.on{display:block;}
+/* 客服页：一个只会敷衍的聊天框 */
+#paneKefu.on{display:flex;flex-direction:column;height:100%;min-height:186px;}
+.kfWrap{
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
+  border:1px solid var(--hair);border-radius:2px;overflow:hidden;
+  background:rgba(255,253,246,.72);
+}
+.kfHead{
+  display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--hair);
+  background:rgba(250,244,231,.92);
+  font-family:'Noto Sans SC',sans-serif;font-size:8px;letter-spacing:.26em;color:var(--ink3);
+}
+.kfHead i{width:5px;height:5px;border-radius:50%;background:#5f8a4c;box-shadow:0 0 0 2px rgba(95,138,76,.15);}
+.kfLog{
+  flex:1 1 auto;min-height:0;max-height:156px;overflow:auto;padding:9px 10px;
+  display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain;touch-action:pan-y;
+}
+.kfEmpty{margin:auto;font-family:'Noto Serif SC',serif;font-size:9px;letter-spacing:.2em;color:rgba(20,18,13,.20);}
+.kfMsg{max-width:80%;display:flex;}
+.kfMsg p{
+  margin:0;padding:5px 10px;border-radius:3px;word-break:break-word;
+  font-family:'Noto Sans SC',sans-serif;font-size:10.5px;font-weight:300;line-height:1.62;letter-spacing:.03em;
+}
+.kfMsg.me{align-self:flex-end;justify-content:flex-end;}
+.kfMsg.me p{background:linear-gradient(170deg,#26221a,#14120d);color:#f6f0e1;}
+.kfMsg.bot{align-self:flex-start;}
+.kfMsg.bot p{background:rgba(255,253,246,.96);border:1px solid var(--hair);color:var(--ink2);}
+.kfBar{display:flex;gap:7px;padding:7px 8px;border-top:1px solid var(--hair);background:rgba(250,244,231,.92);}
+.kfBar input{
+  flex:1 1 auto;min-width:0;padding:7px 9px;border:1px solid var(--hair);border-radius:2px;
+  background:#fffdf6;color:var(--ink);outline:none;
+  font-family:'Noto Sans SC',sans-serif;font-size:10.5px;font-weight:300;letter-spacing:.03em;
+}
+.kfBar input::placeholder{color:rgba(20,18,13,.28);}
+.kfBar input:focus{border-color:rgba(138,106,44,.5);}
+.kfBar .btn{flex:0 0 auto;margin:0;padding:7px 15px;font-size:10.5px;letter-spacing:.12em;}
 /* 日志页沿用更新日志的排版 */
 #paneLog .logrow:first-child{margin-top:2px;}
 /* 分享页 */
@@ -990,6 +1026,16 @@ body.force-land .bootIn{transform:rotate(90deg);}
             <div class="shBtns"><button class="btn" id="shMake">生 成 分 享 图</button></div>
             <div class="shOut" id="shOut"></div>
           </section>
+          <section class="setpane" id="paneKefu">
+            <div class="kfWrap">
+              <div class="kfHead"><i></i>在 线 客 服</div>
+              <div class="kfLog" id="kfLog"><p class="kfEmpty">有 话 就 说</p></div>
+              <div class="kfBar">
+                <input id="kfIn" type="text" placeholder="说出你的想法" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button class="btn" id="kfSend">发 送</button>
+              </div>
+            </div>
+          </section>
           <section class="setpane" id="paneThanks">
             <div class="thWrap">
               <div class="thSeal">謝</div>
@@ -1063,7 +1109,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.1.32</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.1.33</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>设置左栏多了一页「客服」：一个只会敷衍的聊天框，说什么都由着它回你一句。</li>
+        <li>聊天框只留最近四条，退出设置就清空——别指望它有记性。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.32</b><i>2026.12.22</i></div>
       <ul class="loglist">
         <li>葫芦换成一窑五色：墨绿 / 朱漆 / 青瓷 / 琥珀 / 素白，每回摸出来的一只都不一样。</li>
         <li>圆盾换了五种料：银 / 铜 / 铁 / 玉 / 木，纹样、包边、碎法各随其料；横劈甩出去的飞盾也跟着换料。</li>
@@ -1292,6 +1343,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <button class="setTab" data-pane="log">日 志</button>
     <button class="setTab" data-pane="share">分 享</button>
     <button class="setTab" data-pane="thanks">致 谢</button>
+    <button class="setTab" data-pane="kefu">客 服</button>
   </nav>
 </div>
 </div>
@@ -2228,7 +2280,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.32';
+const VERSION='1.1.33';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
@@ -12900,6 +12952,7 @@ function leaveKeyEdit(){
 }
 function closeSettings(){
   $('#setScr').classList.add('off');
+  kfClear();
   document.body.classList.remove('set-nokeys','key-edit','key-live');
   exitEdit();saveSettings();
   if(SET_FROM==='pause')$('#pauseScr').classList.remove('off');
@@ -13021,7 +13074,7 @@ if($('#boardDone'))$('#boardDone').addEventListener('click',closeBoard);
 if($('#boardScr'))$('#boardScr').addEventListener('click',e=>{if(e.target.id==='boardScr')closeBoard();});
 
 /* ---------------- 设置 · 左栏四页：按键 / 日志 / 分享 / 致谢 ---------------- */
-const SET_PANES=['keys','sound','log','share','thanks'];
+const SET_PANES=['keys','sound','log','share','thanks','kefu'];
 function paneEl(k){return document.getElementById('pane'+k.charAt(0).toUpperCase()+k.slice(1));}
 let LOG_FILLED=false;
 function fillLogPane(){
@@ -13040,6 +13093,45 @@ function setPane(k){
   if(k==='log')fillLogPane();
   const box=document.querySelector('#setScr .setpanes');if(box)box.scrollTop=0;
 }
+/* ---------------- 客服：一个只会敷衍的聊天框 ---------------- */
+const KF_LINES=['啊这','emmmmm','布吉岛','你不会真以为有客服吧','转人工ing','当前比较繁忙，请稍后','请等待……'];
+const KF_MAX=4;
+let KF_LAST=-1,KF_TIMER=0;
+function kfClear(){
+  if(KF_TIMER){clearTimeout(KF_TIMER);KF_TIMER=0;}
+  const L=document.getElementById('kfLog');
+  if(L)L.innerHTML='<p class="kfEmpty">有 话 就 说</p>';
+  const I=document.getElementById('kfIn');if(I)I.value='';
+  KF_LAST=-1;
+}
+function kfPush(who,text){
+  const L=document.getElementById('kfLog');if(!L)return;
+  const ph=L.querySelector('.kfEmpty');if(ph)ph.remove();
+  const w=document.createElement('div');w.className='kfMsg '+who;
+  const b=document.createElement('p');b.textContent=text;
+  w.appendChild(b);L.appendChild(w);
+  while(L.children.length>KF_MAX)L.removeChild(L.firstChild);
+  L.scrollTop=L.scrollHeight;
+}
+function kfPick(){
+  const n=KF_LINES.length;let i=(Math.random()*n)|0;
+  if(i===KF_LAST&&n>1)i=(i+1+((Math.random()*(n-1))|0))%n;
+  KF_LAST=i;return KF_LINES[i];
+}
+function kfSend(){
+  const I=document.getElementById('kfIn');if(!I)return;
+  const v=(I.value||'').trim();if(!v)return;
+  I.value='';kfPush('me',v);
+  if(window.SFX&&SFX.tap)SFX.tap();
+  const say=kfPick();
+  if(KF_TIMER)clearTimeout(KF_TIMER);
+  KF_TIMER=setTimeout(()=>{KF_TIMER=0;kfPush('bot',say);},420+((Math.random()*340)|0));
+}
+if($('#kfSend'))$('#kfSend').addEventListener('click',kfSend);
+if($('#kfIn'))$('#kfIn').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();kfSend();return;}
+  if(e.key!=='Escape')e.stopPropagation();
+});
 $('#keyModeDef').addEventListener('click',()=>{if(window.SFX&&SFX.tap)SFX.tap();resetKeyLayout();leaveKeyEdit();});
 $('#keyModeCus').addEventListener('click',()=>{if(window.SFX&&SFX.tap)SFX.tap();enterKeyEdit();});
 $('#keyBack').addEventListener('click',()=>{
@@ -13234,6 +13326,8 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(PAUSED||EDIT)return;
+  const tg=e.target;
+  if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
   const map={a:'fy',s:'xi',d:'sg',f:'ft',g:'an',h:'hp',j:'hg',k:'sh'};
   const id=map[e.key.toLowerCase()];
   if(id)pick(id);
