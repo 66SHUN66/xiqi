@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'bump.b64'
+      - 'bump2.b'
 permissions:
   contents: write
 jobs:
@@ -15,7 +15,7 @@ jobs:
       - name: apply
         run: |
           set -e
-          tr -d '\n' < bump.b64 | base64 -d | gunzip -c > /tmp/p.patch
+          cat bump2.a bump2.b | tr -d '\n' | base64 -d | gunzip -c > /tmp/p.patch
           wc -c /tmp/p.patch
           git apply --whitespace=nowarn /tmp/p.patch
           grep -c "1.1.24" index.html
@@ -24,7 +24,7 @@ jobs:
           set -e
           git config user.name "66SHUN66"
           git config user.email "359465532+66SHUN66@users.noreply.github.com"
-          git rm -q bump.b64 .github/workflows/bump.yml
+          git rm -q bump2.a bump2.b bump.b64 .github/workflows/bump.yml
           git add index.html
           git commit -q -m "v1.1.24: 榜底补自己的名次，弱机首帧按硬件起步"
           git push
