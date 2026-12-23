@@ -1115,7 +1115,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.8</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.9</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>人身上不再只有零碎三件：装束改成整套的「来路」，江湖客、儒生、刀客、渔翁、游侠、行者、书生、浪人、道人九副模样，头面、衣着、零碎一起换；每局两人各抽一副，绝不会撞衫。</li>
+        <li>新添的衣裳各有各的落笔：短褂是一件交领上身短衣，束带收腰、下摆开衩；蓑衣袖一片草色披盖垂到胯，草茎一根根挑出来；广袖肘窄口宽，臂垂得越低袖口越往下坠；云肩是一圈如意瓣压在肩上；脚上换成靴，有靴筒、靴口、鞋底；头发添了发簪，额下添了面巾，巾角往后飘。</li>
+        <li>衣料用淡墨与纸白分出两层，浓墨的骨仍透得出来，人才不至于糊成一团黑；风一过，袖、蓑、巾角都在动。</li>
+        <li>开局不再死站着：落脚先亮一副起手架子——抱拳礼、负手、按刀，亮完自己收回站相；站相也按装束分三种，各有各的呼吸与更慢一层的重心挪动，两人不同相，不再同起同落像木头人。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.8</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>近舷板原来太矮，人站在舱里还能看见脚掌踩在舷口上，像站在船帮上：舷板抬到脚踝以上，脚与脚影全收在板后，人这才像站在舱里。</li>
         <li>舷板自己也交代清楚：板面压深、上缘只留一线窄暖光当舷口顶面，板下补一道薄影；气阵挪到舷板之前画，脚下的光不再浮在船帮上。</li>
@@ -2335,7 +2342,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.8';
+const VERSION='1.2.9';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -2806,12 +2813,80 @@ function basePose(){
 const mixArr=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 
 /* 武术指导：以手脚落点写桩，蓄 → 爆 → 定 → 收 */
-function clipPose(name,p){
+function clipPose(name,p,who){
   const P=basePose();
   const stance=()=>{P.fL=[.14,.31];P.fR=[-.15,.31];P.hL=[.26,-.04];P.hR=[.10,.26];};
   const horse=(k=1)=>{P.fL=[.26*k,.24];P.fR=[-.26*k,.24];};
 
-  if(name==='idle'){stance();P.spine=.04;return P;}
+  if(name==='idle'){                  /* 站相按装束分三种，且真的在呼吸、在移重心 */
+    const st=(DRESS[who]&&DRESS[who].idle)||'a';
+    const tt=vnow()/1000+(BREATHE[who]||0);
+    const br=Math.sin(tt*1.55);         /* 一息 */
+    const sw=Math.sin(tt*.71+.6);      /* 重心左右挪 */
+    const sl=Math.sin(tt*.46+1.4);     /* 更慢的一层，让静止不死板 */
+    if(st==='b'){                      /* 负手：两手垂在身后腰上，肩略开，下巴收着 */
+      P.fL=[.16,.31];P.fR=[-.17,.31];
+      P.hL=[.105+sw*.012,.255+br*.010];P.hR=[-.015+sw*.010,.245+br*.008];
+      P.spine=-.055+br*.013+sl*.006;P.head=-.030+br*.010;
+      P.dx=-1.4+sw*1.0;P.handL='palm';P.handR='palm';
+    }else if(st==='c'){                /* 按刀：一手压在刀柄上，另一手垂着 */
+      P.fL=[.20,.31];P.fR=[-.14,.31];
+      P.hR=[.175+br*.008,.215+br*.010];P.hL=[.225+sw*.008,.255+br*.008];
+      P.spine=.065+br*.015+sl*.005;P.head=.035+br*.012;
+      P.dx=sw*.7;P.handR='fist';P.handL='palm';
+    }else{                             /* 站桩：沉肩垂手，气在脐下 */
+      stance();P.spine=.04+br*.016+sl*.005;P.head=br*.007;
+      P.hL=[.26+sw*.006,-.04+br*.010];P.hR=[.10+sw*.005,.26+br*.009];
+    }
+    return P;
+  }
+
+  /* ===== 开局起手：三副各有来历的架子，亮完自然收回站相 ===== */
+  if(name==='readyA'){               /* 抱拳礼：双掌一合，微微一躬 */
+    P.fL=[.14,.31];P.fR=[-.15,.31];
+    if(p<.34){const t=snap(p/.34);
+      P.hL=mixArr([.26,-.04],[.19,.020],t);P.hR=mixArr([.10,.26],[.13,.048],t);
+      P.spine=-.04*t;P.head=.06*t;P.crouch=.01*t;
+    }else if(p<.60){const t=easeIO(clamp((p-.34)/.26,0,1));
+      P.spine=-.04+.18*t;P.head=.06+.16*t;P.crouch=.01+.03*t;
+    }else if(p<.82){P.spine=.14;P.head=.22;P.crouch=.04;}
+    else{const t=settle((p-.82)/.18);
+      P.spine=.14*(1-t);P.head=.22*(1-t);P.crouch=.04*(1-t);
+    }
+    if(p>=.34){P.hL=[.19,.020];P.hR=[.13,.048];}
+    if(p>=.82){const t=settle((p-.82)/.18);
+      P.hL=mixArr([.19,.020],[.26,-.04],t);P.hR=mixArr([.13,.048],[.10,.26],t);
+    }
+    P.handL='palm';P.handR='fist';return P;
+  }
+  if(name==='readyB'){               /* 负手：手往身后一背，再抬眼看来 */
+    P.fL=[.16,.31];P.fR=[-.17,.31];
+    if(p<.38){const t=snap(p/.38);
+      P.hL=mixArr([.26,-.04],[.105,.255],t);P.hR=mixArr([.10,.26],[-.015,.245],t);
+      P.spine=-.05*t;P.head=.12*t;P.dx=-2*t;
+    }else if(p<.74){const t=easeIO(clamp((p-.38)/.36,0,1));
+      P.hL=[.105,.255];P.hR=[-.015,.245];
+      P.spine=-.05-.07*t;P.head=.12-.22*t;P.dx=-2;
+    }else{const t=settle((p-.74)/.26);
+      P.hL=mixArr([.105,.255],[.26,-.04],t);P.hR=mixArr([-.015,.245],[.10,.26],t);
+      P.spine=-.12*(1-t);P.head=-.10*(1-t);P.dx=-2*(1-t);
+    }
+    P.handL='palm';P.handR='palm';return P;
+  }
+  if(name==='readyC'){               /* 按刀：手搭上刀柄，肩一沉，身子压住半个身位 */
+    P.fL=[.20,.30];P.fR=[-.18,.30];
+    if(p<.34){const t=snap(p/.34);
+      P.hR=mixArr([.10,.26],[.175,.215],t);P.hL=mixArr([.26,-.04],[.225,.255],t);
+      P.spine=.08*t;P.head=.04*t;P.crouch=.03*t;
+    }else if(p<.76){
+      const b=Math.sin((p-.34)/.42*Math.PI)*.018;
+      P.hR=[.175+b,.215-b];P.hL=[.225,.255];P.spine=.14;P.head=.10;P.crouch=.05;
+    }else{const t=settle((p-.76)/.24);
+      P.hR=mixArr([.175,.215],[.10,.26],t);P.hL=mixArr([.225,.255],[.26,-.04],t);
+      P.spine=.14*(1-t);P.head=.10*(1-t);P.crouch=.05*(1-t);
+    }
+    P.handR='fist';P.handL='palm';return P;
+  }
 
   if(name==='throw'){                 /* 火球：掌心托焰 → 弓步平掷 */
     if(p<.26){const t=snap(p/.26);
@@ -3359,22 +3434,29 @@ function clipPose(name,p){
 
 // #region 古风配件：每回合各自抽签
 /* ---------------- 古风配件：每回合各自抽签 ---------------- */
-const ACCPOOL=['斗笠','发髻','马尾','儒巾','长袍','披风','飘带','腰带','护腕','葫芦','绑腿'];
+/* 装束是整套的：来路不同，头面、衣着、零碎、站相、起手都跟着一起换，
+   不再各抽一件拼出一身乱搭 */
+const DRESSES=[
+  {tag:'江湖客',acc:['斗笠','短褂','绑腿'],            idle:'a',ready:'readyA'},
+  {tag:'儒生',  acc:['儒巾','长袍','广袖','腰带'],      idle:'b',ready:'readyA'},
+  {tag:'刀客',  acc:['马尾','短褂','护腕','靴'],        idle:'c',ready:'readyC'},
+  {tag:'渔翁',  acc:['斗笠','蓑衣','葫芦'],            idle:'b',ready:'readyB'},
+  {tag:'游侠',  acc:['披风','发髻','飘带','靴'],        idle:'a',ready:'readyB'},
+  {tag:'行者',  acc:['发簪','云肩','短褂','面巾'],      idle:'b',ready:'readyB'},
+  {tag:'书生',  acc:['儒巾','长袍','广袖','面巾','腰带'],idle:'b',ready:'readyA'},
+  {tag:'浪人',  acc:['披风','短褂','绑腿','面巾'],      idle:'c',ready:'readyC'},
+  {tag:'道人',  acc:['发髻','长袍','飘带','葫芦'],      idle:'b',ready:'readyA'}
+];
 const ACC={me:[],ai:[]};
+const DRESS={me:DRESSES[0],ai:DRESSES[1]};
+/* 两人呼吸不同相，免得同起同落像木头人 */
+const BREATHE={me:0,ai:1.9};
 function rollAcc(){
-  for(const who of['me','ai']){
-    const pool=ACCPOOL.slice(),pick=[];
-    /* 头上一件、身上一件、零碎一件，避免堆砌 */
-    const head=['斗笠','发髻','马尾','儒巾'],body=['长袍','披风','飘带'],misc=['腰带','护腕','葫芦','绑腿'];
-    const take=arr=>{const v=arr[Math.floor(Math.random()*arr.length)];pick.push(v);};
-    take(head);take(body);if(Math.random()<.75)take(misc);
-    ACC[who]=pick;
-  }
-  if(ACC.me.join()===ACC.ai.join()){
-    const head=['斗笠','发髻','马尾','儒巾'];
-    const alt=head.filter(h=>ACC.ai.indexOf(h)<0);
-    if(alt.length)ACC.ai[0]=alt[Math.floor(Math.random()*alt.length)];
-  }
+  const pool=DRESSES.slice();
+  const A=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+  const B=pool[Math.floor(Math.random()*pool.length)];
+  ACC.me=A.acc.slice();ACC.ai=B.acc.slice();
+  DRESS.me=A;DRESS.ai=B;
 }
 const has=(who,k)=>ACC[who].indexOf(k)>=0;
 
@@ -3471,7 +3553,7 @@ function jointWorld(who,pose,pt){
 }
 /* 出膛点：这一招在释放帧时，手真正在哪儿 */
 function muzzlePoint(who,anim,rel,look){
-  const pose=clipPose(anim,rel),J=skeleton(pose,geo.unit());
+  const pose=clipPose(anim,rel,who),J=skeleton(pose,geo.unit());
   if(look==='beam'){
     const l=jointWorld(who,pose,J.AL.h),r=jointWorld(who,pose,J.AR.h);
     return {x:(l.x+r.x)/2,y:(l.y+r.y)/2};
@@ -3615,9 +3697,141 @@ function drawStick(g,who,pose,opt){
     }
     g.restore();
   }
+  /* 靴：踝上一截靴筒，脚背压出底——比赤足更像走过远路的人 */
+  if(has(who,'靴')){
+    g.save();
+    for(const L of[LL,LR]){
+      const ax=L.f.x,ay=hipY+L.f.y;
+      const tilt=clamp(L.ang*.30,-.5,.5);
+      const bx=ax+foot*Math.cos(tilt),by=ay+foot*Math.sin(tilt)*.35;
+      g.globalAlpha=.97;g.fillStyle=col;
+      g.beginPath();
+      g.moveTo(ax-u*.030,ay-u*.062);
+      g.lineTo(ax+u*.030,ay-u*.066);
+      g.quadraticCurveTo(ax+u*.033,ay-u*.014,ax+u*.026,ay+u*.004);
+      g.lineTo(ax-u*.032,ay-u*.002);
+      g.closePath();g.fill();
+      /* 靴口压边 */
+      g.globalAlpha=.66;g.strokeStyle=acc;g.lineWidth=u*.010;g.lineCap='round';
+      g.beginPath();g.moveTo(ax-u*.032,ay-u*.060);g.lineTo(ax+u*.028,ay-u*.064);g.stroke();
+      /* 鞋底一道 */
+      g.globalAlpha=.42;g.strokeStyle='#f2ebd9';g.lineWidth=u*.008;
+      g.beginPath();g.moveTo(ax+foot*.10,by+u*.001);g.lineTo(bx+foot*.02,by+u*.004);g.stroke();
+    }
+    g.restore();
+  }
 
-  /* ---- 躯干 ---- */
   inkLimb(g,[[0,hipY],[chest.x*.45,(hipY+chest.y)/2],[chest.x,chest.y]],lw*1.28,lw*1.10,col);
+  /* ---- 短褂：肩到胯一件上身短衣，淡墨一层罩在身上，浓墨的骨还透得出来 ---- */
+  if(has(who,'短褂')){
+    const sway=Math.sin(t/310)*u*.010+pose.dx*dir*.10;
+    const hemY=pelvis.y+u*.050;
+    g.save();
+    const grd=g.createLinearGradient(0,chest.y-u*.02,0,hemY);
+    grd.addColorStop(0,'rgba(58,51,38,.56)');grd.addColorStop(.55,'rgba(44,39,29,.50)');
+    grd.addColorStop(1,'rgba(34,30,22,.34)');
+    g.fillStyle=grd;
+    g.beginPath();
+    g.moveTo(shR.x-u*.012,shR.y-u*.014);
+    g.quadraticCurveTo(chest.x,chest.y-u*.032,shL.x+u*.012,shL.y-u*.014);
+    g.quadraticCurveTo(u*.098,chest.y+u*.105,u*.080+sway,pelvis.y+u*.006);
+    g.lineTo(u*.070+sway,hemY);
+    g.quadraticCurveTo(0,hemY+u*.014,-u*.068+sway,hemY);
+    g.lineTo(-u*.078+sway,pelvis.y+u*.004);
+    g.quadraticCurveTo(-u*.098,chest.y+u*.105,shR.x-u*.012,shR.y-u*.014);
+    g.closePath();g.fill();
+    /* 交领：只到胸口的一副 V，别拖到下摆去 */
+    const vx=chest.x+u*.004,vy=chest.y+u*.070;
+    g.lineCap='round';g.strokeStyle='rgba(250,243,224,.80)';g.lineWidth=u*.012;
+    g.beginPath();g.moveTo(shR.x+u*.006,shR.y+u*.006);
+    g.quadraticCurveTo(chest.x-u*.026,chest.y+u*.038,vx,vy);g.stroke();
+    g.beginPath();g.moveTo(shL.x-u*.006,shL.y+u*.006);
+    g.quadraticCurveTo(chest.x+u*.012,chest.y+u*.040,vx,vy);g.stroke();
+    /* 下摆压边 + 两侧开衩 */
+    g.globalAlpha=.62;g.strokeStyle=acc;g.lineWidth=u*.009;
+    g.beginPath();g.moveTo(-u*.068+sway,hemY);
+    g.quadraticCurveTo(0,hemY+u*.016,u*.070+sway,hemY);g.stroke();
+    /* 开衩只留衣影，不再画白线，免得腰侧像挂了两根签 */
+    g.globalAlpha=.20;g.strokeStyle='rgba(250,243,224,.9)';g.lineWidth=u*.006;
+    g.beginPath();g.moveTo(u*.079+sway,pelvis.y+u*.030);g.lineTo(u*.072+sway,hemY-u*.012);g.stroke();
+    /* 束带：本就有腰带的装束不再叠一条 */
+    if(!has(who,'腰带')){
+      g.globalAlpha=.92;g.strokeStyle='rgba(26,23,17,.94)';g.lineWidth=u*.022;g.lineCap='butt';
+      g.beginPath();g.moveTo(-u*.074,pelvis.y+u*.004);g.lineTo(u*.074,pelvis.y-u*.004);g.stroke();
+      g.globalAlpha=.75;g.strokeStyle=acc;g.lineWidth=u*.006;
+      g.beginPath();g.moveTo(-u*.074,pelvis.y+u*.012);g.lineTo(u*.074,pelvis.y+u*.004);g.stroke();
+    }
+    g.restore();
+  }
+  /* ---- 蓑衣：先是肩上一片淡草色的披盖，再垂下草茎，边缘几茎压深 ---- */
+  if(has(who,'蓑衣')){
+    g.save();g.lineCap='round';
+    const hemY=pelvis.y+u*.044;
+    const top=shR.y-u*.004;
+    const xL=shL.x+u*.020, xR=shR.x-u*.020;
+    /* 披盖：纸白一层薄罩，黑骨不至于把蓑衣吞掉 */
+    g.fillStyle='rgba(247,240,222,.26)';
+    g.beginPath();
+    g.moveTo(xR,top);
+    g.quadraticCurveTo(chest.x,top-u*.050,xL,top);
+    g.quadraticCurveTo(xL+u*.030,pelvis.y+u*.010,xL-u*.010,hemY-u*.010);
+    g.quadraticCurveTo(chest.x,hemY+u*.036,xR+u*.010,hemY-u*.010);
+    g.quadraticCurveTo(xR-u*.030,pelvis.y+u*.010,xR,top);
+    g.closePath();g.fill();
+    /* 草茎 */
+    for(let i=0;i<26;i++){
+      const q=i/25;
+      const x0=xR+u*.004+(xL-xR-u*.008)*q;
+      const spread=(q-.5)*u*.105;
+      const x1=x0+spread+Math.sin(t/330+i*1.7)*u*.014;
+      const y1=hemY+Math.sin(i*2.3)*u*.020;
+      const edge=(i<3||i>22);
+      g.strokeStyle=edge?'rgba(34,30,22,.78)':'rgba(52,46,35,.42)';
+      g.globalAlpha=edge?.86:.66;
+      g.lineWidth=u*(edge?.015:.012);
+      g.beginPath();g.moveTo(x0,top+u*.010);
+      g.quadraticCurveTo((x0+x1)*.5+Math.sin(t/300+i)*u*.012,y1-(hemY-top)*.52,x1,y1);
+      g.stroke();
+    }
+    /* 领口草绳一圈 */
+    g.globalAlpha=.90;g.strokeStyle=acc;g.lineWidth=u*.012;
+    g.beginPath();g.moveTo(shL.x+u*.010,shL.y+u*.012);
+    g.quadraticCurveTo(chest.x,chest.y+u*.046,shR.x-u*.010,shR.y+u*.016);g.stroke();
+    g.restore();
+  }
+  /* ---- 云肩：肩上一圈如意瓣，纸白托底、墨边勾瓣，压在衣上看得见 ---- */
+  if(has(who,'云肩')){
+    g.save();
+    const y0=chest.y-u*.008, hh=u*.072;
+    const xL=shL.x+u*.014, xR=shR.x-u*.014;
+    g.fillStyle='rgba(247,240,222,.62)';
+    g.beginPath();
+    g.moveTo(xR,y0-u*.006);
+    g.quadraticCurveTo(chest.x,y0-u*.068,xL,y0-u*.006);
+    const N=24;
+    for(let i=N;i>=0;i--){
+      const q=i/N;
+      const px=xL+(xR-xL)*q;
+      const bulge=Math.sin(q*Math.PI);
+      const wave=Math.abs(Math.sin(q*Math.PI*2.5));
+      g.lineTo(px,y0+bulge*(hh*.50+wave*hh*.50));
+    }
+    g.closePath();g.fill();
+    /* 瓣缘一道墨线，别糊成一团白 */
+    g.globalAlpha=.86;g.strokeStyle='rgba(30,27,20,.80)';g.lineWidth=u*.008;g.lineCap='round';g.lineJoin='round';
+    g.stroke();
+    /* 瓣尖与领口点金 */
+    g.globalAlpha=.9;g.strokeStyle=acc;g.lineWidth=u*.008;
+    g.beginPath();g.moveTo(xR,y0-u*.008);
+    g.quadraticCurveTo(chest.x,y0-u*.062,xL,y0-u*.008);g.stroke();
+    for(let k=1;k<=4;k++){
+      const q=k/5;
+      const px=xL+(xR-xL)*q,py=y0+Math.sin(q*Math.PI)*(hh*.50+.50*hh*Math.abs(Math.sin(q*Math.PI*2.5)));
+      g.beginPath();g.moveTo(px,py-u*.008);g.lineTo(px,py+u*.012);g.stroke();
+    }
+    g.restore();
+  }
+
   /* 腰带 + 玉佩 / 葫芦 */
   if(has(who,'腰带')){
     g.save();g.strokeStyle=acc;g.lineWidth=u*.026;g.globalAlpha=.95;
@@ -3678,8 +3892,48 @@ function drawStick(g,who,pose,opt){
     g.restore();
   }
 
+  /* ---- 广袖：肘窄口宽的一只垂袖，垂得越下的臂，袖口越往下坠 ---- */
+  const sleeveDraw=(A,front)=>{
+    const ax=A.e.x,ay=A.e.y,hx=A.h.x,hy=A.h.y;
+    const dx=hx-ax,dy=hy-ay,len=Math.hypot(dx,dy)||1;
+    const nx=-dy/len,ny=dx/len;
+    const sw=Math.sin(t/300+(front?1.2:0))*u*.014;
+    const wT=u*.046,wB=u*.078;
+    const ox=dx*.08,oy=dy*.08;
+    const droop=u*.050*Math.max(0,dy/len)+u*.012;
+    g.save();
+    const grd=g.createLinearGradient(ax,ay,hx,hy);
+    grd.addColorStop(0,'rgba(52,46,34,.52)');grd.addColorStop(1,'rgba(36,32,24,.66)');
+    g.fillStyle=grd;
+    g.beginPath();
+    g.moveTo(ax+nx*wT,ay+ny*wT);
+    g.quadraticCurveTo(ax+dx*.62+nx*(wB+sw)*.88,ay+dy*.62+ny*(wB+sw)*.88+droop*.5,
+                       hx-ox+nx*(wB+sw*.55),hy-oy+ny*(wB+sw*.55)+droop);
+    g.quadraticCurveTo(hx-ox*.35,hy-oy*.35+droop*1.05,hx-ox-nx*(wB+sw*.55),hy-oy-ny*(wB+sw*.55)+droop);
+    g.quadraticCurveTo(ax+dx*.62-nx*(wB+sw)*.88,ay+dy*.62-ny*(wB+sw)*.88+droop*.5,
+                       ax-nx*wT,ay-ny*wT);
+    g.closePath();g.fill();
+    /* 袖口镶边 */
+    g.globalAlpha=.78;g.strokeStyle=acc;g.lineWidth=u*.009;g.lineCap='round';
+    g.beginPath();
+    g.moveTo(hx-ox+nx*(wB+sw*.55),hy-oy+ny*(wB+sw*.55)+droop);
+    g.quadraticCurveTo(hx-ox*.35,hy-oy*.35+droop*1.05,hx-ox-nx*(wB+sw*.55),hy-oy-ny*(wB+sw*.55)+droop);
+    g.stroke();
+    /* 袖上褶两道 */
+    g.globalAlpha=.30;g.strokeStyle='rgba(250,243,224,.9)';g.lineWidth=u*.006;
+    for(let k=-1;k<=1;k+=2){
+      g.beginPath();
+      g.moveTo(ax+dx*.34+nx*wT*k*.7,ay+dy*.34+ny*wT*k*.7);
+      g.quadraticCurveTo(ax+dx*.72+nx*wB*.68*k,ay+dy*.72+ny*wB*.68*k+droop*.6,
+                         hx-ox*.8+nx*wB*.55*k,hy-oy*.8+ny*wB*.55*k+droop*.9);
+      g.stroke();
+    }
+    g.restore();
+  };
+
   /* ---- 后臂 ---- */
   inkLimb(g,[[shR.x,shR.y],[AR.e.x,AR.e.y],[AR.h.x,AR.h.y]],lw*.80,lw*.54,col);
+  if(has(who,'广袖'))sleeveDraw(AR,false);
   /* ---- 颈与头 ---- */
   inkLimb(g,[[chest.x,chest.y],[neckP.x,neckP.y]],lw*.66,lw*.52,col);
   inkBlob(g,head.x,head.y,headR,col);
@@ -3738,9 +3992,47 @@ function drawStick(g,who,pose,opt){
     g.beginPath();g.moveTo(-headR*.9,-headR*.30);g.lineTo(headR*.9,-headR*.30);g.stroke();
     g.restore();
   }
+  /* 发簪：顶上一枚髻，一支簪横穿过去 */
+  if(has(who,'发簪')){
+    g.save();
+    g.fillStyle=col;
+    g.beginPath();g.arc(head.x-headR*.08,head.y-headR*1.22,headR*.40,0,Math.PI*2);g.fill();
+    g.lineCap='round';g.strokeStyle=acc;g.lineWidth=u*.010;
+    g.beginPath();g.moveTo(head.x-headR*1.30,head.y-headR*1.24);
+    g.quadraticCurveTo(head.x,head.y-headR*1.62,head.x+headR*1.08,head.y-headR*1.12);g.stroke();
+    g.fillStyle=acc;
+    g.beginPath();g.arc(head.x+headR*1.05,head.y-headR*1.10,headR*.16,0,Math.PI*2);g.fill();
+    g.globalAlpha=.55;g.strokeStyle='#f6f1e2';g.lineWidth=u*.005;
+    g.beginPath();g.arc(head.x-headR*.08,head.y-headR*1.22,headR*.42,-2.4,-1.1);g.stroke();
+    g.restore();
+  }
+  /* 面巾：一块半深色的布掩住口鼻，纸白只留一线边，巾角往脑后飘 */
+  if(has(who,'面巾')){
+    g.save();
+    const mg=g.createLinearGradient(head.x,head.y+headR*.30,head.x,head.y+headR*1.04);
+    mg.addColorStop(0,'rgba(78,69,53,.94)');mg.addColorStop(1,'rgba(46,40,30,.96)');
+    g.fillStyle=mg;
+    g.beginPath();
+    g.ellipse(head.x,head.y+headR*.62,headR*.88,headR*.36,0,0,TAU);
+    g.fill();
+    g.globalAlpha=.62;g.strokeStyle='rgba(248,241,223,.85)';g.lineWidth=u*.006;
+    g.beginPath();g.arc(head.x,head.y+headR*.60,headR*.84,Math.PI*1.14,Math.PI*1.86);g.stroke();
+    g.globalAlpha=.42;g.strokeStyle='rgba(30,27,20,.7)';g.lineWidth=u*.006;
+    g.beginPath();g.moveTo(head.x-headR*.86,head.y+headR*.30);
+    g.quadraticCurveTo(head.x,head.y+headR*.40,head.x+headR*.86,head.y+headR*.30);g.stroke();
+    /* 巾角 */
+    g.globalAlpha=.72;g.strokeStyle='rgba(240,233,214,.92)';g.lineWidth=u*.014;g.lineCap='round';
+    g.beginPath();
+    g.moveTo(head.x-headR*.80,head.y+headR*.52);
+    g.quadraticCurveTo(head.x-headR*1.90,head.y+headR*.52+Math.sin(t/215)*u*.020,
+                       head.x-headR*2.30,head.y+headR*.98+Math.sin(t/185+1)*u*.030);
+    g.stroke();
+    g.restore();
+  }
 
   /* ---- 前臂 ---- */
   inkLimb(g,[[shL.x,shL.y],[AL.e.x,AL.e.y],[AL.h.x,AL.h.y]],lw*.86,lw*.58,col);
+  if(has(who,'广袖'))sleeveDraw(AL,true);
   if(has(who,'护腕')){
     g.save();g.strokeStyle=acc;g.lineWidth=u*.020;g.globalAlpha=.9;
     for(const A of[AL,AR]){
@@ -8004,7 +8296,7 @@ function fxDevour(who,mouth,pal){
   pal=pal||DRAGON_SKIN[0];
   const f=F[who],u=geo.unit(),a=anchor(who);
   const p=clamp((vnow()-f.t0)/f.dur,0,1);
-  const pose=clipPose(f.anim,p);
+  const pose=clipPose(f.anim,p,who);
   const parts=[];
   try{
     const off=document.createElement('canvas');
@@ -8122,7 +8414,7 @@ function fxAuroraSweep(who,dir,ap){
   const parts=[];
   try{
     const pp=clamp((vnow()-f.t0)/f.dur,0,1);
-    const pose=clipPose(f.anim,pp);
+    const pose=clipPose(f.anim,pp,who);
     const off=document.createElement('canvas');
     off.width=Math.ceil(W);off.height=Math.ceil(H);
     const og=off.getContext('2d');
@@ -8582,7 +8874,7 @@ function fxRedFlash(){
 function fxDissolve(who){
   const f=F[who],u=geo.unit(),a=anchor(who);
   const p=clamp((vnow()-f.t0)/f.dur,0,1);
-  const pose=clipPose(f.anim,p);
+  const pose=clipPose(f.anim,p,who);
   /* 把当前这一帧的身体像素取样成粒子，保证是"全身"而非一团光 */
   const parts=[];
   try{
@@ -8659,7 +8951,7 @@ function fxShadowSplit(who,n,hold){
     if(tail<=.004)return;
     for(const c of SHCL.list){
       const pp=c.dur>0?clamp((vnow()-c.t0)/c.dur,0,1):1;
-      const pose=clipPose(c.anim,pp);
+      const pose=clipPose(c.anim,pp,c.who);
       const al=clamp(c.al*tail,0,1);
       if(al<=.004)continue;
       const aa=anchor(who);          /* 分身钉在自己的位置上，不跟着本体走 */
@@ -9048,7 +9340,7 @@ function poseNow(who){
   /* 当前这一帧真正画出来的姿态（含混合），特效要贴着它走 */
   const f=F[who],t=vnow();
   const p=clamp((t-f.t0)/f.dur,0,1);
-  let pose=clipPose(f.anim,posePhase(f,p));
+  let pose=clipPose(f.anim,posePhase(f,p),who);
   if(f.blend&&t<f.blendEnd){
     const q=easeIO(clamp((t-f.blendT0)/f.blendDur,0,1));
     pose=lerpPose(f.blend,pose,q);
@@ -9059,7 +9351,7 @@ function playAnim(who,name,dur,rel){
   const f=F[who];
   /* 从当前真实姿态起手，避免换招瞬间的跳变 */
   const p=clamp((vnow()-f.t0)/f.dur,0,1);
-  let cur=clipPose(f.anim,p);
+  let cur=clipPose(f.anim,p,who);
   if(f.blend&&vnow()<f.blendEnd){
     const q=easeIO(clamp((vnow()-f.blendT0)/f.blendDur,0,1));
     cur=lerpPose(f.blend,cur,q);
@@ -11553,7 +11845,7 @@ function loop(){
     const p=clamp((t-f.t0)/f.dur,0,1);
     /* 手势相位：rel 之前按比例压到「脱手那一帧」，之后定格收势等命中 */
     const pw=posePhase(f,p);
-    let pose=clipPose(f.anim,pw);
+    let pose=clipPose(f.anim,pw,who);
     if(f.blend&&t<f.blendEnd){
       const q=easeIO(clamp((t-f.blendT0)/f.blendDur,0,1));
       pose=lerpPose(f.blend,pose,q);
@@ -11820,6 +12112,9 @@ async function startGameInner(){
   camPunch(1.013,6);
   fxImpact(geo.xMe(),geo.ground()-geo.unit()*.1,1);
   fxImpact(geo.xAi(),geo.ground()-geo.unit()*.1,1);
+  /* 落脚即起手：各自摆一副架子，亮完自己收回站相 */
+  playAnim('me',(DRESS.me&&DRESS.me.ready)||'readyA',1250);
+  playAnim('ai',(DRESS.ai&&DRESS.ai.ready)||'readyB',1250);
   await wait(180);
   wipe.classList.remove('on');
   $('#pauseBtn').classList.remove('off');
