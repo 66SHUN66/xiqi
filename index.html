@@ -1115,12 +1115,22 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.5</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.7</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>冬季船头那块糙，是甲板上叠了两条半透明白带、又压着两团椭圆亮斑，远看像贴了块白纸：现在只在舷缘落一层雪，雪脊有起伏、边沿化开、雪下压一线冷影，木色透得出来。</li>
+        <li>船壳那条横贯画面的亮带换成从左上来的侧光；舷口那道死白线撤了，改由墨压舷、板下留薄影收口；板缝加重，添了两处节疤，才算一块老木头。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.6</b><i>2026.12.23</i></div>
+      <ul class="loglist">
+        <li>近舷那块板原来是整片平色的木板压一条白边，看着糙：收薄成一道舷缘板，板缝与木纹改成起笔重收笔轻的长笔、时隐时现，舷缘先用墨压住、墨外再抹一丝亮，两端各自收暗。</li>
+        <li>船壳板缝改成一深一浅成对挑出板厚，短竖缝只留稀落几笔；甲板积雪由一条半透明白带改成厚薄不匀、边缘化开的雪，雪下压一线淡青灰的影。船壳上缘与舷板接平，不再有一条横切画面的浅带。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.5</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>船重画了一遍：船底由一整道弧兜住，船首船尾收成两道温吞的拗头，不再是两头尖的独木舟；船腹压一层墨、下缘补一笔重笔，上舷提亮，舷缘留一道亮赭，木头这才有厚度。</li>
         <li>舷板换成五道明暗相错的板缝，随船底弧度往下垂；首尾两端各收一层暗，船壳有圆势。木色从发闷的褐退回赭石，四时都看得住。</li>
       </ul>
-<i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.4</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>全场的颜色退回中国老色卡：墨是浓淡五色，纸是宣纸蝉衣，朱用银朱朱砂，青用石青花青，绿用石绿竹青，黄用藤黄秋香，紫用紫棠藕荷——四时山水的染层也跟着换了石青石绿赭石。</li>
         <li>器物一窑五色改为松花绿、朱漆、青瓷、蜜蜡、月白；盾五料为月白银、秋香铜、墨铁、石绿玉、赭石木；气刃为墨、朱砂、花青、藤黄、石绿。</li>
@@ -2320,7 +2330,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.5';
+const VERSION='1.2.7';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -9878,7 +9888,7 @@ function woodTone(){
   else base=mixc(base,[126,118,106],.26);
   base=mixc(base,[150,120,74],.20);
   base=mixc(base,[74,58,40],m.rn*.34);
-  const hi=mixc(base,[236,216,182],.24),mid=base,lo=mixc(base,[44,33,22],.30);
+  const hi=mixc(base,[232,214,182],.20),mid=base,lo=mixc(base,[44,33,22],.32);
   return {hi:rgba(hi,.94),mid:rgba(mid,.95),lo:rgba(lo,.96),
     rail0:rgba(mixc(base,[36,26,16],.26),.97),rail1:rgba(mixc(base,[28,20,12],.46),.98),
     pole:rgba(mixc(base,[34,24,14],.48),.92),
@@ -9960,18 +9970,8 @@ function deckSeason(g,L,R,gy){
   const m=mood(),u=geo.unit(),S=m.S;
   g.save();
   if(m.snow){
-    g.globalAlpha=.62;g.fillStyle='#fbfaf6';
-    g.beginPath();
-    g.moveTo(L+W*.030,gy+1);
-    for(let x=L+W*.030;x<=R-W*.030;x+=W*.02)
-      g.lineTo(x,gy-1.6-Math.abs(Math.sin(x*.05))*2.2);
-    g.lineTo(R-W*.030,gy+2.4);g.lineTo(L+W*.030,gy+2.4);
-    g.closePath();g.fill();
-    g.globalAlpha=.34;
-    for(let i=0;i<14;i++){
-      const x=L+W*.04+(R-L-W*.08)*srnd(i+801);
-      g.beginPath();g.arc(x,gy+u*.02+srnd(i+802)*u*.05,1.1,0,TAU);g.fill();
-    }
+    /* 冬季甲板积雪统一由 drawSeasonGround 画（在船之后，能压在舷缘上）；
+       这里不再重复铺一条白带，免得出现“两层甲板”和贴上去的白卵 */
   }else if(m.key==='autumn'){
     for(let i=0;i<7;i++){
       const x=L+W*.05+(R-L-W*.10)*srnd(i+811);
@@ -10230,19 +10230,56 @@ function drawSeasonGround(g,t,gy,P){
   g.save();
   g.beginPath();g.rect(BL,gy-H*.10,span,H*.14);g.clip();
   if(S.snow){
-    const sg=g.createLinearGradient(0,gy-H*.012,0,gy+H*.075);
-    sg.addColorStop(0,'rgba(253,252,249,.62)');
-    sg.addColorStop(.5,'rgba(250,249,245,.44)');
-    sg.addColorStop(1,'rgba(246,246,242,0)');
+    /* 甲板积雪：只落在舷缘顶上，厚薄不匀、边沿化开，露出木色才算积雪而非一条白布 */
+    const N=34, top=[], bot=[];
+    for(let i=0;i<=N;i++){
+      const k=i/N, x=BL+span*k;
+      const e=Math.min(1,Math.min(k,1-k)*6.5);
+      const t0=gy-H*.012-H*.008*Math.sin(Math.PI*k)
+        +Math.sin(k*29.7)*1.0+Math.sin(k*12.9+1.9)*.8+Math.sin(k*61.3+.4)*.45;
+      const w=H*(.0035+(.0115+.0055*Math.sin(k*7.7+.9)+.0045*Math.sin(k*19.1+2.2))*e);
+      top.push([x,t0]);bot.push([x,t0+w]);
+    }
+    const sg=g.createLinearGradient(0,gy-H*.030,0,gy+H*.024);
+    sg.addColorStop(0,'rgba(253,252,250,.86)');
+    sg.addColorStop(.42,'rgba(250,249,246,.66)');
+    sg.addColorStop(.78,'rgba(244,244,241,.26)');
+    sg.addColorStop(1,'rgba(240,241,240,0)');
     g.fillStyle=sg;
-    g.beginPath();g.moveTo(BL,gy+H*.03);
-    for(let x=BL;x<=BR;x+=W*.03)g.lineTo(x,gy-H*.004+Math.sin(x*.017+2)*H*.003);
-    g.lineTo(BR,gy+H*.03);g.closePath();g.fill();
-    g.globalAlpha=.16;g.strokeStyle='#8ea3b4';g.lineWidth=.9;
+    g.beginPath();
+    g.moveTo(top[0][0],top[0][1]);
+    for(let i=1;i<=N;i++)g.lineTo(top[i][0],top[i][1]);
+    for(let i=N;i>=0;i--)g.lineTo(bot[i][0],bot[i][1]);
+    g.closePath();g.fill();
+    /* 雪脊：上缘一道亮线，雪才有厚度不是纸片 */
+    g.globalAlpha=.62;g.strokeStyle='#fdfdfc';g.lineWidth=1.5;g.lineCap='round';
+    g.beginPath();
+    for(let i=0;i<=N;i++){const p=top[i];i?g.lineTo(p[0],p[1]-.5):g.moveTo(p[0],p[1]-.5);}
+    g.stroke();
+    /* 雪下压一线冷影：雪压在木上自然生阴 */
+    g.globalAlpha=.20;g.strokeStyle='#6c7f8c';g.lineWidth=1.2;
+    g.beginPath();
+    for(let i=0;i<=N;i++){const p=bot[i];i?g.lineTo(p[0],p[1]+.6):g.moveTo(p[0],p[1]+.6);}
+    g.stroke();
+    /* 雪脊下缘化开：只在檐口留几处厚薄，不落白卵 */
+    g.globalAlpha=1;
+    /* 甲板缝化雪的残雪与雪痕 */
+    g.globalAlpha=.14;g.strokeStyle='#8ea3b4';g.lineWidth=.9;
     for(let i=0;i<9;i++){
       const x=bx(.08+srnd(i*6+91)*.84);
-      g.beginPath();g.moveTo(x,gy+H*.012);
-      g.lineTo(x+W*.018*(srnd(i*6+92)-.5)*2,gy+H*.034);g.stroke();
+      g.beginPath();g.moveTo(x,gy+H*.008);
+      g.lineTo(x+W*.018*(srnd(i*6+92)-.5)*2,gy+H*.026);g.stroke();
+    }
+    g.globalAlpha=1;
+    for(let i=0;i<5;i++){
+      const x=bx(.06+srnd(i*5+61)*.88), y=gy+H*(.008+srnd(i*5+62)*.007);
+      const rr=W*(.005+srnd(i*5+63)*.006);
+      const rg=g.createRadialGradient(x,y,0,x,y,rr);
+      rg.addColorStop(0,'rgba(251,251,250,.20)');
+      rg.addColorStop(.6,'rgba(250,250,249,.08)');
+      rg.addColorStop(1,'rgba(249,249,248,0)');
+      g.fillStyle=rg;
+      g.beginPath();g.ellipse(x,y,rr,rr*.40,srnd(i*5+64)*3,0,TAU);g.fill();
     }
   }
   if(S.key==='spring'||S.key==='summer'){
@@ -10737,21 +10774,28 @@ function drawBoat(g,t,gy,P){
   g.globalAlpha=1;
   hullPath();
   const hg=g.createLinearGradient(0,gy-H*.02,0,gy+depth*1.22);
-  hg.addColorStop(0,WD.hi);hg.addColorStop(.46,WD.mid);hg.addColorStop(1,WD.lo);
+  hg.addColorStop(0,WD.rail1);hg.addColorStop(.22,WD.mid);hg.addColorStop(.62,WD.mid);hg.addColorStop(1,WD.lo);
   g.fillStyle=hg;g.fill();
   /* 船腹墨染：从水线往下沉，壳子不再是一块匀色 */
   g.save();hullPath();g.clip();
   const bg2=g.createLinearGradient(0,gy+depth*.26,0,gy+depth*1.24);
   bg2.addColorStop(0,'rgba(38,28,16,0)');
-  bg2.addColorStop(.58,'rgba(44,32,18,.12)');
-  bg2.addColorStop(1,'rgba(30,22,12,.26)');
+  bg2.addColorStop(.58,'rgba(44,32,18,.17)');
+  bg2.addColorStop(1,'rgba(30,22,12,.34)');
   g.fillStyle=bg2;g.fillRect(L-W*.06,gy+depth*.24,(R-L)+W*.12,depth*1.1);
-  /* 受光：上舷一带提亮，船壳才有鼓起来的圆势 */
-  const lg2=g.createLinearGradient(0,gy-depth*.30,0,gy+depth*.62);
-  lg2.addColorStop(0,'rgba(252,246,230,.26)');
-  lg2.addColorStop(.55,'rgba(252,246,230,.09)');
+  /* 受光：不做成椭圆亮斑，只用一层极淡的上下明暗把船腹收圆 */
+  const lg2=g.createLinearGradient(0,gy+depth*.10,0,gy+depth*1.05);
+  lg2.addColorStop(0,'rgba(252,246,230,.07)');
+  lg2.addColorStop(.45,'rgba(252,246,230,.02)');
   lg2.addColorStop(1,'rgba(252,246,230,0)');
-  g.fillStyle=lg2;g.fillRect(L-W*.05,gy-depth*.30,(R-L)+W*.10,depth*.95);
+  g.fillStyle=lg2;g.fillRect(L-W*.04,gy+depth*.08,(R-L)+W*.08,depth*1.0);
+  /* 侧光：光从左上来，船首那半边略亮，船尾沉下去，整条船就有方向 */
+  const dg=g.createLinearGradient(L,0,R,0);
+  dg.addColorStop(0,'rgba(252,246,230,.10)');
+  dg.addColorStop(.42,'rgba(252,246,230,.045)');
+  dg.addColorStop(.78,'rgba(252,246,230,0)');
+  dg.addColorStop(1,'rgba(30,22,12,.06)');
+  g.fillStyle=dg;g.fillRect(L,gy-depth*.02,(R-L),depth*1.1);
   /* 皴：几笔短弧压在船腹，像老木的筋 */
   g.strokeStyle='rgba(46,34,20,.9)';g.lineCap='round';
   for(let i=0;i<5;i++){
@@ -10773,14 +10817,17 @@ function drawBoat(g,t,gy,P){
   /* 墨勾：整圈轻描，船底再补一道重笔 */
   g.globalAlpha=1;g.lineJoin='round';g.strokeStyle=WD.edge;g.lineWidth=1.5;
   hullPath();g.stroke();
-  g.globalAlpha=.70;g.lineWidth=2.2;
+  g.globalAlpha=.78;g.lineWidth=2.6;
   g.beginPath();
   g.moveTo(R-W*.10,gy+depth*.96);
   g.quadraticCurveTo((L+R)/2,gy+depth*1.03,L+W*.10,gy+depth*.96);
   g.stroke();
-  /* 舷缘亮赭：一道细高光贴着甲板边，压出舷板的厚度 */
-  g.globalAlpha=.46;g.strokeStyle='rgba(246,236,212,.85)';g.lineWidth=1.1;
-  g.beginPath();g.moveTo(XL+W*.006,gy-1.4);g.lineTo(XR-W*.006,gy-1.4);g.stroke();
+  /* 舷缘受光：不打一道死白线，只在舷口内侧抹一层极淡的暖光 */
+  const hyg=g.createLinearGradient(0,gy-H*.010,0,gy+H*.006);
+  hyg.addColorStop(0,'rgba(250,242,224,0)');
+  hyg.addColorStop(.62,'rgba(250,242,224,.22)');
+  hyg.addColorStop(1,'rgba(250,242,224,0)');
+  g.fillStyle=hyg;g.fillRect(XL+W*.004,gy-H*.010,(XR-XL)-W*.008,H*.016);
   g.globalAlpha=1;
   /* 舷板：木纹与板缝 */
   boatPlanks(g,L,R,gy,depth);
@@ -10944,39 +10991,56 @@ function boatPlanks(g,L,R,gy,depth){
   g.save();
   const XL2=L+W*.075,XR2=R-W*.075;
   g.lineCap='round';
-  for(let i=1;i<=5;i++){
-    const k=i/6.0;
-    const lit=i%2===1;
-    g.strokeStyle=lit?'rgba(240,232,212,.55)':'rgba(52,38,22,.75)';
-    g.globalAlpha=lit?(.30-i*.02):(.20-i*.012);g.lineWidth=lit?1.0+i*.14:1.0+i*.18;
-    g.beginPath();
-    for(let x=L+W*.03;x<=R-W*.03;x+=W*.02){
-      const s=clamp((x-XL2)/(XR2-XL2),0,1);
-      g.lineTo(x,gy+depth*k+Math.sin(s*Math.PI)*depth*.075+Math.sin(x*.02+i)*.6);
-    }
-    g.stroke();
-  }
-  /* 板缝：短竖笔，同色一笔到底 */
-  g.globalAlpha=.22;g.lineWidth=1;
+  const fy=(x,k,i)=>{
+    const q=clamp((x-XL2)/(XR2-XL2),0,1);
+    return gy+depth*k+Math.sin(q*Math.PI)*depth*.075+Math.sin(x*.02+i)*.6;
+  };
+  /* 板缝：三道长笔，起笔重收笔轻，不是匀速直线 */
+  const seams=[.30,.53,.75];
+  seams.forEach((k,i)=>{
+    const pts=[];
+    for(let x=L+W*.055;x<=R-W*.055;x+=W*.022)pts.push([x,fy(x,k,i)]);
+    brushStroke(g,pts,2.6-i*.2,'rgba(40,30,18,.95)',.38-i*.05);
+    const p2=pts.map(q=>[q[0],q[1]+1.35]);
+    brushStroke(g,p2,.9,'rgba(250,243,226,.9)',.17-i*.02);
+  });
+  /* 短竖缝：拼板接头，稀落几笔 */
+  g.strokeStyle='rgba(44,32,19,.9)';g.globalAlpha=.18;g.lineWidth=1;
   g.beginPath();
-  for(let i=0;i<14;i++){
-    const x=L+W*.05+(R-L-W*.10)*(i/13);
-    const y=gy+depth*(.18+srnd(i+601)*.5);
-    g.moveTo(x,y);g.lineTo(x,y+depth*.20);
+  for(let i=0;i<8;i++){
+    const x=L+W*.075+(R-L-W*.15)*(i/7)+srnd(i+611)*W*.02;
+    const k=.26+srnd(i+601)*.46;
+    g.moveTo(x,fy(x,k,i));g.lineTo(x+1.2,fy(x,k,i)+depth*.17);
   }
   g.stroke();
-  /* 侧舷木纹：顺着船身弧度走的几道长笔，船壳不再是一块色砖 */
-  g.strokeStyle='rgba(44,34,20,.9)';g.globalAlpha=.14;
-  for(let i=0;i<5;i++){
-    const k=.34+i*.10;
-    g.lineWidth=1.1+i*.16;
-    g.beginPath();
-    for(let x=L+W*.06;x<=R-W*.06;x+=W*.02){
-      const t2=(x-L)/(R-L);
-      g.lineTo(x,gy+depth*(k+Math.sin(t2*3.1+i*.9)*.10)+Math.sin(x*.008+i*2)*.5);
-    }
-    g.stroke();
+  /* 木纹：两道淡笔，时隐时现 */
+  for(let i=0;i<2;i++){
+    const k=.38+i*.24,pts=[];
+    for(let x=L+W*.09;x<=R-W*.11;x+=W*.02)pts.push([x,fy(x,k,i+3)+Math.sin(x*.008)*.6]);
+    brushStroke(g,pts,1.6,'rgba(56,42,26,.9)',.10);
   }
+  /* 墨渍：两处极淡的洇，破一破平涂 */
+  for(let i=0;i<2;i++){
+    const x=L+W*.20+i*W*.40,r=W*(.075+srnd(i+651)*.05),cy=gy+depth*.52;
+    const rg=g.createRadialGradient(x,cy,1,x,cy,r);
+    rg.addColorStop(0,'rgba(38,28,16,.075)');
+    rg.addColorStop(.55,'rgba(38,28,16,.035)');
+    rg.addColorStop(1,'rgba(38,28,16,0)');
+    g.fillStyle=rg;g.beginPath();g.arc(x,cy,r,0,TAU);g.fill();
+  }
+  /* 节疤：木头上总要有个把节子，才不是一块匀色的板 */
+  for(let i=0;i<2;i++){
+    const x=L+W*(.24+i*.44)+srnd(i+671)*W*.06;
+    const k=.36+srnd(i+672)*.28, cy=fy(x,k,i+7);
+    const rr=depth*(.075+srnd(i+673)*.05), rot=.18+srnd(i+674)*.25;
+    g.globalAlpha=.26;g.strokeStyle='rgba(44,32,19,.95)';g.lineWidth=1.2;
+    g.beginPath();g.ellipse(x,cy,rr,rr*.46,rot,0,TAU);g.stroke();
+    g.globalAlpha=.13;
+    g.beginPath();g.ellipse(x,cy,rr*1.7,rr*.80,rot,0,TAU);g.stroke();
+    g.globalAlpha=.20;g.fillStyle='rgba(38,27,15,.95)';
+    g.beginPath();g.ellipse(x,cy,rr*.28,rr*.14,rot,0,TAU);g.fill();
+  }
+  g.globalAlpha=1;
   g.restore();
 }
 // #endregion
@@ -11145,22 +11209,73 @@ function drawOneFish(g,t,f){
 }
 function drawBoatRail(g,t){
   const gy=geo.ground(),L=BOAT.L(),R=BOAT.R(),u=geo.unit();
-  g.save();
-  const top=gy-u*.028,bot=gy+H*.030;
-  const rg=g.createLinearGradient(0,top,0,bot);
   const WD=woodTone();
-  rg.addColorStop(0,WD.rail0);rg.addColorStop(1,WD.rail1);
-  g.fillStyle=rg;
-  g.beginPath();
-  g.moveTo(L+W*.030,top+H*.002);
-  g.quadraticCurveTo(W*.5,top-H*.012,R-W*.030,top+H*.002);
-  g.lineTo(R-W*.006,bot);g.lineTo(L+W*.006,bot);
-  g.closePath();g.fill();
-  g.globalAlpha=.34;g.strokeStyle='#cdbf9e';g.lineWidth=1.1;
-  g.beginPath();
-  g.moveTo(L+W*.034,top+H*.004);
-  g.quadraticCurveTo(W*.5,top-H*.010,R-W*.034,top+H*.004);
-  g.stroke();
+  const x0=L+W*.024,x1=R-W*.024;
+  const nx=x=>Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
+  const topY=x=>{const k=nx(x);return gy-H*.006-H*.007*Math.sin(Math.PI*k)+Math.sin(k*23.7)*.7+Math.sin(k*7.1+1.7)*.5;};
+  const th=x=>{const k=nx(x);return H*.024*(.40+.60*Math.sin(Math.PI*k));};
+  const N=28,pts=[];
+  for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N;pts.push([x,topY(x),topY(x)+th(x)]);}
+  const outline=()=>{
+    g.beginPath();
+    pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+    for(let i=N;i>=0;i--)g.lineTo(pts[i][0],pts[i][2]);
+    g.closePath();
+  };
+  g.save();
+  /* 板面：近舷舷板，上缘随船身微弧，两端收薄 */
+  outline();
+  const rg=g.createLinearGradient(0,gy-H*.008,0,gy+H*.030);
+  rg.addColorStop(0,WD.mid);rg.addColorStop(.28,WD.mid);rg.addColorStop(.80,WD.rail1);rg.addColorStop(1,WD.lo);
+  g.fillStyle=rg;g.fill();
+  g.save();outline();g.clip();
+  g.lineCap='round';
+  /* 板缝三道，随上缘走 */
+  for(let j=1;j<=2;j++){
+    const k=j/3,lit=j%2===1;
+    g.strokeStyle=lit?'rgba(250,242,222,.60)':'rgba(48,34,20,.80)';
+    g.globalAlpha=lit?.13:.15;g.lineWidth=lit?1.0:1.2;
+    g.beginPath();
+    for(let i=0;i<=N;i++){
+      const p2=pts[i],y=p2[1]+(p2[2]-p2[1])*k+Math.sin(i*1.7+j*2.1)*.8;
+      i?g.lineTo(p2[0],y):g.moveTo(p2[0],y);
+    }
+    g.stroke();
+  }
+  /* 木纹：几道长弧，深浅相间 */
+  for(let j=0;j<4;j++){
+    const k=.16+srnd(j+821)*.68,lit=j%2===1;
+    const a0=.10+srnd(j+823)*.26, a1=Math.min(.94,a0+.22+srnd(j+824)*.40);
+    g.strokeStyle=lit?'rgba(234,222,198,.60)':'rgba(52,38,22,.80)';
+    g.globalAlpha=lit?.055:.075;g.lineWidth=.9+srnd(j+822)*1.5;
+    g.beginPath();let on=false;
+    for(let i=0;i<=N;i++){
+      const q=i/N;
+      if(q<a0||q>a1){on=false;continue;}
+      const p2=pts[i],y=p2[1]+(p2[2]-p2[1])*k+Math.sin(i*.9+j*3.3)*1.2;
+      if(!on){g.moveTo(p2[0],y);on=true;}else g.lineTo(p2[0],y);
+    }
+    g.stroke();
+  }
+  /* 两端收暗，板到舷边自然沉下去 */
+  for(const[cx,al]of[[x0+H*.02,.32],[x1-H*.02,.34]]){
+    const rg2=g.createRadialGradient(cx,gy,u*.006,cx,gy,H*.080);
+    rg2.addColorStop(0,'rgba(34,26,16,'+al+')');
+    rg2.addColorStop(1,'rgba(34,26,16,0)');
+    g.fillStyle=rg2;g.fillRect(cx-H*.11,gy-H*.10,H*.22,H*.22);
+  }
+  g.restore();
+  /* 舷缘：一道墨压住舷口，不要亮线（亮线会让舷板像贴上去的） */
+  g.globalAlpha=.62;g.strokeStyle=WD.edge;g.lineWidth=2.0;g.lineCap='round';
+  g.beginPath();pts.forEach((p2,i)=>i?g.lineTo(p2[0],p2[1]):g.moveTo(p2[0],p2[1]));g.stroke();
+  /* 下缘：板下压一线淡墨，顺带做出舷板投在船壳上的薄影 */
+  g.globalAlpha=.30;g.strokeStyle='rgba(40,30,18,.90)';g.lineWidth=1.3;
+  g.beginPath();pts.forEach((p2,i)=>i?g.lineTo(p2[0],p2[2]):g.moveTo(p2[0],p2[2]));g.stroke();
+  const shd=g.createLinearGradient(0,gy+H*.010,0,gy+H*.030);
+  shd.addColorStop(0,'rgba(40,30,18,.20)');
+  shd.addColorStop(1,'rgba(40,30,18,0)');
+  g.fillStyle=shd;g.fillRect(x0,gy+H*.010,x1-x0,H*.022);
+  g.globalAlpha=1;
   g.restore();
 }
 /* 前景水：画面下沿的长波，压住景深 */
