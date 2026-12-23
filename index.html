@@ -23,6 +23,8 @@
   --red:#be2a28;--red-hi:#dc4a2e;--gold:#9e7a34;--gold-hi:#d9b45c;
   --hair:rgba(20,18,13,.16);
   --disc: clamp(42px, 12.4vh, 66px);
+  /* 台面逻辑尺寸（竖屏强制横屏时会被 JS 换成“转过来的”宽高），vh/vw 在强制横屏下会算错，一律改用这两支 */
+  --sh:100dvh;--sw:100vw;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;margin:0;overflow:hidden;}
@@ -322,7 +324,7 @@ body.kb .skill .disc{transition:transform .16s ease;}
 .overlay.off{opacity:0;visibility:hidden;pointer-events:none;}
 .watermark{
   position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
-  font-size:min(58vh,52vw);font-weight:900;color:rgba(20,18,13,.035);line-height:.8;pointer-events:none;
+  font-size:min(calc(var(--sh) * .58),calc(var(--sw) * .52));font-weight:900;color:rgba(20,18,13,.035);line-height:.8;pointer-events:none;
 }
 .brand{position:relative;font-size:clamp(46px,12vh,76px);font-weight:900;letter-spacing:.14em;line-height:1;}
 .brand .stamp{
@@ -474,14 +476,20 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 #startScr #startBtn,#startScr #funBtn{grid-column:auto;}
 #startScr .startBtns .btn.lead{grid-column:span 1;}
 /* ============ 娱乐：两张大幅择局 ============ */
-#funScr{padding:0 22px;}
-.funWrap{width:min(880px,94vw);display:flex;flex-direction:column;align-items:center;}
-.funHead{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;}
-.funHead b{font-family:'Noto Serif SC',serif;font-size:clamp(20px,3.2vh,27px);font-weight:900;letter-spacing:.34em;text-indent:.34em;}
-.funHead i{font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:9.5px;letter-spacing:.26em;color:var(--ink3);}
-.funRow{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.8vw,22px);width:100%;}
+#funScr{padding:0 calc(var(--sw) * .022);}
+.funWrap{width:min(880px,calc(var(--sw) * .945));display:flex;flex-direction:column;align-items:center;}
+.funHead{
+  display:flex;align-items:baseline;gap:clamp(8px,calc(var(--sw) * .012),14px);
+  margin-bottom:clamp(7px,calc(var(--sh) * .020),15px);
+}
+.funHead b{
+  font-family:'Noto Serif SC',serif;font-size:clamp(15px,calc(var(--sh) * .041),27px);
+  font-weight:900;letter-spacing:.34em;text-indent:.34em;
+}
+.funHead i{font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:clamp(8px,calc(var(--sh) * .0145),9.5px);letter-spacing:.24em;color:var(--ink3);}
+.funRow{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,calc(var(--sw) * .019),22px);width:100%;}
 .funCard{
-  position:relative;display:flex;flex-direction:column;padding:0 0 13px;cursor:pointer;
+  position:relative;display:flex;flex-direction:column;padding:0 0 clamp(8px,calc(var(--sh) * .022),13px);cursor:pointer;
   background:linear-gradient(178deg,var(--paper-hi) 0%,#f5eeda 62%,#efe6d0 100%);
   border:1px solid var(--ink);border-radius:2px;
   box-shadow:0 10px 26px rgba(20,18,13,.20),inset 0 0 30px rgba(96,74,36,.05);
@@ -490,34 +498,30 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 .funCard::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,168,97,.34);pointer-events:none;filter:url(#rough2);}
 .funCard:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(20,18,13,.26),inset 0 0 30px rgba(96,74,36,.05);}
 .funCard:active{transform:translateY(0) scale(.994);}
-.funArt{position:relative;display:block;width:100%;height:clamp(120px,20vh,196px);overflow:hidden;}
+.funArt{position:relative;display:block;width:100%;height:clamp(84px,calc(var(--sh) * .275),174px);overflow:hidden;}
 .funArt canvas{display:block;width:100%;height:100%;}
 .funArt::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(251,246,233,.30) 0%,rgba(251,246,233,0) 22%,rgba(240,232,213,.55) 100%);}
 .funName{
-  margin:11px 16px 0;font-family:'Noto Serif SC',serif;font-size:clamp(15px,2.2vh,18px);
+  margin:clamp(6px,calc(var(--sh) * .017),11px) clamp(9px,calc(var(--sw) * .017),16px) 0;
+  font-family:'Noto Serif SC',serif;font-size:clamp(12.5px,calc(var(--sh) * .030),18px);
   font-weight:900;letter-spacing:.30em;text-indent:.30em;color:var(--ink);
 }
 .funName em{font-style:normal;color:var(--red);}
 .funRule{
-  margin:7px 16px 0;font-family:'Noto Sans SC',sans-serif;font-size:10.5px;line-height:1.62;
-  letter-spacing:.04em;color:var(--ink2);min-height:2.6em;
+  margin:clamp(4px,calc(var(--sh) * .010),7px) clamp(9px,calc(var(--sw) * .017),16px) 0;
+  font-family:'Noto Sans SC',sans-serif;font-size:clamp(9px,calc(var(--sh) * .0205),10.5px);line-height:1.55;
+  letter-spacing:.02em;color:var(--ink2);
 }
 .funRule b{color:var(--gold);font-weight:700;}
 .funGo{
-  margin:11px 16px 0;align-self:flex-start;font-family:'Noto Serif SC',serif;
-  font-size:10.5px;font-weight:700;letter-spacing:.30em;text-indent:.30em;color:#f7f1e2;
+  margin:clamp(7px,calc(var(--sh) * .017),11px) clamp(9px,calc(var(--sw) * .017),16px) 0;align-self:flex-start;
+  font-family:'Noto Serif SC',serif;font-size:clamp(9px,calc(var(--sh) * .0205),10.5px);
+  font-weight:700;letter-spacing:.30em;text-indent:.30em;color:#f7f1e2;
   background:linear-gradient(170deg,#26221a,#14120d);border:1px solid var(--ink);
-  padding:6px 15px;border-radius:2px;
+  padding:calc(var(--sh) * .009) clamp(10px,calc(var(--sw) * .016),15px);border-radius:2px;
 }
-.funBack{margin-top:16px;}
-@media (max-width:640px),(max-height:520px){
-  .funRow{grid-template-columns:1fr;gap:10px;}
-  .funArt{height:clamp(86px,15vh,120px);}
-  .funRule{display:none;}
-  .funName{margin-top:8px;font-size:13.5px;}
-  .funGo{margin-top:8px;padding:5px 12px;}
-}
+.funBack{margin-top:clamp(8px,calc(var(--sh) * .024),16px);}
 /* 顶栏模式签：六气 / 无尽 */
 .modeChip{
   display:none;margin-top:5px;font-family:'Noto Sans SC',sans-serif;font-size:8.5px;
@@ -1173,7 +1177,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.12</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.13</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>修：竖屏手机端「娱乐 · 择局」两幅大图被压成两条竖长条——文字竖排、图只剩一道窄缝、规矩行整个不见了。根子是那一幕的尺寸按视口 vw/vh 算，而竖屏时整幅画面是被转 90° 当横屏使的，视口宽窄和台面宽窄正好反着，外加一条「窄屏就压成一列、藏掉规矩」的断点误伤。</li>
+        <li>台面逻辑宽高（--sw/--sh）交出来给 CSS：择局幕的字号、留白、图高、卡距、返回键一律按台面算，不再按视口；窄屏只把字号与留白压一档，两图始终并排、规矩始终留在图下。</li>
+        <li>取景画布改用布局尺寸（clientWidth/Height）而非转过的包围盒，竖屏下不再被横竖拉长；水印那一个大字也改成跟着台面缩放。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.12</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>开场那一颗「开始对战」拆成两颗：排 位 模 式 走原来的章程，胜负、连胜、场次、云柜榜照记；娱 乐 模 式 只是过招，一律不进战绩、不上排行。</li>
         <li>娱乐点开是一幕「择局」：六 气 对 决 与 无 限 战 争 两幅大图并排，图下各写一行规矩，点图或点「开战」即入局，右下「返回」退回首页。两幅图不是另画的插画，是从场上那幅画里直接取景——帆、日、远山、近水、船与两个墨人都是真的那一笔。</li>
@@ -2450,7 +2460,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.12';
+const VERSION='1.2.13';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -14213,9 +14223,12 @@ for(const [id,kind] of [['funCardQ6','q6'],['funQ6','q6'],['funCardInf','inf'],[
 }
 /* 两张择局图：都用画布现画，不引外图 —— 山、江、船、墨人都是笔锋 */
 function funCv(cv){
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  const box=cv.parentNode.getBoundingClientRect();
-  const w=Math.max(180,Math.round(box.width||360)), h=Math.max(80,Math.round(box.height||160));
+  const dpr=Math.min(2.5,window.devicePixelRatio||1);
+  /* 竖屏强制横屏时整幅转了 90°，getBoundingClientRect 会返回转过的宽高（对调），
+     这里必须用布局尺寸，否则画布被横竖拉成怪形 */
+  const box=cv.parentNode;
+  const w=Math.max(180,Math.round(box.clientWidth||box.offsetWidth||360));
+  const h=Math.max(80,Math.round(box.clientHeight||box.offsetHeight||160));
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const g=cv.getContext('2d');
   g.setTransform(dpr,0,0,dpr,0,0);
@@ -14704,6 +14717,9 @@ function resizeAll(){
   const LW=portrait?PINH:window.innerWidth;
   const LH=portrait?window.innerWidth:PINH;
   const h=Math.min(LH,LW/1.9);
+  /* 台面逻辑宽高交给 CSS：强制横屏下 vh/vw 是错的，弹层尺寸一律读这两支 */
+  document.documentElement.style.setProperty('--sh',Math.round(LH)+'px');
+  document.documentElement.style.setProperty('--sw',Math.round(LW)+'px');
   DISC=Math.max(40,Math.min(h*0.134,68));
   document.documentElement.style.setProperty('--disc',DISC+'px');
   resizeCanvas();layoutFans();
