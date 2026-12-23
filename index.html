@@ -471,7 +471,63 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 /* 开局幕：主钮通栏，下面四钮排成两排两列 */
 #startScr .startBtns{display:grid;grid-template-columns:1fr 1fr;gap:11px 12px;width:min(398px,86vw);margin-top:30px;}
 #startScr .startBtns .btn{margin:0;min-width:0;width:100%;padding-left:6px;padding-right:6px;}
-#startScr #startBtn{grid-column:1 / -1;}
+#startScr #startBtn,#startScr #funBtn{grid-column:auto;}
+#startScr .startBtns .btn.lead{grid-column:span 1;}
+/* ============ 娱乐：两张大幅择局 ============ */
+#funScr{padding:0 22px;}
+.funWrap{width:min(880px,94vw);display:flex;flex-direction:column;align-items:center;}
+.funHead{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;}
+.funHead b{font-family:'Noto Serif SC',serif;font-size:clamp(20px,3.2vh,27px);font-weight:900;letter-spacing:.34em;text-indent:.34em;}
+.funHead i{font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:9.5px;letter-spacing:.26em;color:var(--ink3);}
+.funRow{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.8vw,22px);width:100%;}
+.funCard{
+  position:relative;display:flex;flex-direction:column;padding:0 0 13px;cursor:pointer;
+  background:linear-gradient(178deg,var(--paper-hi) 0%,#f5eeda 62%,#efe6d0 100%);
+  border:1px solid var(--ink);border-radius:2px;
+  box-shadow:0 10px 26px rgba(20,18,13,.20),inset 0 0 30px rgba(96,74,36,.05);
+  transition:transform .18s cubic-bezier(.3,0,.2,1),box-shadow .18s;
+}
+.funCard::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,168,97,.34);pointer-events:none;filter:url(#rough2);}
+.funCard:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(20,18,13,.26),inset 0 0 30px rgba(96,74,36,.05);}
+.funCard:active{transform:translateY(0) scale(.994);}
+.funArt{position:relative;display:block;width:100%;height:clamp(120px,20vh,196px);overflow:hidden;}
+.funArt canvas{display:block;width:100%;height:100%;}
+.funArt::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(251,246,233,.30) 0%,rgba(251,246,233,0) 22%,rgba(240,232,213,.55) 100%);}
+.funName{
+  margin:11px 16px 0;font-family:'Noto Serif SC',serif;font-size:clamp(15px,2.2vh,18px);
+  font-weight:900;letter-spacing:.30em;text-indent:.30em;color:var(--ink);
+}
+.funName em{font-style:normal;color:var(--red);}
+.funRule{
+  margin:7px 16px 0;font-family:'Noto Sans SC',sans-serif;font-size:10.5px;line-height:1.62;
+  letter-spacing:.04em;color:var(--ink2);min-height:2.6em;
+}
+.funRule b{color:var(--gold);font-weight:700;}
+.funGo{
+  margin:11px 16px 0;align-self:flex-start;font-family:'Noto Serif SC',serif;
+  font-size:10.5px;font-weight:700;letter-spacing:.30em;text-indent:.30em;color:#f7f1e2;
+  background:linear-gradient(170deg,#26221a,#14120d);border:1px solid var(--ink);
+  padding:6px 15px;border-radius:2px;
+}
+.funBack{margin-top:16px;}
+@media (max-width:640px),(max-height:520px){
+  .funRow{grid-template-columns:1fr;gap:10px;}
+  .funArt{height:clamp(86px,15vh,120px);}
+  .funRule{display:none;}
+  .funName{margin-top:8px;font-size:13.5px;}
+  .funGo{margin-top:8px;padding:5px 12px;}
+}
+/* 顶栏模式签：六气 / 无尽 */
+.modeChip{
+  display:none;margin-top:5px;font-family:'Noto Sans SC',sans-serif;font-size:8.5px;
+  letter-spacing:.24em;text-indent:.24em;color:#fdf6ea;background:var(--red);
+  border-radius:2px;padding:1.5px 5px;align-self:flex-start;
+}
+.modeChip.on{display:inline-block;}
+.modeChip.gold{background:linear-gradient(170deg,#a8853c,#7b5f24);}
+.qi .infq{font-family:'Noto Serif SC',serif;font-size:19px;font-weight:700;color:var(--gold-hi);
+  letter-spacing:0;line-height:1;text-shadow:0 0 10px rgba(217,180,92,.55);}
 /* 留名不合规：原地给一句提示 */
 .nameWarn{
   display:none;font-family:'Noto Sans SC',sans-serif;font-size:9px;letter-spacing:.22em;
@@ -962,6 +1018,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
           <div class="qi" id="meQi"></div>
         </div>
         <div class="bans" id="meBans"></div>
+        <div class="modeChip" id="modeTag"></div>
       </div>
     </div>
   <div class="segTag" id="segTag"><span>平</span><span>江</span></div>
@@ -1071,7 +1128,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="nameLine"><label>留 名</label><input class="nameIn" id="nameIn" maxlength="12" placeholder="留下你的名字" autocomplete="off" spellcheck="false"></div>
     <div class="nameWarn" id="nameWarn">此 名 已 被 占 用</div>
     <div class="startBtns">
-      <button class="btn" id="startBtn">开 始 对 战</button>
+      <button class="btn" id="startBtn">排 位 模 式</button>
+      <button class="btn" id="funBtn">娱 乐 模 式</button>
       <button class="btn ghost" id="setBtn1">设 置</button>
       <button class="btn ghost" id="rulesBtn1">游 戏 规 则</button>
       <button class="btn ghost" id="tutBtn">新 手 教 程</button>
@@ -1115,7 +1173,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.11</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.12</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>开场那一颗「开始对战」拆成两颗：排 位 模 式 走原来的章程，胜负、连胜、场次、云柜榜照记；娱 乐 模 式 只是过招，一律不进战绩、不上排行。</li>
+        <li>娱乐点开是一幕「择局」：六 气 对 决 与 无 限 战 争 两幅大图并排，图下各写一行规矩，点图或点「开战」即入局，右下「返回」退回首页。两幅图不是另画的插画，是从场上那幅画里直接取景——帆、日、远山、近水、船与两个墨人都是真的那一笔。</li>
+        <li>六气对决：双方起手各六口气，吸气这一路当场封死，气只出不进；两边都见了底，江心洇出一团墨，一个比两人都高、通身是墨、无面只两点朱红眼的「暗影」从水里长出来，随手点两记——极光扫一记、金裂轰一记，随机分给两人，各收一个，两人同收即散。此局只论气，气尽便没有输赢。</li>
+        <li>无限战争：气不竭，八招随手放，其余章程与排位一般无二。</li>
+        <li>顶栏添了一枚局制小印（六气/无尽），无限局的气数显示为∞；娱乐局的结束页不再报战绩。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.11</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>闪白查清了：命中那一刻原是把一整幅白压满屏（重击 .20 的白盖住整张宣纸），衰得又慢，落在米白纸面上就是「屏幕忽然闪一下白光」。现在改成只在撞击处透一层极淡的纸光——画心一点亮、四边不动，强度压到 .085，两三个呼吸帧就收干净。</li>
         <li>尚方宝剑起手那一记原来也是 .40 的白压满屏，现在只让纸微微透一下（.13）；人被打中的白叠层从 .34 收到 .22，只留一层薄薄的「一记」；夜里脚下那圈 .34 的纸光收到 .20，人不再像踩着一团发光的地。</li>
@@ -1350,6 +1416,29 @@ body.force-land .bootIn{transform:rotate(90deg);}
     </div>
   </div>
 
+  <!-- 娱乐：两张大幅择局，规则就写在大图底下 -->
+  <div class="overlay off" id="funScr">
+    <div class="watermark">戲</div>
+    <div class="funWrap">
+      <div class="funHead"><b>娱 乐</b><i>不 计 战 绩 · 不 上 排 行</i></div>
+      <div class="funRow">
+        <div class="funCard" id="funCardQ6">
+          <div class="funArt"><canvas id="artSix"></canvas></div>
+          <div class="funName">六 气 对 决</div>
+          <p class="funRule">双方各起手 <b>六口气</b>，吸气封死；气只出不进，两气俱尽时，暗影自江心现身，左右各一记，两人同收。</p>
+          <button class="funGo" id="funQ6">开 战</button>
+        </div>
+        <div class="funCard" id="funCardInf">
+          <div class="funArt"><canvas id="artInf"></canvas></div>
+          <div class="funName">无 限 战 争</div>
+          <p class="funRule">气 <b>无竭</b>——想放就放，八招随手；其余规则与排位一般无二。</p>
+          <button class="funGo" id="funInf">开 战</button>
+        </div>
+      </div>
+      <button class="btn ghost funBack" id="funBack">返 回</button>
+    </div>
+  </div>
+
   <div class="overlay off" id="endScr">
     <div class="watermark">决</div>
     <div class="endWrap">
@@ -1406,6 +1495,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，记账上榜；<b>娱乐</b>不计战绩，另有<b>六气对决</b>（各起手六口气、吸气封死，两气俱尽则暗影自江心现身，左右各一记，两人同收）与<b>无限战争</b>（气不竭，随放随有，其余照常）。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -1880,6 +1970,10 @@ const G = {
   aiPlan:null, history:[],
   score:{w:0,l:0}, rafId:0, t0:0
 };
+/* 局制：rank 排位（记榜）· q6 六气对决 · inf 无限战争。后两种属娱乐，一概不记账 */
+let MODE='rank';
+const IS_RANK=()=>MODE==='rank';
+const Q6_START=6;
 
 // #endregion
 
@@ -2356,7 +2450,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.11';
+const VERSION='1.2.12';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -2431,6 +2525,7 @@ function fanLocal(clientX,clientY){
   return {x:clientX-rc.left,y:clientY-rc.top};
 }
 function pips(n){
+  if(MODE==='inf')return '<span class="infq">∞</span>';
   let h='';
   for(let i=0;i<Math.min(n,6);i++)h+='<b></b>';
   if(n>6)h+='<span>+'+(n-6)+'</span>';
@@ -2443,6 +2538,12 @@ function renderHud(){
   $('#meBans').innerHTML=bans(G.me.banned);
   $('#aiBans').innerHTML=bans(G.ai.banned);
   $('#roundTag').textContent='第'+String(G.round).padStart(2,'0')+'遇';
+  const mt=document.getElementById('modeTag');
+  if(mt){
+    mt.textContent=MODE==='q6'?'六 气':(MODE==='inf'?'无 尽':'');
+    mt.classList.toggle('on',MODE!=='rank');
+    mt.classList.toggle('gold',MODE==='inf');
+  }
 }
 function renderFans(){
   for(const id of ORDER){
@@ -4603,6 +4704,223 @@ function holdFx(drawFn,low){
   };
   FX.push(e);
   return e;
+}
+// #endregion
+
+// #region 暗影：两气俱尽
+/* ---------------- 暗影：两气俱尽，第三者收场 ----------------
+   六气对决专用：双方的气都见底、谁也涨不上来的时候，江心洇出一团墨，
+   一个比两个墨人都高的无面影子从水里长出来，抬手各给一记，把两个人一并收走。 */
+const SHADOW={on:false,k:0,gone:0,eye:0,cast:0};
+/* 一笔锥形墨线：起笔厚、收笔虚，和两个墨人同一套笔路 */
+function inkTaper(g,p0,p1,p2,w0,w1,color){
+  const N=14,up=[],dn=[];
+  for(let i=0;i<=N;i++){
+    const t=i/N,mt=1-t;
+    const x=mt*mt*p0[0]+2*mt*t*p1[0]+t*t*p2[0];
+    const y=mt*mt*p0[1]+2*mt*t*p1[1]+t*t*p2[1];
+    const dx=2*mt*(p1[0]-p0[0])+2*t*(p2[0]-p1[0]);
+    const dy=2*mt*(p1[1]-p0[1])+2*t*(p2[1]-p1[1]);
+    const L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+    const w=(w0*(1-t)+w1*t)*.5;
+    up.push([x+nx*w,y+ny*w]);dn.push([x-nx*w,y-ny*w]);
+  }
+  g.beginPath();g.moveTo(up[0][0],up[0][1]);
+  for(let i=1;i<=N;i++)g.lineTo(up[i][0],up[i][1]);
+  for(let i=N;i>=0;i--)g.lineTo(dn[i][0],dn[i][1]);
+  g.closePath();g.fillStyle=color;g.fill();
+}
+function drawShadowThird(g){
+  if(!SHADOW.on)return;
+  const u=geo.unit(),gy=geo.ground(),cx=W*.5,t=vnow();
+  const k=SHADOW.k,gone=SHADOW.gone,fade=clamp(1-gone,0,1);
+  if(k<=.005||fade<=0)return;
+  /* 一、江心先洇开一团墨 */
+  g.save();
+  g.globalAlpha=.62*k*fade;
+  const pg=g.createRadialGradient(cx,gy,u*.03,cx,gy,u*.98);
+  pg.addColorStop(0,'rgba(12,11,8,.80)');
+  pg.addColorStop(.42,'rgba(18,16,12,.34)');
+  pg.addColorStop(1,'rgba(18,16,12,0)');
+  g.fillStyle=pg;
+  g.beginPath();g.ellipse(cx,gy+u*.03,u*.98,u*.17,0,0,Math.PI*2);g.fill();
+  g.restore();
+
+  /* 二、一个比两人都高的墨人：骨架和它俩同宗，只是通身是墨、无面 */
+  const H=u*1.94, gyB=gy-u*.02;
+  g.save();
+  g.globalAlpha=fade;
+  g.beginPath();g.rect(0,gyB-k*H*1.08,W,k*H*1.08+u*.06);g.clip();
+  g.translate(0,(1-k)*u*.05);
+
+  const hipY=gyB-H*.50, shY=gyB-H*.825, neckY=gyB-H*.865, headY=gyB-H*.930, hr=u*.098;
+  const cast=SHADOW.cast;
+  const INK='rgba(13,12,9,1)', INK2='rgba(8,8,6,1)';
+
+  /* 身后一层墨雾，替它撑住分量 */
+  g.save();
+  g.globalAlpha=.13*fade;
+  const hz=g.createRadialGradient(cx,gyB-H*.55,u*.05,cx,gyB-H*.55,u*.62);
+  hz.addColorStop(0,'rgba(26,23,17,.95)');hz.addColorStop(1,'rgba(26,23,17,0)');
+  g.fillStyle=hz;g.beginPath();g.arc(cx,gyB-H*.55,u*.62,0,Math.PI*2);g.fill();
+  g.restore();
+
+  /* 后摆：一袭墨氅自肩后曳开，摆缘是刀口，落到江面再散成缕 */
+  g.save();
+  g.globalAlpha=.92*fade;
+  g.fillStyle=INK;
+  const hemW=u*.375, hemY=gyB-u*.095;
+  g.beginPath();
+  g.moveTo(cx-u*.150,shY+u*.012);
+  g.bezierCurveTo(cx-u*.300,shY+u*.40,cx-u*.385,hipY+u*.02,cx-hemW,hemY);
+  const N=6;
+  for(let i=1;i<=N;i++){
+    const q=i/N;
+    const sway=Math.sin(q*Math.PI*2.6+t*.0016)*u*.020;
+    g.lineTo(cx-hemW+hemW*2*q,hemY+sway+(i%2?u*.020:-u*.004));
+  }
+  g.bezierCurveTo(cx+u*.385,hipY+u*.02,cx+u*.300,shY+u*.40,cx+u*.150,shY+u*.012);
+  g.quadraticCurveTo(cx,shY-u*.070,cx-u*.150,shY+u*.012);
+  g.closePath();g.fill();
+  /* 氅里三笔干墨，免得整块死黑 */
+  for(let i=0;i<3;i++){
+    const bx=cx-u*.16+i*u*.16;
+    inkTaper(g,[bx,shY+u*.20],[bx+u*.02,hipY],[bx-u*.01,hemY-u*.02],u*.070,u*.030,'rgba(58,53,43,.55)');
+  }
+  /* 背光一道纸白边，墨团才从纸里立得起来 */
+  g.globalAlpha=.11*fade;
+  g.strokeStyle='#f7f1e0';g.lineWidth=u*.009;g.lineCap='round';
+  g.beginPath();
+  g.moveTo(cx-u*.150,shY+u*.012);
+  g.bezierCurveTo(cx-u*.300,shY+u*.40,cx-u*.385,hipY+u*.02,cx-hemW,hemY);
+  g.stroke();
+  /* 摆底化进水里 */
+  g.globalAlpha=.38*fade;
+  for(let i=0;i<3;i++){
+    const bx=cx-hemW*.62+i*hemW*.62;
+    inkTaper(g,[bx,hemY],[bx+u*.02,hemY+u*.07],[bx+u*.006,hemY+u*.14],u*.050,u*.005,'rgba(11,10,8,.8)');
+  }
+  g.restore();
+
+  /* 身架：脊、腿 */
+  g.save();
+  inkTaper(g,[cx,neckY],[cx-u*.005,(hipY+neckY)*.5],[cx,hipY],u*.145,u*.105,INK);
+  for(const s of[-1,1]){
+    inkTaper(g,[cx+s*u*.02,hipY],[cx+s*u*.10,gyB-H*.28],[cx+s*u*.155,gyB-u*.015],u*.095,u*.045,INK2);
+    inkTaper(g,[cx+s*u*.155,gyB-u*.015],[cx+s*(u*.185+u*.03),gyB-u*.004],[cx+s*(u*.205+u*.03),gyB],u*.050,u*.016,'rgba(16,14,11,1)');
+  }
+  g.restore();
+
+  /* 两臂：垂着是两条墨绦，抬手时各自甩出去 */
+  g.save();
+  for(const s of[-1,1]){
+    const ax=cx+s*u*.115, ay=shY+u*.035;
+    const ex=cx+s*(u*.30+cast*u*.10), ey=shY+u*.28-cast*u*.20;
+    const wx=cx+s*(u*.40+cast*u*.30), wy=shY+u*.52-cast*u*.42;
+    inkTaper(g,[ax,ay],[ex,ey],[wx,wy],u*.082,u*.030,INK);
+    /* 指：三缕，越往下越细，抬手时指着两边 */
+    for(let f=0;f<3;f++){
+      const a=(f-1)*.30+s*.22;
+      inkTaper(g,[wx,wy],[wx+s*u*.11,wy+u*.10],[wx+s*u*.13+Math.sin(a)*u*.09,wy+u*.22],u*.026,u*.005,'rgba(11,10,8,.96)');
+    }
+  }
+  g.restore();
+
+  /* 头：兜着一团深墨，无面；两点朱红眼如细缝 */
+  g.save();
+  const hood=g.createLinearGradient(cx,headY-hr*1.3,cx,headY+hr*1.1);
+  hood.addColorStop(0,'rgba(26,23,18,1)');
+  hood.addColorStop(.62,'rgba(12,11,9,1)');
+  hood.addColorStop(1,'rgba(7,7,6,1)');
+  g.fillStyle=hood;
+  g.beginPath();
+  g.ellipse(cx,headY,hr*.90,hr*1.06,0,0,Math.PI*2);
+  g.fill();
+  /* 兜帽尖：往上一收，和两个墨人的束发是一路的笔 */
+  g.beginPath();
+  g.moveTo(cx-hr*.72,headY-hr*.42);
+  g.quadraticCurveTo(cx-hr*.20,headY-hr*1.42,cx+hr*.34,headY-hr*1.02);
+  g.quadraticCurveTo(cx+hr*.10,headY-hr*.52,cx+hr*.72,headY-hr*.40);
+  g.quadraticCurveTo(cx,headY-hr*.86,cx-hr*.72,headY-hr*.42);
+  g.closePath();g.fill();
+  /* 颈：一段短墨把头和肩连住 */
+  inkTaper(g,[cx,neckY+u*.03],[cx,neckY-u*.02],[cx,headY+hr*.55],u*.085,u*.062,INK);
+  /* 眼：细缝，起手时张亮 */
+  const flare=1+cast*.7+Math.sin(t*.0052)*.12;
+  for(const s of[-1,1]){
+    const ex=cx+s*hr*.38,ey=headY-hr*.02;
+    const ew=hr*.30*flare,eh=hr*.115*flare;
+    const eg=g.createRadialGradient(ex,ey,0,ex,ey,ew*2.1);
+    eg.addColorStop(0,'rgba(255,232,200,1)');
+    eg.addColorStop(.30,'rgba(214,66,42,.92)');
+    eg.addColorStop(.68,'rgba(146,24,22,.42)');
+    eg.addColorStop(1,'rgba(146,24,22,0)');
+    g.fillStyle=eg;
+    g.beginPath();g.ellipse(ex,ey,ew*2.1,eh*2.6,0,0,Math.PI*2);g.fill();
+    g.fillStyle='rgba(255,246,230,.98)';
+    g.beginPath();g.ellipse(ex,ey,ew*.72,eh*.62,0,0,Math.PI*2);g.fill();
+  }
+  g.restore();
+
+  /* 头后一点极淡的墨气，贴着头顶散开即止，不做触须 */
+  g.save();
+  g.globalAlpha=.06*fade;
+  const halo=g.createRadialGradient(cx,headY,hr*.5,cx,headY,hr*2.6);
+  halo.addColorStop(0,'rgba(26,22,17,.9)');
+  halo.addColorStop(.45,'rgba(26,22,17,.34)');
+  halo.addColorStop(1,'rgba(26,22,17,0)');
+  g.fillStyle=halo;g.beginPath();g.arc(cx,headY,hr*2.6,0,Math.PI*2);g.fill();
+  g.restore();
+  g.restore();
+}
+/* 由江心长出、连收两人，然后退场 */
+async function shadowEnding(){
+  G.phase='shadow';
+  $('#pauseBtn').classList.add('off');
+  tagAi.classList.remove('on','sealed');tagMe.classList.remove('on','sealed');
+  SHADOW.on=true;SHADOW.k=0;SHADOW.gone=0;SHADOW.eye=0;SHADOW.cast=0;
+  addFx('shadow3',1e9,(g)=>{drawShadowThird(g);});
+  floatWord('两 气 俱 尽');
+  tone(74,1.8,'sine',.06,-30);tone(49,2.2,'sine',.035,0);
+  camPunch(1.010,4);
+  /* 一：从水里长出来（这一段要慢，才压得住场） */
+  for(let i=0;i<30;i++){SHADOW.k=clamp((i+1)/26,0,1);await w(58);}
+  await w(360);
+  floatWord('暗 影 · 出 场');
+  await w(400);
+  /* 二：抬手，一左一右两记；两样收人的手段随机分给两边 */
+  const order=Math.random()<.5?[['me','ai'],['ai','me']]:[['ai','me'],['me','ai']];
+  const auroraWho=order[0][0], blastWho=order[0][1];
+  SHADOW.cast=1;
+  tone(58,1.2,'triangle',.07,-50);
+  camPunch(1.014,7);
+  for(let i=0;i<12;i++){SHADOW.cast=1-i/16;await w(42);}
+  SHADOW.cast=.35;
+  /* 第一记：横扫成光尘 */
+  await w(200);
+  fxAuroraSweep(auroraWho, auroraWho==='me'?-1:1);
+  hitStop(140);camPunch(1.02,10,true);
+  await w(760);
+  /* 第二记：正中一轰，碎成金粒 */
+  SHADOW.cast=1;
+  const A=anchor(blastWho),uu=geo.unit();
+  fxFinisher(A.x,A.y-uu*.02);
+  playAnim(blastWho,'hurt',380);
+  hitStop(150);camPunch(1.026,12,true);
+  await w(220);
+  fxDissolve(blastWho);
+  await w(760);
+  SHADOW.cast=0;
+  floatWord('两 人 同 收');
+  await w(620);
+  /* 三：影子沉回去，只留一点墨花 */
+  for(let i=0;i<16;i++){SHADOW.gone=clamp((i+1)/14,0,1);await w(52);}
+  SHADOW.on=false;
+  F.me.hidden=true;F.ai.hidden=true;
+  G.phase='over';
+  endGame('even');
+  $('#endTitle').textContent='暗';
+  $('#endAlmanac').textContent='兩 氣 俱 盡 · 暗 影 收 場';
 }
 // #endregion
 
@@ -12197,6 +12515,14 @@ function resetMatch(){
   G.round=1;
   G.me={qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false,sel:null};
   G.ai={qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false};
+  /* 娱乐局：六气各起手六口气、吸气当场封死；无限局气不竭，靠每回合补满 */
+  if(MODE==='q6'){
+    G.me.qi=Q6_START;G.ai.qi=Q6_START;
+    G.me.banned.add('xi');G.ai.banned.add('xi');
+  }else if(MODE==='inf'){
+    G.me.qi=9;G.ai.qi=9;
+  }
+  SHADOW.on=false;SHADOW.k=0;SHADOW.flash=0;SHADOW.done=false;
   G.history=[];
   $('#aiStyle').textContent='随招';
   lifeReset();
@@ -13254,8 +13580,11 @@ async function resolveRound(){
   if(r.refB)floatWord('AI 反弹 1 格');
   if(r.refA||r.refB)await w(90);
 
-  G.me.qi=Math.max(0,G.me.qi-(a?MOVES[a].cost:0)+r.qiA);
-  G.ai.qi=Math.max(0,G.ai.qi-(b?MOVES[b].cost:0)+r.qiB);
+  /* 无限战争：气不竭 —— 出招不收气，吸气也无从再加 */
+  if(MODE!=='inf'){
+    G.me.qi=Math.max(0,G.me.qi-(a?MOVES[a].cost:0)+r.qiA);
+    G.ai.qi=Math.max(0,G.ai.qi-(b?MOVES[b].cost:0)+r.qiB);
+  }
   if(a==='an')G.me.anUsed=true;
   if(b==='an')G.ai.anUsed=true;
   if(a==='sh')G.me.shUsed=true;
@@ -13287,6 +13616,13 @@ async function resolveRound(){
   G.history.push(a||'none');
   renderHud();renderFans();
   await w(90);
+  /* 六气对决：两气俱尽 → 暗影自江心现身，两记收场。
+     这一判必须压在胜负之前：气尽了就不再有输赢，只有暗影收人 */
+  if(MODE==='q6'&&G.me.qi===0&&G.ai.qi===0){
+    G.phase='shadow';
+    await shadowEnding();
+    return;
+  }
   if(G.me.hp<=0||G.ai.hp<=0){
     G.phase='over';await w(380);
     const res=(G.ai.hp<=0&&G.me.hp>0)?'win':((G.me.hp<=0&&G.ai.hp<=0)?'even':'lose');
@@ -13505,24 +13841,30 @@ async function boardPush(){
 window.addEventListener('online',()=>{boardFlush();});
 function endGame(res){
   $('#pauseBtn').classList.add('off');
-  if(res==='win')G.score.w++;else G.score.l++;
-  /* 连胜：赢则续，输或和即断 */
+  /* 只有排位才记账：连胜、场次、云柜排行、当场战绩一律不接娱乐局 */
+  const ranked=IS_RANK();
+  if(ranked){if(res==='win')G.score.w++;else G.score.l++;}
   const wasMe=isMaster('me'),wasAi=isMaster('ai');
-  if(res==='win'){STREAK.me++;STREAK.ai=0;}
-  else if(res==='lose'){STREAK.ai++;STREAK.me=0;}
-  else{STREAK.me=0;STREAK.ai=0;}
-  saveStreak();
-  if(PROF.cur){const _pp=profOf(PROF.cur);
-    _pp.games++;if(res==='win')_pp.wins++;if(res==='even')_pp.d++;
-    if(res==='lose'&&STREAK.ai>_pp.ail)_pp.ail=STREAK.ai;
-    saveProf();}
-  renderName();
-  boardPush();
+  if(ranked){
+    /* 连胜：赢则续，输或和即断 */
+    if(res==='win'){STREAK.me++;STREAK.ai=0;}
+    else if(res==='lose'){STREAK.ai++;STREAK.me=0;}
+    else{STREAK.me=0;STREAK.ai=0;}
+    saveStreak();
+    if(PROF.cur){const _pp=profOf(PROF.cur);
+      _pp.games++;if(res==='win')_pp.wins++;if(res==='even')_pp.d++;
+      if(res==='lose'&&STREAK.ai>_pp.ail)_pp.ail=STREAK.ai;
+      saveProf();}
+    renderName();
+    boardPush();
+  }
   $('#endTitle').textContent=res==='win'?'胜':(res==='even'?'和':'败');
   /* 结束副题已删：胜负只看大字 */
   $('#endRound').textContent=G.round;
-  $('#endScore').textContent=G.score.w+' : '+G.score.l;
-  $('#endAlmanac').textContent=(res==='win'&&isGrand('me'))?'六 連 勝 · 稱 宗 師'
+  $('#endScore').textContent=ranked?(G.score.w+' : '+G.score.l):'—';
+  $('#endAlmanac').textContent=!ranked
+    ?(MODE==='q6'?'六 氣 對 決 · 不 計 戰 績':'無 限 戰 爭 · 不 計 戰 績')
+    :(res==='win'&&isGrand('me'))?'六 連 勝 · 稱 宗 師'
     :(res==='lose'&&isGrand('ai'))?'對 手 六 連 勝 · 稱 宗 師'
     :(res==='win'&&isMaster('me'))?'三 連 勝 · 稱 大 師'
     :(res==='lose'&&isMaster('ai'))?'對 手 三 連 勝 · 稱 大 師'
@@ -13588,7 +13930,8 @@ function backHome(){
   $('#startScr').classList.remove('off','leaving');
   if(!SKIP.cap)SKIP.cap=30;                  /* 回首页又没人操作，帧拍收回来 */
   SKIP.at=0;
-  askName();
+  /* 从娱乐局回首页就不再拦着留名：娱乐本来不记账 */
+  if(IS_RANK())askName();
 }
 /* 回首页先请留姓名：留空 / 佚名 / 关窗都算无名客 */
 function askName(){
@@ -13842,8 +14185,217 @@ $('#startBtn').addEventListener('click',()=>{
   if(bad){showNameWarn(bad,'start');return;}
   showNameWarn('','start');
   if(nameLocked(raw)){askName();verOpen(raw);return;}   /* 首屏那个框也拦 */
+  MODE='rank';
   enterPlayer(raw);startGame();
 });
+
+/* ---------------- 娱乐：两张大幅择局 ---------------- */
+function openFun(){
+  const sc=$('#funScr');if(!sc)return;
+  sc.classList.remove('off');
+  if(window.SFX&&SFX.tap)SFX.tap();
+  drawFunArt();
+}
+function closeFun(){const sc=$('#funScr');if(sc)sc.classList.add('off');}
+function startFun(kind){
+  MODE=(kind==='inf')?'inf':'q6';
+  if(!PROF.cur)PROF.cur='无名客';        /* 娱乐不记名，只借一个称呼占位 */
+  renderName();renderHud();
+  closeFun();
+  startGame();
+}
+if($('#funBtn'))$('#funBtn').addEventListener('click',openFun);
+if($('#funBack'))$('#funBack').addEventListener('click',()=>{if(window.SFX&&SFX.tap)SFX.tap();closeFun();});
+if($('#funScr'))$('#funScr').addEventListener('click',e=>{if(e.target.id==='funScr')closeFun();});
+for(const [id,kind] of [['funCardQ6','q6'],['funQ6','q6'],['funCardInf','inf'],['funInf','inf']]){
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('click',e=>{e.stopPropagation();startFun(kind);});
+}
+/* 两张择局图：都用画布现画，不引外图 —— 山、江、船、墨人都是笔锋 */
+function funCv(cv){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const box=cv.parentNode.getBoundingClientRect();
+  const w=Math.max(180,Math.round(box.width||360)), h=Math.max(80,Math.round(box.height||160));
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const g=cv.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,w,h);
+  return {g,w,h};
+}
+function inkFigure(g,x,gy,hh,dir,tone){
+  const ink=tone||'rgba(28,24,18,.95)';
+  g.save();g.translate(x,0);g.scale(dir||1,1);
+  g.strokeStyle=ink;g.fillStyle=ink;g.lineCap='round';g.lineJoin='round';
+  /* 腿 */
+  g.lineWidth=hh*.058;
+  g.beginPath();g.moveTo(0,gy-hh*.46);g.lineTo(-hh*.135,gy);g.stroke();
+  g.beginPath();g.moveTo(0,gy-hh*.46);g.lineTo(hh*.150,gy);g.stroke();
+  /* 躯干 */
+  g.lineWidth=hh*.082;
+  g.beginPath();g.moveTo(0,gy-hh*.46);g.lineTo(hh*.012,gy-hh*.755);g.stroke();
+  /* 臂 */
+  g.lineWidth=hh*.046;
+  g.beginPath();g.moveTo(hh*.008,gy-hh*.715);g.lineTo(-hh*.165,gy-hh*.545);g.stroke();
+  g.beginPath();g.moveTo(hh*.008,gy-hh*.715);g.lineTo(hh*.175,gy-hh*.575);g.stroke();
+  /* 头 · 肩 */
+  g.beginPath();g.arc(hh*.014,gy-hh*.845,hh*.081,0,Math.PI*2);g.fill();
+  g.lineWidth=hh*.030;
+  g.beginPath();g.moveTo(-hh*.055,gy-hh*.755);g.lineTo(hh*.070,gy-hh*.755);g.stroke();
+  g.restore();
+}
+function funScene(g,w,h){
+  const gy=h*.845;
+  /* 远山：两笔淡墨，越远越虚 */
+  for(let i=0;i<3;i++){
+    const bx=w*(.14+i*.31), bw=w*.30, bh=h*(.42-i*.06);
+    g.save();g.globalAlpha=.13-i*.028;
+    g.fillStyle='rgba(60,74,66,1)';
+    g.beginPath();g.moveTo(bx-bw*.5,gy-h*.06);
+    g.quadraticCurveTo(bx-bw*.16,gy-bh,bx,gy-bh*.92);
+    g.quadraticCurveTo(bx+bw*.18,gy-bh*.94,bx+bw*.5,gy-h*.06);
+    g.closePath();g.fill();g.restore();
+  }
+  /* 江面两道水纹 */
+  g.save();
+  for(let i=0;i<2;i++){
+    g.globalAlpha=.14-i*.05;g.strokeStyle='rgba(38,44,40,1)';g.lineWidth=Math.max(1,h*.006);g.lineCap='round';
+    g.beginPath();g.moveTo(w*.08,gy+h*(.03+i*.045));
+    g.quadraticCurveTo(w*.5,gy+h*(.045+i*.05),w*.94,gy+h*(.028+i*.045));g.stroke();
+  }
+  g.restore();
+  /* 船：一笔长锋，当中厚两头虚 */
+  g.save();
+  g.globalAlpha=.9;
+  g.fillStyle='rgba(46,38,26,.88)';
+  g.beginPath();
+  g.moveTo(w*.13,gy);
+  g.quadraticCurveTo(w*.5,gy+h*.085,w*.87,gy-h*.005);
+  g.quadraticCurveTo(w*.5,gy+h*.052,w*.13,gy);
+  g.closePath();g.fill();
+  g.strokeStyle='rgba(24,20,14,.9)';g.lineWidth=Math.max(1,h*.008);
+  g.beginPath();g.moveTo(w*.15,gy);g.quadraticCurveTo(w*.5,gy+h*.035,w*.86,gy-h*.002);g.stroke();
+  g.restore();
+  return gy;
+}
+/* 两张择局图：直接从场上那幅画里取景（山、江、船、两个墨人都是真的那一笔），
+   再各压一枚题眼——六气是六点金气，无限是一个墨结。取不到画布才退回笔画版。 */
+function funSeal(g,w,h,ch){
+  const sw=Math.max(13,w*.042);
+  g.save();
+  g.globalAlpha=.92;g.fillStyle='#be2a28';
+  g.fillRect(w-sw-w*.028,h*.055,sw,sw);
+  g.globalAlpha=.97;g.fillStyle='#fdf6ea';
+  g.font='700 '+(sw*.60).toFixed(1)+'px "Noto Serif SC",serif';
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillText(ch,w-sw*.5-w*.028,h*.055+sw*.53);
+  g.restore();
+}
+function funOrb(g,x,y,r){
+  const rg=g.createRadialGradient(x-r*.32,y-r*.32,0,x,y,r*1.75);
+  rg.addColorStop(0,'rgba(255,248,222,1)');
+  rg.addColorStop(.34,'rgba(226,190,110,.98)');
+  rg.addColorStop(.68,'rgba(170,132,58,.62)');
+  rg.addColorStop(1,'rgba(158,122,52,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+}
+function drawFunArt(){
+  const scene=document.getElementById('cv');
+  const ok=!!(scene&&scene.width>8&&W>8&&H>8);
+  const u=ok?geo.unit():0, gy=ok?geo.ground():0, kk=ok?scene.width/W:1;
+  for(const [id,kind] of [['artSix','six'],['artInf','inf']]){
+    const cv=document.getElementById(id);if(!cv)continue;
+    const {g,w,h}=funCv(cv);
+    if(!ok){
+      /* 兜底：画布还没起来，就用笔画勾一幅 */
+      const gy2=funScene(g,w,h),hh=h*.52;
+      inkFigure(g,w*.32,gy2,hh,1);inkFigure(g,w*.68,gy2,hh,-1);
+      funSeal(g,w,h,kind==='inf'?'无':'六');
+      continue;
+    }
+    /* 取景框：整幅横取，两人的脚踩在甲板上，头前留一线天色 */
+    const wide=kind==='inf'?.85:.83;
+    const sw=W*wide*kk, sh=u*1.80*kk;
+    const sx=(W*.5*kk)-sw*.5+(kind==='inf'?u*.28*kk:0), sy=(gy-u*1.78)*kk;
+    const s=Math.max(w/sw,h/sh), dw=sw*s, dh=sh*s;
+    const ox=(w-dw)*.5, oy=h-dh;
+    g.save();
+    g.imageSmoothingQuality='high';
+    try{g.filter='contrast(1.16) saturate(1.05)';}catch(e){}
+    g.drawImage(scene,sx,sy,sw,sh,ox,oy,dw,dh);
+    g.filter='none';
+    /* 上下压一层纸色，让画化进卡片里 */
+    const fade=g.createLinearGradient(0,0,0,h);
+    fade.addColorStop(0,'rgba(251,246,233,.30)');
+    fade.addColorStop(.22,'rgba(251,246,233,.02)');
+    fade.addColorStop(.80,'rgba(247,239,222,.04)');
+    fade.addColorStop(1,'rgba(243,234,212,.62)');
+    g.fillStyle=fade;g.fillRect(0,0,w,h);
+    /* 一层极淡的墨罩，两张卡片各自偏一味：六气偏赭，无限偏金 */
+    g.globalAlpha=.06;
+    g.fillStyle=kind==='inf'?'rgba(196,158,88,1)':'rgba(190,150,110,1)';
+    g.fillRect(0,0,w,h);
+    g.globalAlpha=1;
+    g.restore();
+    /* 把场里的两个位置投到卡片坐标上 */
+    const proj=(x,y)=>[(x*kk-sx)*s+ox,(y*kk-sy)*s+oy];
+    const [mx,my]=proj(geo.xMe(),gy-u*.62), [ax,ay]=proj(geo.xAi(),gy-u*.62);
+    const midX=(mx+ax)*.5, topY=Math.min(my,ay);
+    if(kind==='six'){
+      /* 六点金气：自两人之间拔起来，越往上越小越淡 */
+      g.save();
+      for(let i=0;i<6;i++){
+        const q=i/5;
+        const x=midX+(q-.5)*w*.13, y=topY+h*.02-q*h*.46;
+        const r=h*(.048-.004*i);
+        g.globalAlpha=.98-q*.30;
+        funOrb(g,x,y,r);
+      }
+      g.restore();
+      /* 中间一线极细的金，把六点串成「一口气」 */
+      g.save();
+      g.globalAlpha=.20;g.strokeStyle='rgba(217,180,92,1)';
+      g.lineWidth=Math.max(1,h*.006);g.lineCap='round';
+      g.beginPath();
+      g.moveTo(midX-w*.055,topY+h*.01);
+      g.lineTo(midX+w*.055,topY-h*.46);g.stroke();
+      g.restore();
+    }else{
+      /* 一个墨结 ∞：两环相扣，走笔带飞白，缀几点金屑 */
+      const cx=midX, cy=topY-h*.22, R=Math.min(w*.150,h*.40);
+      const pts=[];
+      for(let i=0;i<=72;i++){
+        const th=i/72*Math.PI*2;
+        pts.push([cx+R*Math.cos(th),cy+R*.62*Math.sin(th)*Math.cos(th)]);
+      }
+      g.save();
+      g.globalAlpha=.94;
+      brushStroke(g,pts,Math.max(2.4,h*.055),'rgba(22,19,14,1)',.96);
+      g.globalAlpha=.42;
+      brushStroke(g,pts.slice().reverse(),Math.max(1,h*.016),'rgba(226,190,110,1)',.8);
+      g.restore();
+      g.save();
+      for(let i=0;i<14;i++){
+        const th=i/14*Math.PI*2+.4;
+        const x=cx+Math.cos(th)*(R*1.30+((i*7)%9)*R*.05);
+        const y=cy+Math.sin(th)*R*.92;
+        const r=Math.max(.7,h*.009*(.5+((i*5)%7)/9));
+        g.globalAlpha=.24+((i*3)%5)*.11;
+        g.fillStyle='rgba(217,180,92,1)';
+        g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+      }
+      g.restore();
+    }
+    funSeal(g,w,h,kind==='inf'?'无':'六');
+  }
+}
+let FUN_ART_TIMER=0;
+function queueFunArt(){
+  if(FUN_ART_TIMER)cancelAnimationFrame(FUN_ART_TIMER);
+  FUN_ART_TIMER=requestAnimationFrame(()=>{FUN_ART_TIMER=0;
+    if($('#funScr')&&!$('#funScr').classList.contains('off'))drawFunArt();});
+}
+window.addEventListener('resize',queueFunArt);
+
 if($('#nameIn'))$('#nameIn').addEventListener('input',()=>showNameWarn('','start'));
 if($('#nameOk'))$('#nameOk').addEventListener('click',()=>nameCommit($('#nameIn2')?$('#nameIn2').value:''));
 if($('#anonBtn'))$('#anonBtn').addEventListener('click',nameAnon);
@@ -14098,7 +14650,7 @@ $('#rulesBtn1').addEventListener('click',openSheet);
 /* 新手教程 */
 $('#tutBtn').addEventListener('click',startTutorial);
 $('#tutQuit').addEventListener('click',tutExit);
-$('#tutPlay').addEventListener('click',()=>{TUT.on=false;tutClear();startGame();});
+$('#tutPlay').addEventListener('click',()=>{MODE='rank';TUT.on=false;tutClear();startGame();});
 /* 第八课「去调键」：从教程结束幕直接进设置，改完退回这一屏，别把人丢在首页 */
 if($('#tutKeys'))$('#tutKeys').addEventListener('click',()=>{
   $('#tutEnd').classList.add('off');
@@ -14272,8 +14824,7 @@ const BOOT=(()=>{
     closed=true;clearInterval(tipTimer);
     el.classList.add('out');
     setTimeout(()=>{el.style.display='none';},560);
-    /* 落到首页就把留名小窗摆出来（首屏也算「回首页」） */
-    setTimeout(()=>{try{askName();}catch(e){}},420);
+    /* 留名不再开机就堵在脸上：首屏那个框照旧，排位开局时再拦（娱乐局不记名） */
     /* 首屏闲着也是闲着，把光球的法向贴图先烤齐，进局第一颗火球就不打顿 */
     setTimeout(()=>{try{prewarmOrbs();}catch(e){}},900);
     /* 上次没交上去的战绩，这会儿补交 */
