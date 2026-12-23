@@ -1115,7 +1115,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.9</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.10</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>短褂重画：原先是一层半透的灰罩子糊在胸口，远看像块灰板、领口那两道白反倒成了领带。现在衣身压成一色深墨、只截到胯下，摆缘一笔纸白收口；上臂套出一小截袖筒、袖口一线白，袖才认得出是袖。</li>
+        <li>领口只在颈根交一个小口——身上一条白线一路拉到腰，看着就是条拉链。</li>
+        <li>云肩换了做法：纸白实心、瓣缘一道墨勾、瓣尖点金，底下先落一层薄影，如意瓣才从肩上浮起来，不再像挂了一串项圈。</li>
+        <li>发簪改成从髻里斜穿过去、两头各露一小截；面巾垂下的巾角收短，不再像挂面条；斗笠的金边也挪到笠顶外缘，不再横过脸。绑腿与靴口的金都收成发丝，墨线为主，腿上不再像贴了三条胶带。</li>
+        <li>再往下一层：长袍、披风、广袖、蓑衣原先都是半透明的薄罩，透得看得见白纸，远看像一团烟。现在布都是实心的墨色，各留一道墨缘；蓑衣干脆把底子撤了，整件用草茎一根根扎出来、两道草绳束住，草才立得住。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.9</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>人身上不再只有零碎三件：装束改成整套的「来路」，江湖客、儒生、刀客、渔翁、游侠、行者、书生、浪人、道人九副模样，头面、衣着、零碎一起换；每局两人各抽一副，绝不会撞衫。</li>
         <li>新添的衣裳各有各的落笔：短褂是一件交领上身短衣，束带收腰、下摆开衩；蓑衣袖一片草色披盖垂到胯，草茎一根根挑出来；广袖肘窄口宽，臂垂得越低袖口越往下坠；云肩是一圈如意瓣压在肩上；脚上换成靴，有靴筒、靴口、鞋底；头发添了发簪，额下添了面巾，巾角往后飘。</li>
@@ -2342,7 +2350,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.9';
+const VERSION='1.2.10';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3606,11 +3614,11 @@ function drawStick(g,who,pose,opt){
 
   /* ---- 身后：披风 / 长袍后摆 ---- */
   if(has(who,'披风')){
-    g.save();g.globalAlpha=.80;
+    g.save();g.globalAlpha=.96;
     const sway=Math.sin(t/260)*u*.05+pose.dx*dir*.30;
     const grd=g.createLinearGradient(0,chest.y,0,pelvis.y+u*.30);
-    grd.addColorStop(0,'rgba(20,18,13,.94)');grd.addColorStop(.6,'rgba(20,18,13,.80)');
-    grd.addColorStop(1,'rgba(20,18,13,.52)');
+    grd.addColorStop(0,'rgba(30,26,19,.98)');grd.addColorStop(.6,'rgba(28,24,18,.97)');
+    grd.addColorStop(1,'rgba(24,21,16,.94)');
     g.fillStyle=grd;
     g.beginPath();
     g.moveTo(shR.x,shR.y);
@@ -3627,11 +3635,11 @@ function drawStick(g,who,pose,opt){
     g.restore();
   }
   if(has(who,'长袍')){
-    g.save();
+    g.save();g.globalAlpha=.97;
     const sway=Math.sin(t/300)*u*.035-pose.dx*dir*.22;
     const grd=g.createLinearGradient(0,pelvis.y-u*.06,0,pelvis.y+u*.30);
-    grd.addColorStop(0,'rgba(20,18,13,.95)');grd.addColorStop(.62,'rgba(20,18,13,.82)');
-    grd.addColorStop(1,'rgba(20,18,13,.58)');
+    grd.addColorStop(0,'rgba(34,29,21,.98)');grd.addColorStop(.62,'rgba(29,25,18,.97)');
+    grd.addColorStop(1,'rgba(23,20,15,.95)');
     g.fillStyle=grd;
     g.beginPath();
     g.moveTo(-u*.072,pelvis.y-u*.06);g.lineTo(u*.072,pelvis.y-u*.06);
@@ -3687,12 +3695,16 @@ function drawStick(g,who,pose,opt){
   footDraw(LR,LR.ang);
   footDraw(LL,LL.ang);
   if(has(who,'绑腿')){
-    g.save();g.globalAlpha=.9;g.strokeStyle=acc;g.lineWidth=u*.012;
+    /* 布带一道道缠上去：墨线为主，金只做发丝，免得腿上贴三条胶带 */
+    g.save();
     for(const L of[LL,LR]){
       for(let k=0;k<3;k++){
         const q=.30+k*.18;
         const x=L.k.x+(L.f.x-L.k.x)*q,y=hipY+L.k.y+(L.f.y-L.k.y)*q;
-        g.beginPath();g.moveTo(x-u*.026,y);g.lineTo(x+u*.026,y-u*.006);g.stroke();
+        g.globalAlpha=.62;g.strokeStyle='rgba(22,19,14,.9)';g.lineWidth=u*.0085;g.lineCap='round';
+        g.beginPath();g.moveTo(x-u*.026,y);g.lineTo(x+u*.026,y-u*.005);g.stroke();
+        g.globalAlpha=.45;g.strokeStyle=acc;g.lineWidth=u*.0026;
+        g.beginPath();g.moveTo(x-u*.024,y+u*.007);g.lineTo(x+u*.024,y+u*.002);g.stroke();
       }
     }
     g.restore();
@@ -3711,9 +3723,11 @@ function drawStick(g,who,pose,opt){
       g.quadraticCurveTo(ax+u*.033,ay-u*.014,ax+u*.026,ay+u*.004);
       g.lineTo(ax-u*.032,ay-u*.002);
       g.closePath();g.fill();
-      /* 靴口压边 */
-      g.globalAlpha=.66;g.strokeStyle=acc;g.lineWidth=u*.010;g.lineCap='round';
-      g.beginPath();g.moveTo(ax-u*.032,ay-u*.060);g.lineTo(ax+u*.028,ay-u*.064);g.stroke();
+      /* 靴口压边：一道翻边的墨棱，金只留一线 */
+      g.globalAlpha=.92;g.strokeStyle='rgba(16,13,9,.92)';g.lineWidth=u*.013;g.lineCap='round';
+      g.beginPath();g.moveTo(ax-u*.032,ay-u*.058);g.lineTo(ax+u*.028,ay-u*.062);g.stroke();
+      g.globalAlpha=.55;g.strokeStyle=acc;g.lineWidth=u*.0032;
+      g.beginPath();g.moveTo(ax-u*.030,ay-u*.050);g.lineTo(ax+u*.026,ay-u*.054);g.stroke();
       /* 鞋底一道 */
       g.globalAlpha=.42;g.strokeStyle='#f2ebd9';g.lineWidth=u*.008;
       g.beginPath();g.moveTo(ax+foot*.10,by+u*.001);g.lineTo(bx+foot*.02,by+u*.004);g.stroke();
@@ -3722,112 +3736,135 @@ function drawStick(g,who,pose,opt){
   }
 
   inkLimb(g,[[0,hipY],[chest.x*.45,(hipY+chest.y)/2],[chest.x,chest.y]],lw*1.28,lw*1.10,col);
-  /* ---- 短褂：肩到胯一件上身短衣，淡墨一层罩在身上，浓墨的骨还透得出来 ---- */
+  /* ---- 短褂：交领右衽一件短衣——领斜着交到胁下、摆截在膝上，深墨一色，只在纸面留一道侧影 ---- */
   if(has(who,'短褂')){
-    const sway=Math.sin(t/310)*u*.010+pose.dx*dir*.10;
-    const hemY=pelvis.y+u*.050;
+    const sway=Math.sin(t/310)*u*.008+pose.dx*dir*.07;
+    const mx=(shL.x+shR.x)*.5;
+    const hemY=pelvis.y+u*.082;
+    const hipY0=pelvis.y-u*.030;
     g.save();
-    const grd=g.createLinearGradient(0,chest.y-u*.02,0,hemY);
-    grd.addColorStop(0,'rgba(58,51,38,.56)');grd.addColorStop(.55,'rgba(44,39,29,.50)');
-    grd.addColorStop(1,'rgba(34,30,22,.34)');
+    /* 衣身：胯往下到膝上的短摆 */
+    const grd=g.createLinearGradient(0,hipY0,0,hemY);
+    grd.addColorStop(0,'rgba(18,16,12,.97)');
+    grd.addColorStop(.58,'rgba(16,14,10,.94)');
+    grd.addColorStop(1,'rgba(13,12,8,.86)');
     g.fillStyle=grd;
     g.beginPath();
-    g.moveTo(shR.x-u*.012,shR.y-u*.014);
-    g.quadraticCurveTo(chest.x,chest.y-u*.032,shL.x+u*.012,shL.y-u*.014);
-    g.quadraticCurveTo(u*.098,chest.y+u*.105,u*.080+sway,pelvis.y+u*.006);
-    g.lineTo(u*.070+sway,hemY);
-    g.quadraticCurveTo(0,hemY+u*.014,-u*.068+sway,hemY);
-    g.lineTo(-u*.078+sway,pelvis.y+u*.004);
-    g.quadraticCurveTo(-u*.098,chest.y+u*.105,shR.x-u*.012,shR.y-u*.014);
+    g.moveTo(mx-u*.058,hipY0);
+    g.lineTo(mx+u*.060,hipY0);
+    g.quadraticCurveTo(mx+u*.078+sway,pelvis.y+u*.042,mx+u*.070+sway,hemY);
+    g.quadraticCurveTo(mx+u*.004,hemY+u*.018,mx-u*.066+sway,hemY);
+    g.quadraticCurveTo(mx-u*.078+sway,pelvis.y+u*.042,mx-u*.058,hipY0);
     g.closePath();g.fill();
-    /* 交领：只到胸口的一副 V，别拖到下摆去 */
-    const vx=chest.x+u*.004,vy=chest.y+u*.070;
-    g.lineCap='round';g.strokeStyle='rgba(250,243,224,.80)';g.lineWidth=u*.012;
-    g.beginPath();g.moveTo(shR.x+u*.006,shR.y+u*.006);
-    g.quadraticCurveTo(chest.x-u*.026,chest.y+u*.038,vx,vy);g.stroke();
-    g.beginPath();g.moveTo(shL.x-u*.006,shL.y+u*.006);
-    g.quadraticCurveTo(chest.x+u*.012,chest.y+u*.040,vx,vy);g.stroke();
-    /* 下摆压边 + 两侧开衩 */
-    g.globalAlpha=.62;g.strokeStyle=acc;g.lineWidth=u*.009;
-    g.beginPath();g.moveTo(-u*.068+sway,hemY);
-    g.quadraticCurveTo(0,hemY+u*.016,u*.070+sway,hemY);g.stroke();
-    /* 开衩只留衣影，不再画白线，免得腰侧像挂了两根签 */
-    g.globalAlpha=.20;g.strokeStyle='rgba(250,243,224,.9)';g.lineWidth=u*.006;
-    g.beginPath();g.moveTo(u*.079+sway,pelvis.y+u*.030);g.lineTo(u*.072+sway,hemY-u*.012);g.stroke();
-    /* 束带：本就有腰带的装束不再叠一条 */
+    /* 摆缘：一道纸白的落笔，短衣的“截”全在这里 */
+    brushStroke(g,[[mx+u*.070+sway,hemY],[mx+u*.004,hemY+u*.017],[mx-u*.066+sway,hemY]],u*.0105,'rgba(247,240,221,.58)',.72);
+    /* 开衩：摆左一线纸白，风过时才看得出衣是两片 */
+    g.globalAlpha=.17;g.strokeStyle='#f7f0dd';g.lineWidth=u*.0046;g.lineCap='round';
+    g.beginPath();g.moveTo(mx-u*.046+sway*.40,pelvis.y+u*.036);
+    g.quadraticCurveTo(mx-u*.052+sway*.70,pelvis.y+u*.062,mx-u*.058+sway,hemY-u*.008);g.stroke();
+    g.globalAlpha=1;
+    /* 交领右衽：一条斜到底，另一条只交到胸口——两条等长就成了领带 */
+    const lapel=(x1,y1,x2,y2,x3,y3,x4,y4,w)=>{
+      const seg=()=>{
+        g.beginPath();g.moveTo(x1,y1);
+        g.quadraticCurveTo(x2,y2,x3,y3);
+        g.quadraticCurveTo(x3+(x4-x3)*.45,y3+(y4-y3)*.55,x4,y4);
+      };
+      g.lineCap='round';g.lineJoin='round';
+      g.strokeStyle='rgba(24,20,14,.50)';g.lineWidth=w+u*.0062;seg();g.stroke();
+      g.strokeStyle='rgba(247,240,221,.94)';g.lineWidth=w;seg();g.stroke();
+    };
+    /* 领口：只在颈根交一个小口，上了身的一条白线就成了拉链 */
+    lapel(mx+u*.019,chest.y-u*.072,mx+u*.008,chest.y-u*.048,mx-u*.002,chest.y-u*.030,mx-u*.006,chest.y-u*.020,u*.0098);
+    lapel(mx-u*.019,chest.y-u*.072,mx-u*.008,chest.y-u*.046,mx+u*.002,chest.y-u*.028,mx+u*.006,chest.y-u*.018,u*.0092);
+    /* 束带：本就有腰带的装束不再叠一条；带尾垂一小截 */
     if(!has(who,'腰带')){
-      g.globalAlpha=.92;g.strokeStyle='rgba(26,23,17,.94)';g.lineWidth=u*.022;g.lineCap='butt';
-      g.beginPath();g.moveTo(-u*.074,pelvis.y+u*.004);g.lineTo(u*.074,pelvis.y-u*.004);g.stroke();
-      g.globalAlpha=.75;g.strokeStyle=acc;g.lineWidth=u*.006;
-      g.beginPath();g.moveTo(-u*.074,pelvis.y+u*.012);g.lineTo(u*.074,pelvis.y+u*.004);g.stroke();
+      g.strokeStyle='rgba(247,240,221,.68)';g.lineWidth=u*.013;g.lineCap='round';
+      g.beginPath();g.moveTo(mx-u*.056,pelvis.y+u*.004);g.lineTo(mx+u*.058,pelvis.y-u*.006);g.stroke();
+      g.strokeStyle=acc;g.globalAlpha=.78;g.lineWidth=u*.0042;
+      g.beginPath();g.moveTo(mx-u*.056,pelvis.y+u*.012);g.lineTo(mx+u*.058,pelvis.y+u*.002);g.stroke();
+      g.globalAlpha=.9;g.fillStyle='rgba(247,240,221,.86)';
+      g.beginPath();g.ellipse(mx-u*.018,pelvis.y+u*.004,u*.014,u*.010,0,0,Math.PI*2);g.fill();
+      g.globalAlpha=.62;g.strokeStyle='rgba(247,240,221,.8)';g.lineWidth=u*.0075;
+      g.beginPath();g.moveTo(mx-u*.022,pelvis.y+u*.012);
+      g.quadraticCurveTo(mx-u*.032,pelvis.y+u*.048,mx-u*.028+sway,pelvis.y+u*.080);g.stroke();
+      g.globalAlpha=1;
     }
     g.restore();
   }
-  /* ---- 蓑衣：先是肩上一片淡草色的披盖，再垂下草茎，边缘几茎压深 ---- */
+  /* ---- 蓑衣：整件都用草茎扎出来，不再垫底——底一垫就成了湿麻袋 ---- */
   if(has(who,'蓑衣')){
     g.save();g.lineCap='round';
-    const hemY=pelvis.y+u*.044;
-    const top=shR.y-u*.004;
-    const xL=shL.x+u*.020, xR=shR.x-u*.020;
-    /* 披盖：纸白一层薄罩，黑骨不至于把蓑衣吞掉 */
-    g.fillStyle='rgba(247,240,222,.26)';
-    g.beginPath();
-    g.moveTo(xR,top);
-    g.quadraticCurveTo(chest.x,top-u*.050,xL,top);
-    g.quadraticCurveTo(xL+u*.030,pelvis.y+u*.010,xL-u*.010,hemY-u*.010);
-    g.quadraticCurveTo(chest.x,hemY+u*.036,xR+u*.010,hemY-u*.010);
-    g.quadraticCurveTo(xR-u*.030,pelvis.y+u*.010,xR,top);
-    g.closePath();g.fill();
-    /* 草茎 */
-    for(let i=0;i<26;i++){
-      const q=i/25;
-      const x0=xR+u*.004+(xL-xR-u*.008)*q;
-      const spread=(q-.5)*u*.105;
-      const x1=x0+spread+Math.sin(t/330+i*1.7)*u*.014;
-      const y1=hemY+Math.sin(i*2.3)*u*.020;
-      const edge=(i<3||i>22);
-      g.strokeStyle=edge?'rgba(34,30,22,.78)':'rgba(52,46,35,.42)';
-      g.globalAlpha=edge?.86:.66;
-      g.lineWidth=u*(edge?.015:.012);
-      g.beginPath();g.moveTo(x0,top+u*.010);
-      g.quadraticCurveTo((x0+x1)*.5+Math.sin(t/300+i)*u*.012,y1-(hemY-top)*.52,x1,y1);
+    const hemY=pelvis.y+u*.052;
+    const top=shR.y-u*.006;
+    const xL=shL.x+u*.024, xR=shR.x-u*.024;
+    /* 草茎：肩上起笔，垂下时向两侧散开，边沿几茎压深当轮廓 */
+    const N=34;
+    for(let i=0;i<N;i++){
+      const q=i/(N-1);
+      const x0=xR+u*.006+(xL-xR-u*.012)*q;
+      const spread=(q-.5)*u*.128;
+      const wob=Math.sin(t/330+i*1.7);
+      const x1=x0+spread+wob*u*.012;
+      const y1=hemY+Math.sin(i*2.3)*u*.024;
+      const edge=(i<3||i>N-4);
+      g.strokeStyle=edge?'rgba(26,22,15,.86)':'rgba(58,50,34,.62)';
+      g.globalAlpha=edge?.92:.74;
+      g.lineWidth=u*(edge?.016:.013);
+      g.beginPath();g.moveTo(x0,top+u*.012);
+      g.quadraticCurveTo((x0+x1)*.5+Math.sin(t/300+i)*u*.014,y1-(hemY-top)*.50,x1,y1);
       g.stroke();
     }
-    /* 领口草绳一圈 */
-    g.globalAlpha=.90;g.strokeStyle=acc;g.lineWidth=u*.012;
-    g.beginPath();g.moveTo(shL.x+u*.010,shL.y+u*.012);
-    g.quadraticCurveTo(chest.x,chest.y+u*.046,shR.x-u*.010,shR.y+u*.016);g.stroke();
+    /* 两道草绳束腰，草才是一领蓑衣 */
+    g.globalAlpha=.9;g.strokeStyle='rgba(30,26,18,.9)';g.lineWidth=u*.011;
+    for(const qy of[.30,.66]){
+      const yy=top+(hemY-top)*qy;
+      const wlo=(u*.070+u*.058*qy);
+      g.beginPath();g.moveTo(chest.x-wlo,yy+u*.006);
+      g.quadraticCurveTo(chest.x,yy-u*.010,chest.x+wlo,yy-u*.004);g.stroke();
+    }
+    /* 领口草绳一圈点金 */
+    g.globalAlpha=.92;g.strokeStyle=acc;g.lineWidth=u*.013;
+    g.beginPath();g.moveTo(xL+u*.004,top+u*.004);
+    g.quadraticCurveTo(chest.x,top-u*.026,xR-u*.004,top+u*.004);g.stroke();
     g.restore();
   }
   /* ---- 云肩：肩上一圈如意瓣，纸白托底、墨边勾瓣，压在衣上看得见 ---- */
   if(has(who,'云肩')){
     g.save();
-    const y0=chest.y-u*.008, hh=u*.072;
-    const xL=shL.x+u*.014, xR=shR.x-u*.014;
-    g.fillStyle='rgba(247,240,222,.62)';
-    g.beginPath();
-    g.moveTo(xR,y0-u*.006);
-    g.quadraticCurveTo(chest.x,y0-u*.068,xL,y0-u*.006);
-    const N=24;
-    for(let i=N;i>=0;i--){
-      const q=i/N;
-      const px=xL+(xR-xL)*q;
-      const bulge=Math.sin(q*Math.PI);
-      const wave=Math.abs(Math.sin(q*Math.PI*2.5));
-      g.lineTo(px,y0+bulge*(hh*.50+wave*hh*.50));
-    }
-    g.closePath();g.fill();
+    const y0=chest.y-u*.010, hh=u*.084;
+    const xL=shL.x+u*.026, xR=shR.x-u*.026;
+    const cloud=()=>{
+      g.beginPath();
+      g.moveTo(xR,y0-u*.006);
+      g.quadraticCurveTo(chest.x,y0-u*.074,xL,y0-u*.006);
+      const N=24;
+      for(let i=N;i>=0;i--){
+        const q=i/N;
+        const px=xL+(xR-xL)*q;
+        const bulge=Math.sin(q*Math.PI);
+        const wave=Math.abs(Math.sin(q*Math.PI*2.5));
+        g.lineTo(px,y0+bulge*(hh*.50+wave*hh*.50));
+      }
+      g.closePath();
+    };
+    /* 先落一层薄影，瓣才从肩上浮起来 */
+    g.save();g.translate(0,u*.010);g.globalAlpha=.20;g.fillStyle='#17140e';cloud();g.fill();g.restore();
+    g.fillStyle='rgba(252,247,234,.94)';cloud();g.fill();
     /* 瓣缘一道墨线，别糊成一团白 */
-    g.globalAlpha=.86;g.strokeStyle='rgba(30,27,20,.80)';g.lineWidth=u*.008;g.lineCap='round';g.lineJoin='round';
-    g.stroke();
-    /* 瓣尖与领口点金 */
-    g.globalAlpha=.9;g.strokeStyle=acc;g.lineWidth=u*.008;
+    g.globalAlpha=.88;g.strokeStyle='rgba(28,24,17,.84)';g.lineWidth=u*.009;g.lineCap='round';g.lineJoin='round';
+    cloud();g.stroke();
+    /* 领口一圈墨、瓣尖点金 */
+    g.globalAlpha=.55;g.strokeStyle='rgba(28,24,17,.7)';g.lineWidth=u*.006;
     g.beginPath();g.moveTo(xR,y0-u*.008);
-    g.quadraticCurveTo(chest.x,y0-u*.062,xL,y0-u*.008);g.stroke();
+    g.quadraticCurveTo(chest.x,y0-u*.070,xL,y0-u*.008);g.stroke();
+    g.globalAlpha=.92;g.strokeStyle=acc;g.lineWidth=u*.008;
+    g.beginPath();g.moveTo(xR-u*.004,y0-u*.002);
+    g.quadraticCurveTo(chest.x,y0-u*.058,xL+u*.004,y0-u*.002);g.stroke();
     for(let k=1;k<=4;k++){
       const q=k/5;
       const px=xL+(xR-xL)*q,py=y0+Math.sin(q*Math.PI)*(hh*.50+.50*hh*Math.abs(Math.sin(q*Math.PI*2.5)));
-      g.beginPath();g.moveTo(px,py-u*.008);g.lineTo(px,py+u*.012);g.stroke();
+      g.beginPath();g.moveTo(px,py-u*.006);g.lineTo(px,py+u*.014);g.stroke();
     }
     g.restore();
   }
@@ -3903,7 +3940,7 @@ function drawStick(g,who,pose,opt){
     const droop=u*.050*Math.max(0,dy/len)+u*.012;
     g.save();
     const grd=g.createLinearGradient(ax,ay,hx,hy);
-    grd.addColorStop(0,'rgba(52,46,34,.52)');grd.addColorStop(1,'rgba(36,32,24,.66)');
+    grd.addColorStop(0,'rgba(34,29,21,.96)');grd.addColorStop(1,'rgba(26,22,16,.97)');
     g.fillStyle=grd;
     g.beginPath();
     g.moveTo(ax+nx*wT,ay+ny*wT);
@@ -3913,6 +3950,8 @@ function drawStick(g,who,pose,opt){
     g.quadraticCurveTo(ax+dx*.62-nx*(wB+sw)*.88,ay+dy*.62-ny*(wB+sw)*.88+droop*.5,
                        ax-nx*wT,ay-ny*wT);
     g.closePath();g.fill();
+    /* 袖缘一道墨，袖子才立得住，不然像一团烟 */
+    g.strokeStyle='rgba(12,10,7,.82)';g.lineWidth=u*.0055;g.lineJoin='round';g.stroke();
     /* 袖口镶边 */
     g.globalAlpha=.78;g.strokeStyle=acc;g.lineWidth=u*.009;g.lineCap='round';
     g.beginPath();
@@ -3931,9 +3970,25 @@ function drawStick(g,who,pose,opt){
     g.restore();
   };
 
+  /* 短褂的袖：上臂一小段套成袖筒（比胳膊略粗），袖口一线纸白收口 */
+  const cuffDraw=(sx,sy,ex,ey,w)=>{
+    const q=.62;
+    const ex2=sx+(ex-sx)*q,ey2=sy+(ey-sy)*q;
+    const ang=Math.atan2(ey-sy,ex-sx)+Math.PI/2;
+    const ca=Math.cos(ang),sa=Math.sin(ang),hw=w*.54;
+    g.save();g.lineCap='round';
+    g.strokeStyle=col;g.lineWidth=w;
+    g.beginPath();g.moveTo(sx,sy);g.lineTo(ex2,ey2);g.stroke();
+    /* 袖口：纸白一线，压住袖筒的边 */
+    g.strokeStyle='rgba(247,240,221,.42)';g.lineWidth=u*.0052;
+    g.beginPath();g.moveTo(ex2-ca*hw,ey2-sa*hw);g.lineTo(ex2+ca*hw,ey2+sa*hw);g.stroke();
+    g.restore();
+  };
+
   /* ---- 后臂 ---- */
   inkLimb(g,[[shR.x,shR.y],[AR.e.x,AR.e.y],[AR.h.x,AR.h.y]],lw*.80,lw*.54,col);
   if(has(who,'广袖'))sleeveDraw(AR,false);
+  else if(has(who,'短褂'))cuffDraw(shR.x,shR.y,AR.e.x,AR.e.y,lw*.96);
   /* ---- 颈与头 ---- */
   inkLimb(g,[[chest.x,chest.y],[neckP.x,neckP.y]],lw*.66,lw*.52,col);
   inkBlob(g,head.x,head.y,headR,col);
@@ -3959,9 +4014,9 @@ function drawStick(g,who,pose,opt){
     g.beginPath();g.moveTo(-headR*2.05,0);
     g.quadraticCurveTo(0,-headR*1.75,headR*2.05,0);
     g.quadraticCurveTo(0,headR*.42,-headR*2.05,0);g.closePath();g.fill();
-    g.globalAlpha=.55;g.strokeStyle=acc;g.lineWidth=u*.010;
-    g.beginPath();g.moveTo(-headR*1.85,headR*.02);
-    g.quadraticCurveTo(0,headR*.34,headR*1.85,headR*.02);g.stroke();
+    g.globalAlpha=.55;g.strokeStyle=acc;g.lineWidth=u*.009;
+    g.beginPath();g.moveTo(-headR*1.86,-headR*.10);
+    g.quadraticCurveTo(0,-headR*1.30,headR*1.86,-headR*.10);g.stroke();
     g.restore();
   }
   if(has(who,'发髻')){
@@ -3992,18 +4047,20 @@ function drawStick(g,who,pose,opt){
     g.beginPath();g.moveTo(-headR*.9,-headR*.30);g.lineTo(headR*.9,-headR*.30);g.stroke();
     g.restore();
   }
-  /* 发簪：顶上一枚髻，一支簪横穿过去 */
+  /* 发簪：顶上一枚髻，一支簪从髻里斜穿过去 */
   if(has(who,'发簪')){
     g.save();
+    const bx=head.x-headR*.08,by=head.y-headR*1.24,br=headR*.40;
     g.fillStyle=col;
-    g.beginPath();g.arc(head.x-headR*.08,head.y-headR*1.22,headR*.40,0,Math.PI*2);g.fill();
-    g.lineCap='round';g.strokeStyle=acc;g.lineWidth=u*.010;
-    g.beginPath();g.moveTo(head.x-headR*1.30,head.y-headR*1.24);
-    g.quadraticCurveTo(head.x,head.y-headR*1.62,head.x+headR*1.08,head.y-headR*1.12);g.stroke();
+    g.beginPath();g.arc(bx,by,br,0,Math.PI*2);g.fill();
+    /* 簪身穿过髻：两头都露一小截，才像插在头发里 */
+    g.lineCap='round';g.strokeStyle=acc;g.lineWidth=u*.0095;
+    g.beginPath();g.moveTo(bx-br*.92,by+br*.40);
+    g.quadraticCurveTo(bx+br*.10,by-br*.22,bx+br*1.05,by-br*.62);g.stroke();
     g.fillStyle=acc;
-    g.beginPath();g.arc(head.x+headR*1.05,head.y-headR*1.10,headR*.16,0,Math.PI*2);g.fill();
+    g.beginPath();g.arc(bx+br*1.05,by-br*.62,headR*.115,0,Math.PI*2);g.fill();
     g.globalAlpha=.55;g.strokeStyle='#f6f1e2';g.lineWidth=u*.005;
-    g.beginPath();g.arc(head.x-headR*.08,head.y-headR*1.22,headR*.42,-2.4,-1.1);g.stroke();
+    g.beginPath();g.arc(bx,by,br*1.04,-2.4,-1.1);g.stroke();
     g.restore();
   }
   /* 面巾：一块半深色的布掩住口鼻，纸白只留一线边，巾角往脑后飘 */
@@ -4020,12 +4077,12 @@ function drawStick(g,who,pose,opt){
     g.globalAlpha=.42;g.strokeStyle='rgba(30,27,20,.7)';g.lineWidth=u*.006;
     g.beginPath();g.moveTo(head.x-headR*.86,head.y+headR*.30);
     g.quadraticCurveTo(head.x,head.y+headR*.40,head.x+headR*.86,head.y+headR*.30);g.stroke();
-    /* 巾角 */
-    g.globalAlpha=.72;g.strokeStyle='rgba(240,233,214,.92)';g.lineWidth=u*.014;g.lineCap='round';
+    /* 巾角：垂到颌下一小截就收，长了像挂面条 */
+    g.globalAlpha=.66;g.strokeStyle='rgba(240,233,214,.92)';g.lineWidth=u*.013;g.lineCap='round';
     g.beginPath();
-    g.moveTo(head.x-headR*.80,head.y+headR*.52);
-    g.quadraticCurveTo(head.x-headR*1.90,head.y+headR*.52+Math.sin(t/215)*u*.020,
-                       head.x-headR*2.30,head.y+headR*.98+Math.sin(t/185+1)*u*.030);
+    g.moveTo(head.x-headR*.78,head.y+headR*.54);
+    g.quadraticCurveTo(head.x-headR*1.34,head.y+headR*.62+Math.sin(t/215)*u*.016,
+                       head.x-headR*1.58,head.y+headR*.92+Math.sin(t/185+1)*u*.024);
     g.stroke();
     g.restore();
   }
@@ -4033,6 +4090,7 @@ function drawStick(g,who,pose,opt){
   /* ---- 前臂 ---- */
   inkLimb(g,[[shL.x,shL.y],[AL.e.x,AL.e.y],[AL.h.x,AL.h.y]],lw*.86,lw*.58,col);
   if(has(who,'广袖'))sleeveDraw(AL,true);
+  else if(has(who,'短褂'))cuffDraw(shL.x,shL.y,AL.e.x,AL.e.y,lw*1.02);
   if(has(who,'护腕')){
     g.save();g.strokeStyle=acc;g.lineWidth=u*.020;g.globalAlpha=.9;
     for(const A of[AL,AR]){
