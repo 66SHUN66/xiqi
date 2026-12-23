@@ -1115,7 +1115,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.7</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.8</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>近舷板原来太矮，人站在舱里还能看见脚掌踩在舷口上，像站在船帮上：舷板抬到脚踝以上，脚与脚影全收在板后，人这才像站在舱里。</li>
+        <li>舷板自己也交代清楚：板面压深、上缘只留一线窄暖光当舷口顶面，板下补一道薄影；气阵挪到舷板之前画，脚下的光不再浮在船帮上。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.7</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>冬季船头那块糙，是甲板上叠了两条半透明白带、又压着两团椭圆亮斑，远看像贴了块白纸：现在只在舷缘落一层雪，雪脊有起伏、边沿化开、雪下压一线冷影，木色透得出来。</li>
         <li>船壳那条横贯画面的亮带换成从左上来的侧光；舷口那道死白线撤了，改由墨压舷、板下留薄影收口；板缝加重，添了两处节疤，才算一块老木头。</li>
@@ -2330,7 +2335,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.7';
+const VERSION='1.2.8';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3507,7 +3512,8 @@ function drawStick(g,who,pose,opt){
   const lw=u*.058;
 
   g.save();
-  g.translate(a.x+pose.dx*dir,geo.ground()+pose.dy+MV[who].y);
+  /* 站在舱里：脚下的位置比甲板线略高，脚掌才落在舷板背后的舱面上 */
+  g.translate(a.x+pose.dx*dir,geo.ground()-u*.026+pose.dy+MV[who].y);
   g.rotate(pose.rot*dir);
   /* 转身：绕竖轴转到侧面时身形收窄，转过 90° 之后换成背面（水平镜像） */
   const yw=pose.yaw||0,cy=Math.cos(yw);
@@ -10235,12 +10241,12 @@ function drawSeasonGround(g,t,gy,P){
     for(let i=0;i<=N;i++){
       const k=i/N, x=BL+span*k;
       const e=Math.min(1,Math.min(k,1-k)*6.5);
-      const t0=gy-H*.012-H*.008*Math.sin(Math.PI*k)
+      const t0=gy-H*.021-H*.007*Math.sin(Math.PI*k)
         +Math.sin(k*29.7)*1.0+Math.sin(k*12.9+1.9)*.8+Math.sin(k*61.3+.4)*.45;
       const w=H*(.0035+(.0115+.0055*Math.sin(k*7.7+.9)+.0045*Math.sin(k*19.1+2.2))*e);
       top.push([x,t0]);bot.push([x,t0+w]);
     }
-    const sg=g.createLinearGradient(0,gy-H*.030,0,gy+H*.024);
+    const sg=g.createLinearGradient(0,gy-H*.034,0,gy+H*.014);
     sg.addColorStop(0,'rgba(253,252,250,.86)');
     sg.addColorStop(.42,'rgba(250,249,246,.66)');
     sg.addColorStop(.78,'rgba(244,244,241,.26)');
@@ -10822,12 +10828,7 @@ function drawBoat(g,t,gy,P){
   g.moveTo(R-W*.10,gy+depth*.96);
   g.quadraticCurveTo((L+R)/2,gy+depth*1.03,L+W*.10,gy+depth*.96);
   g.stroke();
-  /* 舷缘受光：不打一道死白线，只在舷口内侧抹一层极淡的暖光 */
-  const hyg=g.createLinearGradient(0,gy-H*.010,0,gy+H*.006);
-  hyg.addColorStop(0,'rgba(250,242,224,0)');
-  hyg.addColorStop(.62,'rgba(250,242,224,.22)');
-  hyg.addColorStop(1,'rgba(250,242,224,0)');
-  g.fillStyle=hyg;g.fillRect(XL+W*.004,gy-H*.010,(XR-XL)-W*.008,H*.016);
+  /* 舷缘受光改由近舷板的板面自己交代，这里不再另铺一层亮带 */
   g.globalAlpha=1;
   /* 舷板：木纹与板缝 */
   boatPlanks(g,L,R,gy,depth);
@@ -11212,8 +11213,8 @@ function drawBoatRail(g,t){
   const WD=woodTone();
   const x0=L+W*.024,x1=R-W*.024;
   const nx=x=>Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
-  const topY=x=>{const k=nx(x);return gy-H*.006-H*.007*Math.sin(Math.PI*k)+Math.sin(k*23.7)*.7+Math.sin(k*7.1+1.7)*.5;};
-  const th=x=>{const k=nx(x);return H*.024*(.40+.60*Math.sin(Math.PI*k));};
+  const topY=x=>{const k=nx(x);return gy-H*.021-H*.007*Math.sin(Math.PI*k)+Math.sin(k*23.7)*.7+Math.sin(k*7.1+1.7)*.5;};
+  const th=x=>{const k=nx(x);return H*.031*(.40+.60*Math.sin(Math.PI*k));};
   const N=28,pts=[];
   for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N;pts.push([x,topY(x),topY(x)+th(x)]);}
   const outline=()=>{
@@ -11225,9 +11226,16 @@ function drawBoatRail(g,t){
   g.save();
   /* 板面：近舷舷板，上缘随船身微弧，两端收薄 */
   outline();
-  const rg=g.createLinearGradient(0,gy-H*.008,0,gy+H*.030);
-  rg.addColorStop(0,WD.mid);rg.addColorStop(.28,WD.mid);rg.addColorStop(.80,WD.rail1);rg.addColorStop(1,WD.lo);
+  const rg=g.createLinearGradient(0,gy-H*.022,0,gy+H*.014);
+  rg.addColorStop(0,WD.mid);rg.addColorStop(.18,WD.rail1);rg.addColorStop(.80,WD.rail1);rg.addColorStop(1,WD.lo);
   g.fillStyle=rg;g.fill();
+  /* 舷口顶面：极窄一道暖光，舷板立刻有厚度，又不是死白线 */
+  g.save();outline();g.clip();
+  const rim=g.createLinearGradient(0,gy-H*.022,0,gy-H*.013);
+  rim.addColorStop(0,'rgba(238,222,192,.34)');
+  rim.addColorStop(1,'rgba(238,222,192,0)');
+  g.fillStyle=rim;g.fillRect(x0,gy-H*.022,x1-x0,H*.010);
+  g.restore();
   g.save();outline();g.clip();
   g.lineCap='round';
   /* 板缝三道，随上缘走 */
@@ -11271,10 +11279,10 @@ function drawBoatRail(g,t){
   /* 下缘：板下压一线淡墨，顺带做出舷板投在船壳上的薄影 */
   g.globalAlpha=.30;g.strokeStyle='rgba(40,30,18,.90)';g.lineWidth=1.3;
   g.beginPath();pts.forEach((p2,i)=>i?g.lineTo(p2[0],p2[2]):g.moveTo(p2[0],p2[2]));g.stroke();
-  const shd=g.createLinearGradient(0,gy+H*.010,0,gy+H*.030);
+  const shd=g.createLinearGradient(0,gy+H*.006,0,gy+H*.026);
   shd.addColorStop(0,'rgba(40,30,18,.20)');
   shd.addColorStop(1,'rgba(40,30,18,0)');
-  g.fillStyle=shd;g.fillRect(x0,gy+H*.010,x1-x0,H*.022);
+  g.fillStyle=shd;g.fillRect(x0,gy+H*.006,x1-x0,H*.020);
   g.globalAlpha=1;
   g.restore();
 }
@@ -11612,8 +11620,9 @@ function loop(){
     if(p>=1){FX.splice(i,1);continue;}
     e.draw(ctx,clamp(p,0,1));
   }
-  drawBoatRail(ctx,t);
+  /* 气阵先画、近舷后压：人站在船里，脚下这点光也该在舷板后面 */
   drawQiFloor(ctx);
+  drawBoatRail(ctx,t);
   drawMarks(ctx,gy-H*.815);
   drawLife(ctx,t,1);
   for(let i=FX.length-1;i>=0;i--){
