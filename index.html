@@ -1114,7 +1114,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.2</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.3</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>开局墨帘还没收完时按的那一下不再掉在地上：先记着，本回合一开选就替你出。</li>
+        <li>光球的法向贴图改成分相位现烤，首次见火不再一次性卡住一下；顺手在开场那一秒把它悄悄烤好。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.2</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>火球、掌心焰、金光这类会发光的东西换成按法向算明暗：一面受光、一面沉进暗部，边上再压一道边光，看着成了有厚度的团，不再是一块平涂。</li>
       </ul>
@@ -1760,6 +1765,7 @@ const $ = (s,r=document)=>r.querySelector(s);
 const wait = ms=>new Promise(r=>setTimeout(r,ms));
 /* 暂停 / 键位编辑 / 重开中止 */
 let PAUSED=false,EDIT=false,EPOCH=0;
+let PREPICK=null;   /* 开局墨帘里按下的那一招，开选即兑现 */
 const ABORT={abort:true};
 /* 战斗用等待：走虚拟时钟，顿帧/慢镜时同步拉伸；重开时整段对招立即中止 */
 const w = ms=>new Promise((res,rej)=>{
@@ -2302,7 +2308,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.2';
+const VERSION='1.2.3';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -6792,14 +6798,34 @@ function bakeOrb(name,ph){
   cx.putImageData(img,0,0);
   return cv;
 }
-/* 头一次用到某个颜色，四张相位一起烤好，免得每换相卡一下 */
+/* 头一次用到某个颜色，只烤当前这一相位（约 10ms，压在帧预算里看不出来），
+   其余相位交给开场空档慢慢补齐——不再一次性把四张全烤，免得首次见火卡一下 */
 function orbSprite(name,ph){
-  const set=ORB_CACHE.get(name);
-  if(set)return set[ph&3];
-  const arr=[];
-  for(let p=0;p<4;p++)arr.push(bakeOrb(name,p));
-  ORB_CACHE.set(name,arr);
-  return arr[ph&3];
+  const k=ph&3;
+  let set=ORB_CACHE.get(name);
+  if(!set){set=[null,null,null,null];ORB_CACHE.set(name,set);}
+  if(!set[k])set[k]=bakeOrb(name,k);
+  return set[k];
+}
+/* 把还没烤的相位在空闲里一个个补上，别抢渲染 */
+let ORB_WARMED=false,ORB_WARMING=false;
+function prewarmOrbs(){
+  if(ORB_WARMED||ORB_WARMING)return;
+  ORB_WARMING=true;
+  const jobs=[];
+  for(const n in ORB_CFG)for(let p=0;p<4;p++){
+    const set=ORB_CACHE.get(n);
+    if(!set||!set[p])jobs.push([n,p]);
+  }
+  const next=()=>{
+    const j=jobs.shift();
+    if(!j){ORB_WARMED=true;ORB_WARMING=false;return;}
+    try{orbSprite(j[0],j[1]);}catch(e){}
+    const idle=window.requestIdleCallback;
+    if(idle)requestIdleCallback(next,{timeout:400});else setTimeout(next,90);
+  };
+  const idle=window.requestIdleCallback;
+  if(idle)requestIdleCallback(next,{timeout:400});else setTimeout(next,90);
 }
 /* 相位轮转：火跳得快，金珠转得慢 */
 function orbPhase(spd){return ((vnow()*spd)|0)&3;}
@@ -11548,6 +11574,8 @@ async function startGameInner(){
   renderName();
   /* 立刻掐掉上一局：停计时、断掉在演的对招，免得旧回合与新开局并行 */
   G.phase='init';cancelAnimationFrame(G.rafId);EPOCH++;
+  PREPICK=null;                              /* 上一局没兑现的那一下不能串到这一局 */
+  prewarmOrbs();                             /* 这一秒墨帘还在走，把光球剩下的相位悄悄烤好 */
   SKIP.cap=0;SKIP.at=0;                      /* 真进局了才给满帧 */
   PFR.n=0;PFR.acc=0;PFR.last=0;              /* 量帧从开局重新算 */
   /* 任何入口进新局，都先把暂停态彻底摘掉 */
@@ -11625,6 +11653,8 @@ function startRound(){
   G.aiPlan=aiChoose();
   if(TUT.on)tutApply();
   renderHud();renderFans();
+  /* 墨帘里先按的那一下，这会儿还它 */
+  if(PREPICK){const _p=PREPICK;PREPICK=null;pick(_p);}
   if(TUT.on)tutMark();
   setPhase('遇 招');ringFg.style.strokeDashoffset='0';
   cdEl.classList.remove('off','hot');
@@ -11662,6 +11692,9 @@ function defaultMove(){
 }
 function pick(id){
   if(PAUSED||EDIT)return;
+  /* 开局墨帘还没收完（init，约一秒）时拍的键先记着，等本回合开选再兑现；
+     急性子的第一拍不该掉在地上 */
+  if(G.phase==='init'){PREPICK=id;return;}
   if(G.phase!=='select')return;
   /* 钢琴彩蛋：按下去就弹，不管这一招出不出得了（气不够、被封、已用都不拦音） */
   const piano=!!(PIANO&&PIANO_MAP[id]);
@@ -12965,7 +12998,7 @@ window.addEventListener('pagehide',()=>{autoPauseIfPlaying();});
 /* 回首页：暂停幕 / 结算幕都从这里退出去，收干净再露首屏 */
 function backHome(){
   EPOCH++;
-  PAUSED=false;EDIT=false;DRAG=null;TUT.on=false;G.phase='idle';
+  PAUSED=false;EDIT=false;DRAG=null;TUT.on=false;G.phase='idle';PREPICK=null;
   document.body.classList.remove('paused','editing');
   fanMe.classList.remove('editing');
   cancelAnimationFrame(G.rafId);
@@ -13667,6 +13700,8 @@ const BOOT=(()=>{
     setTimeout(()=>{el.style.display='none';},560);
     /* 落到首页就把留名小窗摆出来（首屏也算「回首页」） */
     setTimeout(()=>{try{askName();}catch(e){}},420);
+    /* 首屏闲着也是闲着，把光球的法向贴图先烤齐，进局第一颗火球就不打顿 */
+    setTimeout(()=>{try{prewarmOrbs();}catch(e){}},900);
     /* 上次没交上去的战绩，这会儿补交 */
     setTimeout(()=>{try{boardFlush();}catch(e){}},1500);
   }
