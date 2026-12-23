@@ -1114,7 +1114,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.1</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.2</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>火球、掌心焰、金光这类会发光的东西换成按法向算明暗：一面受光、一面沉进暗部，边上再压一道边光，看着成了有厚度的团，不再是一块平涂。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.1</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>音效页那颗彩蛋按钮换成一个安静的小拨钮：拨开即开，拨回即关，退出去也不记着。</li>
       </ul>
@@ -2298,7 +2302,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.1';
+const VERSION='1.2.2';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -6688,6 +6692,120 @@ const LOOK={
   palm:{wind:180,fly:200,color:()=>C.gold},
   fission:{wind:250,fly:190,color:()=>C.gold}
 };
+/* ============================================================
+   法向光照光团：给会发光的东西烤一张“有明有暗”的面
+   一张高度场（半球 + 几道整数次谐波起伏）→ 由高度差求法向 →
+   一盏固定的左上前光照出漫反射、窄高光，边光只压在迎光那侧。
+   谐波全用整数次，绕一圈接得上，正中不会留一道接缝。
+   每面头一次用到时连烤四张相位（160×160），之后每帧只是
+   drawImage，手机上也不吃性能。
+   ============================================================ */
+const ORB_CACHE=new Map();
+const ORB_CFG={
+  /* 火：暗红打底、橘黄受光、中心一团近白；起伏大，烧得浮躁 */
+  fire:{rough:.40,relief:.95,light:[-.46,-.60,.66],power:34,shine:.30,core:.62,silh:.045,
+        dark:[196,74,26],lit:[255,180,98],hot:[255,252,234],edge:.30,alpha:1},
+  /* 金：暖金底、受光偏铜黄、镜面窄而亮；起伏小，像一枚实心珠 */
+  gold:{rough:.12,relief:1.05,light:[-.50,-.64,.58],power:44,shine:1.70,core:.22,
+        dark:[204,144,50],lit:[252,218,140],hot:[255,255,246],edge:.10,alpha:1},
+  /* 火屑、薄焰：起伏更碎，边界更虚 */
+  ember:{rough:.44,relief:.88,light:[-.42,-.62,.66],power:26,shine:.28,core:.50,silh:.06,
+         dark:[190,70,20],lit:[255,188,110],hot:[255,252,232],edge:.30,alpha:.96}
+};
+function bakeOrb(name,ph){
+  const cf=ORB_CFG[name]||ORB_CFG.fire;
+  const S=160,R=S/2-1;
+  const cv=document.createElement('canvas');cv.width=cv.height=S;
+  const cx=cv.getContext('2d');
+  const img=cx.createImageData(S,S),d=img.data;
+  const H=new Float32Array(S*S);
+  const ph2=ph*1.63;
+  for(let j=0;j<S;j++){
+    const ny=(j+.5-S/2)/R;
+    for(let i=0;i<S;i++){
+      const nx=(i+.5-S/2)/R,r2=nx*nx+ny*ny;
+      let h=0;
+      if(r2<1){
+        const r=Math.sqrt(r2),a=Math.atan2(ny,nx),w=1-r2;
+        h=Math.sqrt(1-r2)+w*cf.rough*r*r*(
+            .62*Math.sin(3*a+ph2)*Math.cos(2.7*r-ph2*.7)+
+            .30*Math.sin(5*a-ph2*1.3)*Math.cos(4.3*r+ph2*.9)+
+            .16*Math.cos(2*a+ph2*.5)*Math.cos(6.1*r-ph2));
+        if(h<0)h=0;
+      }
+      H[j*S+i]=h;
+    }
+  }
+  const L=cf.light,ln=Math.sqrt(L[0]*L[0]+L[1]*L[1]+L[2]*L[2]);
+  const lx=L[0]/ln,ly=L[1]/ln,lz=L[2]/ln;
+  const hx=lx,hy=ly,hz=lz+1,hn=Math.sqrt(hx*hx+hy*hy+hz*hz);
+  const gs=(R/2)*cf.relief;      /* 像素差 → 归一化斜率 */
+  for(let j=0;j<S;j++){
+    const ny=(j+.5-S/2)/R;
+    for(let i=0;i<S;i++){
+      const o=(j*S+i)*4,h=H[j*S+i];
+      if(h<=0){d[o+3]=0;continue;}
+      const nx=(i+.5-S/2)/R,r=Math.sqrt(nx*nx+ny*ny);
+      if(r>1){d[o+3]=0;continue;}
+      /* 法向由高度差反推，relief 决定“鼓”到什么程度 */
+      const gx=H[j*S+(i<S-1?i+1:S-1)]-H[j*S+(i>0?i-1:0)];
+      const gy=H[(j<S-1?j+1:S-1)*S+i]-H[(j>0?j-1:0)*S+i];
+      let ax=-gx*gs,ay=-gy*gs;
+      const al=Math.sqrt(ax*ax+ay*ay+1);ax/=al;ay/=al;
+      const az=1/al;
+      /* 漫反射 */
+      const lam0=ax*lx+ay*ly+az*lz;
+      const df=Math.pow(lam0>0?lam0:0,.80);
+      /* 窄高光 */
+      let sp=(ax*hx+ay*hy+az*hz)/hn;
+      sp=sp>0?Math.pow(sp,cf.power)*cf.shine:0;
+      /* 边光：只在迎光那侧亮，背光那侧留着暗 */
+      const side=ax*lx+ay*ly;
+      const rim=Math.pow(1-az,3)*(side>0?side*1.9:0);
+      /* 内芯：越高越亮，火团才有“里头在烧”的意思 */
+      let hc=h/1.15;if(hc>1)hc=1;
+      const core=Math.pow(hc,2.4)*cf.core;
+      /* 外沿透光：发光的东西轮廓是亮的，不该压一道黑边 */
+      const fres=Math.pow(1-az,2.6);
+      let t2=df*.85+rim*.55+core+fres*.34;
+      if(t2>1)t2=1;
+      let cr=cf.dark[0]+(cf.lit[0]-cf.dark[0])*t2;
+      let cg=cf.dark[1]+(cf.lit[1]-cf.dark[1])*t2;
+      let cb=cf.dark[2]+(cf.lit[2]-cf.dark[2])*t2;
+      if(sp>0){
+        const q=sp>1?1:sp;
+        cr+=(cf.hot[0]-cr)*q;cg+=(cf.hot[1]-cg)*q;cb+=(cf.hot[2]-cb)*q;
+      }
+      /* 边收虚；火与火屑的轮廓再按整数谐波咬几口，不是正圆 */
+      let rE=1;
+      if(cf.silh){
+        const a2=Math.atan2(ny,nx);
+        rE=1+cf.silh*(Math.sin(3*a2+ph2*.8)*.62+Math.sin(5*a2-ph2)*.38);
+      }
+      let a=(rE-r)/cf.edge;
+      if(a>1)a=1;
+      a*=cf.alpha*(.88+.14*t2);
+      if(a>1)a=1;if(a<0)a=0;
+      d[o]=cr;d[o+1]=cg;d[o+2]=cb;d[o+3]=a*255;
+    }
+  }
+  cx.putImageData(img,0,0);
+  return cv;
+}
+/* 头一次用到某个颜色，四张相位一起烤好，免得每换相卡一下 */
+function orbSprite(name,ph){
+  const set=ORB_CACHE.get(name);
+  if(set)return set[ph&3];
+  const arr=[];
+  for(let p=0;p<4;p++)arr.push(bakeOrb(name,p));
+  ORB_CACHE.set(name,arr);
+  return arr[ph&3];
+}
+/* 相位轮转：火跳得快，金珠转得慢 */
+function orbPhase(spd){return ((vnow()*spd)|0)&3;}
+function drawOrb(g,name,x,y,rad,ph){
+  g.drawImage(orbSprite(name,ph),x-rad,y-rad,rad*2,rad*2);
+}
 function drawShot(g,look,who,x,y,f,u,dir,from,to,jaw,opt){
   g.save();
   if(look==='fire'){
@@ -6698,11 +6816,24 @@ function drawShot(g,look,who,x,y,f,u,dir,from,to,jaw,opt){
     }
     brushStroke(g,pts.reverse(),u*.08,C.fire,.5);
     g.translate(x,y);
-    const gr=g.createRadialGradient(0,0,0,0,0,u*.15);
-    gr.addColorStop(0,'#fff3cf');gr.addColorStop(.42,C.fire);gr.addColorStop(1,'rgba(193,68,39,0)');
-    g.fillStyle=gr;g.beginPath();g.arc(0,0,u*.15,0,Math.PI*2);g.fill();
-    g.globalAlpha=.8;g.fillStyle='rgba(216,120,50,.7)';
-    for(let i=1;i<=3;i++){g.beginPath();g.arc(-dir*i*u*.09,rnd(-2,2),u*(.07-i*.015),0,Math.PI*2);g.fill();}
+    const fr=u*.150,fph=orbPhase(.0016);
+    /* 外圈光晕（加法）先托一层，再把带明暗的球压上去 */
+    g.save();g.globalCompositeOperation='lighter';
+    const gr=g.createRadialGradient(0,0,fr*.45,0,0,fr*2.05);
+    gr.addColorStop(0,'rgba(255,228,158,.52)');
+    gr.addColorStop(.42,'rgba(214,96,42,.26)');
+    gr.addColorStop(1,'rgba(193,68,39,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(0,0,fr*2.05,0,Math.PI*2);g.fill();
+    g.restore();
+    /* 本体：法向光照球，左上受光、右下沉进暗部 */
+    drawOrb(g,'fire',0,0,fr*1.16,fph);
+    /* 尾焰：两团小的，相位错开，越往后越虚 */
+    g.save();
+    for(let i=1;i<=2;i++){
+      g.globalAlpha=.66-i*.16;
+      drawOrb(g,'ember',-dir*i*u*.095,rnd(-2,2),u*(.070-i*.016)+fr*.20,(fph+i)&3);
+    }
+    g.restore();
   }else if(look==='ice'){
     const it=[];
     for(let i=0;i<=4;i++){
@@ -6794,13 +6925,16 @@ function drawShot(g,look,who,x,y,f,u,dir,from,to,jaw,opt){
   }else if(look==='fission'){
     /* 金光：一丸金核，飞出去没入敌人体内 */
     const R=u*.09;
+    /* 光晕收窄一档，把位置让给带明暗的金珠 */
     g.save();g.globalCompositeOperation='lighter';
-    const fg=g.createRadialGradient(x,y,0,x,y,R*2.5);
-    fg.addColorStop(0,'rgba(255,253,236,1)');
-    fg.addColorStop(.34,'rgba(242,208,122,.86)');
+    const fg=g.createRadialGradient(x,y,R*.30,x,y,R*2.45);
+    fg.addColorStop(0,'rgba(255,250,230,.92)');
+    fg.addColorStop(.30,'rgba(242,208,122,.46)');
     fg.addColorStop(1,'rgba(214,168,60,0)');
-    g.fillStyle=fg;g.beginPath();g.arc(x,y,R*2.5,0,TAU);g.fill();
+    g.fillStyle=fg;g.beginPath();g.arc(x,y,R*2.45,0,TAU);g.fill();
     g.restore();
+    /* 金珠：高光窄、暗部沉，转起来才看得出是个球 */
+    drawOrb(g,'gold',x,y,R*1.10,orbPhase(.0011));
     g.strokeStyle='rgba(148,108,38,.55)';g.lineWidth=Math.max(1,u*.010);
     g.beginPath();g.arc(x,y,R*1.05,0,TAU);g.stroke();
   }else if(look==='shieldthrow'){
@@ -8099,13 +8233,16 @@ function drawWind(g,look,who,t,u,a,from,opt){
   if(look==='fire'){
     const q=easeOut(t);
     const px=a.x+a.dir*u*.34,py=a.y-u*.09;
+    const wph=orbPhase(.0026);
+    /* 一柱焰由几颗发光团叠成：越往上越小、越虚，焰头仍是亮的 */
+    g.save();
     for(let i=0;i<5;i++){
       const k=i/4,fx=px+Math.sin(t*16+i*1.7)*u*.02,fy=py-k*u*.16*q;
-      const rr=u*(.075-k*.035)*q;
-      const gr=g.createRadialGradient(fx,fy,0,fx,fy,rr);
-      gr.addColorStop(0,'rgba(255,246,214,.95)');gr.addColorStop(.45,'rgba(216,120,50,.85)');gr.addColorStop(1,'rgba(193,68,39,0)');
-      g.fillStyle=gr;g.beginPath();g.arc(fx,fy,rr,0,Math.PI*2);g.fill();
+      const rr=u*(.080-k*.036)*q;
+      g.globalAlpha=(1-k*.30)*(.62+q*.38);
+      drawOrb(g,i===0?'fire':'ember',fx,fy,rr*1.30,(wph+i)&3);
     }
+    g.restore();
   }else if(look==='ice'){
     const R=u*.40*easeOut(t);
     g.translate(from.x,from.y);
