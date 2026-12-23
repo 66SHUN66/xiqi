@@ -1115,7 +1115,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.4</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.5</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>船重画了一遍：船底由一整道弧兜住，船首船尾收成两道温吞的拗头，不再是两头尖的独木舟；船腹压一层墨、下缘补一笔重笔，上舷提亮，舷缘留一道亮赭，木头这才有厚度。</li>
+        <li>舷板换成五道明暗相错的板缝，随船底弧度往下垂；首尾两端各收一层暗，船壳有圆势。木色从发闷的褐退回赭石，四时都看得住。</li>
+      </ul>
+<i>2026.12.23</i><span class="new">最 新</span></div>
       <ul class="loglist">
         <li>全场的颜色退回中国老色卡：墨是浓淡五色，纸是宣纸蝉衣，朱用银朱朱砂，青用石青花青，绿用石绿竹青，黄用藤黄秋香，紫用紫棠藕荷——四时山水的染层也跟着换了石青石绿赭石。</li>
         <li>器物一窑五色改为松花绿、朱漆、青瓷、蜜蜡、月白；盾五料为月白银、秋香铜、墨铁、石绿玉、赭石木；气刃为墨、朱砂、花青、藤黄、石绿。</li>
@@ -2315,7 +2320,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.4';
+const VERSION='1.2.5';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -9865,14 +9870,15 @@ function inkTone(){
 function woodTone(){
   const m=mood();
   let base=mixc([152,114,72],[96,74,48],m.cool*.72);
-  base=mixc(base,[188,126,74],m.warm*.46);
+  base=mixc(base,[178,126,78],m.warm*.44);
   base=mixc(base,[170,134,92],m.noon*.26);
   if(m.key==='spring')base=mixc(base,[142,124,80],.16);
   else if(m.key==='summer')base=mixc(base,[146,110,66],.14);
   else if(m.key==='autumn')base=mixc(base,[164,112,62],.22);
   else base=mixc(base,[126,118,106],.26);
+  base=mixc(base,[150,120,74],.20);
   base=mixc(base,[74,58,40],m.rn*.34);
-  const hi=mixc(base,[236,214,178],.20),mid=base,lo=mixc(base,[40,30,20],.34);
+  const hi=mixc(base,[236,216,182],.24),mid=base,lo=mixc(base,[44,33,22],.30);
   return {hi:rgba(hi,.94),mid:rgba(mid,.95),lo:rgba(lo,.96),
     rail0:rgba(mixc(base,[36,26,16],.26),.97),rail1:rgba(mixc(base,[28,20,12],.46),.98),
     pole:rgba(mixc(base,[34,24,14],.48),.92),
@@ -10698,24 +10704,84 @@ function drawWater(g,t,gy,P,hv){
 /* ---------------- 船 ---------------- */
 function drawBoat(g,t,gy,P){
   const S=WORLD.s,L=BOAT.L(),R=BOAT.R(),wl=BOAT.wl(),u=geo.unit();
-  const bowUp=H*.105,sternUp=H*.088,depth=H*.088;
+  const bowUp=H*.080,sternUp=H*.062,depth=H*.082;
   g.save();
-  /* 船身：两头翘起的中式扁舟 */
-  g.beginPath();
-  g.moveTo(L-W*.012,gy-bowUp);
-  g.quadraticCurveTo(L+W*.012,gy-H*.020,L+W*.075,gy);
-  g.lineTo(R-W*.075,gy);
-  g.quadraticCurveTo(R-W*.010,gy-H*.017,R+W*.014,gy-sternUp);
-  g.quadraticCurveTo(R+W*.006,gy+depth*.66,R-W*.11,gy+depth);
-  g.lineTo(L+W*.11,gy+depth);
-  g.quadraticCurveTo(L-W*.004,gy+depth*.66,L-W*.012,gy-bowUp);
-  g.closePath();
-  const hg=g.createLinearGradient(0,gy-H*.02,0,gy+depth);
+  /* 船身：一头翘首、一头翘尾的中式扁舟。
+     船底由一整道弧兜住，底不是直板；船腹压墨、下缘补一笔重墨、舷缘留一道亮赭，
+     木头才有厚度，也才立得住。 */
   const WD=woodTone();
-  hg.addColorStop(0,WD.hi);hg.addColorStop(.55,WD.mid);hg.addColorStop(1,WD.lo);
+  const XL=L+W*.075,XR=R-W*.075;                     /* 甲板线起止 */
+  const hullPath=()=>{
+    g.beginPath();
+    g.moveTo(L-W*.030,gy-bowUp*.86);
+    g.quadraticCurveTo(L-W*.008,gy-bowUp*1.04,L+W*.014,gy-bowUp*.52);
+    g.quadraticCurveTo(L+W*.034,gy-bowUp*.18,XL,gy);
+    g.lineTo(XR,gy);
+    g.quadraticCurveTo(R-W*.030,gy-sternUp*.20,R+W*.012,gy-sternUp*.54);
+    g.quadraticCurveTo(R+W*.032,gy-sternUp*1.02,R+W*.026,gy-sternUp*.88);
+    g.quadraticCurveTo(R+W*.004,gy+depth*.56,R-W*.10,gy+depth*.96);
+    g.quadraticCurveTo((L+R)/2,gy+depth*1.03,L+W*.10,gy+depth*.96);
+    g.quadraticCurveTo(L-W*.004,gy+depth*.56,L-W*.030,gy-bowUp*.86);
+    g.closePath();
+  };
+  /* 船头破水：先落两笔白痕，船身压上去，只余露在水上的那半截 */
+  const WLY=BOAT.wl(),bwx=Math.sin(t/900)*.5+.5;
+  g.lineCap='round';g.strokeStyle='rgba(252,249,240,.92)';
+  for(let i=0;i<3;i++){
+    g.globalAlpha=.18+bwx*.14;g.lineWidth=1.1+i*.35;
+    g.beginPath();
+    g.moveTo(L-W*.016,WLY+i*H*.007);
+    g.quadraticCurveTo(L+W*.016,WLY+i*H*.007-H*.005+bwx*2.2,L+W*.048+i*W*.012,WLY+i*H*.007+H*.0015);
+    g.stroke();
+  }
+  g.globalAlpha=1;
+  hullPath();
+  const hg=g.createLinearGradient(0,gy-H*.02,0,gy+depth*1.22);
+  hg.addColorStop(0,WD.hi);hg.addColorStop(.46,WD.mid);hg.addColorStop(1,WD.lo);
   g.fillStyle=hg;g.fill();
-  /* 赭木也要墨勾，才不落出水墨之外 */
-  g.globalAlpha=1;g.strokeStyle=WD.edge;g.lineWidth=1.6;g.stroke();g.globalAlpha=1;
+  /* 船腹墨染：从水线往下沉，壳子不再是一块匀色 */
+  g.save();hullPath();g.clip();
+  const bg2=g.createLinearGradient(0,gy+depth*.26,0,gy+depth*1.24);
+  bg2.addColorStop(0,'rgba(38,28,16,0)');
+  bg2.addColorStop(.58,'rgba(44,32,18,.12)');
+  bg2.addColorStop(1,'rgba(30,22,12,.26)');
+  g.fillStyle=bg2;g.fillRect(L-W*.06,gy+depth*.24,(R-L)+W*.12,depth*1.1);
+  /* 受光：上舷一带提亮，船壳才有鼓起来的圆势 */
+  const lg2=g.createLinearGradient(0,gy-depth*.30,0,gy+depth*.62);
+  lg2.addColorStop(0,'rgba(252,246,230,.26)');
+  lg2.addColorStop(.55,'rgba(252,246,230,.09)');
+  lg2.addColorStop(1,'rgba(252,246,230,0)');
+  g.fillStyle=lg2;g.fillRect(L-W*.05,gy-depth*.30,(R-L)+W*.10,depth*.95);
+  /* 皴：几笔短弧压在船腹，像老木的筋 */
+  g.strokeStyle='rgba(46,34,20,.9)';g.lineCap='round';
+  for(let i=0;i<5;i++){
+    const x=XL+(XR-XL)*(.12+srnd(i+711)*.74);
+    g.globalAlpha=.12+srnd(i+712)*.07;g.lineWidth=1.2+srnd(i+713)*1.5;
+    g.beginPath();
+    g.moveTo(x-W*.026,gy+depth*(.48+srnd(i+714)*.18));
+    g.quadraticCurveTo(x,gy+depth*(.68+srnd(i+715)*.20),x+W*.030,gy+depth*(.46+srnd(i+716)*.16));
+    g.stroke();
+  }
+  /* 首尾收暗：船壳有弧度，两端自然沉下去 */
+  for(const[cx,al]of[[L+W*.035,.20],[R-W*.035,.22]]){
+    const rg2=g.createRadialGradient(cx,gy+depth*.52,0,cx,gy+depth*.52,W*.17);
+    rg2.addColorStop(0,"rgba(30,22,12,"+al+")");
+    rg2.addColorStop(1,'rgba(30,22,12,0)');
+    g.fillStyle=rg2;g.fillRect(cx-W*.18,gy-depth*.25,W*.36,depth*1.6);
+  }
+  g.restore();
+  /* 墨勾：整圈轻描，船底再补一道重笔 */
+  g.globalAlpha=1;g.lineJoin='round';g.strokeStyle=WD.edge;g.lineWidth=1.5;
+  hullPath();g.stroke();
+  g.globalAlpha=.70;g.lineWidth=2.2;
+  g.beginPath();
+  g.moveTo(R-W*.10,gy+depth*.96);
+  g.quadraticCurveTo((L+R)/2,gy+depth*1.03,L+W*.10,gy+depth*.96);
+  g.stroke();
+  /* 舷缘亮赭：一道细高光贴着甲板边，压出舷板的厚度 */
+  g.globalAlpha=.46;g.strokeStyle='rgba(246,236,212,.85)';g.lineWidth=1.1;
+  g.beginPath();g.moveTo(XL+W*.006,gy-1.4);g.lineTo(XR-W*.006,gy-1.4);g.stroke();
+  g.globalAlpha=1;
   /* 舷板：木纹与板缝 */
   boatPlanks(g,L,R,gy,depth);
   g.globalAlpha=1;
@@ -10739,11 +10805,11 @@ function drawBoat(g,t,gy,P){
   g.strokeStyle=WD.deck;g.lineCap='round';g.lineJoin='round';
   const gp=[];
   for(let x=L+W*.02;x<=R-W*.02;x+=W*.02)gp.push([x,gy+Math.sin(x*.021)*.8]);
-  g.globalAlpha=.72;g.lineWidth=3.4;
+  g.globalAlpha=.56;g.lineWidth=2.8;
   g.beginPath();gp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
   for(let i=0;i<gp.length-1;i++){
     const k=i/(gp.length-1),edge=Math.min(1,Math.min(k,1-k)*6);
-    g.globalAlpha=.30*edge;g.lineWidth=(4.8+Math.sin(k*7.3)*1.4)*edge;
+    g.globalAlpha=.22*edge;g.lineWidth=(3.7+Math.sin(k*7.3)*1.1)*edge;
     g.beginPath();g.moveTo(gp[i][0],gp[i][1]);g.lineTo(gp[i+1][0],gp[i+1][1]);g.stroke();
   }
   /* 甲板缝：横向木板 */
@@ -10754,18 +10820,23 @@ function drawBoat(g,t,gy,P){
   }
   deckSeason(g,L,R,gy);
   /* 船首翘头与缆桩 */
-  g.globalAlpha=.95;g.fillStyle=WD.mid;
+  /* 船首舷板厚度：上缘内侧压一道暗线，船头才不是纸片 */
+  g.globalAlpha=.50;g.strokeStyle=WD.lo;g.lineWidth=2.4;g.lineCap='round';
   g.beginPath();
-  g.moveTo(L-W*.012,gy-bowUp);
-  g.quadraticCurveTo(L+W*.004,gy-bowUp*.55,L+W*.03,gy-H*.004);
-  g.lineTo(L+W*.012,gy+H*.002);
-  g.quadraticCurveTo(L-W*.002,gy-bowUp*.5,L-W*.020,gy-bowUp*.92);
-  g.closePath();g.fill();
-  /* 翘首迎光的一道棱线，木才有厚度 */
-  g.globalAlpha=.34;g.strokeStyle='#ecddbd';g.lineWidth=1.3;
+  g.moveTo(L-W*.028,gy-bowUp*.80+H*.004);
+  g.quadraticCurveTo(L-W*.006,gy-bowUp*.98+H*.004,L+W*.014,gy-bowUp*.48+H*.004);
+  g.quadraticCurveTo(L+W*.034,gy-bowUp*.18+H*.004,XL,gy+H*.005);
+  g.stroke();
+  g.globalAlpha=.44;g.strokeStyle=WD.lo;g.lineWidth=2.2;
   g.beginPath();
-  g.moveTo(L-W*.010,gy-bowUp*.12);
-  g.quadraticCurveTo(L+W*.002,gy-bowUp*.58,L+W*.026,gy-H*.010);
+  g.moveTo(R+W*.012,gy-sternUp*.54+H*.004);
+  g.quadraticCurveTo(R+W*.032,gy-sternUp*1.02+H*.004,R+W*.026,gy-sternUp*.88+H*.004);
+  g.stroke();
+  /* 翘首迎光的棱线，木才有厚度 */
+  g.globalAlpha=.40;g.strokeStyle='#f0e2c4';g.lineWidth=1.5;
+  g.beginPath();
+  g.moveTo(L-W*.028,gy-bowUp*.80);
+  g.quadraticCurveTo(L-W*.006,gy-bowUp*.98,L+W*.014,gy-bowUp*.48);
   g.stroke();
   g.globalAlpha=.95;
   /* 桅、桁、卷帆、旗 —— 桁上有卷起的席帆，不再是光杆十字架 */
@@ -10871,13 +10942,18 @@ function drawBoat(g,t,gy,P){
 /* 近舷：画在人物之后，脚背被舷板压住，人才像站在船上 */
 function boatPlanks(g,L,R,gy,depth){
   g.save();
-  g.strokeStyle='rgba(238,231,214,.30)';g.lineCap='round';
-  for(let i=1;i<=3;i++){
-    const y=gy+depth*(i/4.2);
-    g.globalAlpha=.5-i*.09;g.lineWidth=1.1;
+  const XL2=L+W*.075,XR2=R-W*.075;
+  g.lineCap='round';
+  for(let i=1;i<=5;i++){
+    const k=i/6.0;
+    const lit=i%2===1;
+    g.strokeStyle=lit?'rgba(240,232,212,.55)':'rgba(52,38,22,.75)';
+    g.globalAlpha=lit?(.30-i*.02):(.20-i*.012);g.lineWidth=lit?1.0+i*.14:1.0+i*.18;
     g.beginPath();
-    for(let x=L+W*.03;x<=R-W*.03;x+=W*.02)
-      g.lineTo(x,y+Math.sin(x*.02+i)*.7);
+    for(let x=L+W*.03;x<=R-W*.03;x+=W*.02){
+      const s=clamp((x-XL2)/(XR2-XL2),0,1);
+      g.lineTo(x,gy+depth*k+Math.sin(s*Math.PI)*depth*.075+Math.sin(x*.02+i)*.6);
+    }
     g.stroke();
   }
   /* 板缝：短竖笔，同色一笔到底 */
@@ -10929,7 +11005,7 @@ function spawnBird(t){
   const beamY=()=>geo.ground()-H*.360+H*.052;                                 // 与桅桁实际高度同步
   const spots=[{x:()=>W*.198+W*.028+rk(),y:()=>beamY()-H*.004},               // 桅桁右端
                {x:()=>W*.198-W*.038+rk(),y:()=>beamY()+H*.002},               // 桅桁左端
-               {x:()=>BOAT.L()-W*.012,y:()=>geo.ground()-H*.105}];            // 船头翘尖
+               {x:()=>BOAT.L()-W*.026,y:()=>geo.ground()-H*.072}];            // 船头翘尖（随拗头改小）
   const sp=spots[(Math.random()*spots.length)|0];
   const fromLeft=Math.random()<.5;
   LIFE.birds.push({st:'in',t0:t,x:fromLeft?-W*.08:W*1.08,y:H*(.20+Math.random()*.16),
