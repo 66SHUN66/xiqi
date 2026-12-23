@@ -134,6 +134,20 @@ body{
 .lifeRow{display:flex;align-items:center;gap:0;margin-top:7px;min-height:18px;}
 .hud.right .lifeRow{flex-direction:row-reverse;}
 .qi{display:flex;align-items:center;gap:7px;}
+/* 命格：只在多命局（六气对决）里露出来，三点朱砂，破一格就褪成空环 */
+.lives{display:flex;align-items:center;gap:6px;margin-right:10px;}
+.hud.right .lives{margin-right:0;margin-left:10px;}
+.lives.hide{display:none;}
+.lives i{
+  display:block;width:9px;height:9px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 34% 30%,#e88b80 0%,#c0392f 46%,#7b1e1b 100%);
+  box-shadow:0 0 7px rgba(186,52,44,.46),inset 0 -.7px 1.1px rgba(60,10,8,.55);
+  transition:background .2s,box-shadow .2s,opacity .2s;
+}
+.lives i.gone{
+  background:none;opacity:.8;
+  box-shadow:inset 0 0 0 1.3px rgba(150,52,46,.62);
+}
 .qi b{
   position:relative;width:16px;height:16px;border-radius:50%;flex:0 0 auto;
   background:radial-gradient(circle at 32% 26%,
@@ -1019,6 +1033,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="nameRow"><div class="name" id="nameMe">玩家</div><div class="sub" id="roundTag">第01遇</div></div>
         <div class="streak" id="streakMe">连胜 0 局</div>
         <div class="lifeRow">
+          <div class="lives hide" id="meHp"></div>
           <div class="qi" id="meQi"></div>
         </div>
         <div class="bans" id="meBans"></div>
@@ -1033,6 +1048,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="nameRow"><div class="name" id="nameAi">AI</div><div class="sub" id="aiStyle">随招</div></div>
         <div class="streak" id="streakAi">连胜 0 局</div>
         <div class="lifeRow">
+          <div class="lives hide" id="aiHp"></div>
           <div class="qi" id="aiQi"></div>
         </div>
         <div class="bans right" id="aiBans"></div>
@@ -1177,7 +1193,26 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.15</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.4.0</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>六气对决改作<b>五气对决</b>：双方各起手<b>五口气</b>，吸气照常、以五口为限，用掉再吸回来。择局图上的题眼从六点金气改为五点，局印写「五 气」。</li>
+        <li>三格命撤了，回到<b>一条命</b>：一击定生死。先前那版三格命把局拖成十三到三十回合，谁都在原地磨，索性连命格一并收回，顶栏那三点朱砂也就隐了。</li>
+        <li>此局<b>一概不封招</b>：安照旧把那一记免掉（两气、一局一次），但不再往对手身上按朱印、不再废掉他一招；横劈的穿、闪的身法照用。既然无人封招，也就没有「气路全断、船裂同沉」那一种收场。</li>
+        <li>择局幕的规矩行、规则书「局制」一段随之改写。</li>
+      </ul>
+      <div class="logrow"><b>v1.3.1</b><i>2026.12.23</i></div>
+      <ul class="loglist">
+        <li>六气对决里，两招撞在一起不再互相卸力：<b>各挨各的</b>——你轰过去两格，他劈回来一格，就得两格都吃下。以前势均力敌便双双归零，谁都在原地磨；现在每一招都算数，局数从十几回合压回到四五回合。</li>
+        <li>连带的规矩也立住了：防御只削一格，挡不住轰；气少的人不敢再干等着防，得拿真招去换。同归于尽也成了能出现的一种收场（双方同时破尽最后一格即「同 尽」）。</li>
+        <li>排位与无限战争照旧对撞相消，一击定生死。</li>
+      </ul>
+      <div class="logrow"><b>v1.3.0</b><i>2026.12.23</i></div>
+      <ul class="loglist">
+        <li>六气对决由「一击定生死」改成<b>三格命</b>：起手六口气、三格命，挨一下不再当场躺下，命破尽才收场。顶栏各挂三点朱砂，破一格褪一环。</li>
+        <li>因此轰（2 格）成了真正的杀着——两发就要命；防御能削掉它一格，只剩一格进身；普攻、横劈的一格也不再是废招，磨得动了。排位与无限战争照旧一击定生死。</li>
+        <li>择局幕的规矩行、规则书「局制」一段随之改写。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.15</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>暗影从六气对决里撤了：那一局不再有第三者从江心长出、两个人一并收走——各吸各的气，气断了就靠吸回来续，输赢照常论，谁也不替谁收场。</li>
         <li>暗影换了个位置站：无限战争的对面不再是一位同行的人，而是江心洇出来的<b>暗影</b>——通身是墨、无面，只两点朱红细眼，一袭墨氅曳到水面上，身后洇一团墨气；八招照用，气照旧不竭。</li>
@@ -1446,8 +1481,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="funRow">
         <div class="funCard" id="funCardQ6">
           <div class="funArt"><canvas id="artSix"></canvas></div>
-          <div class="funName">六 气 对 决</div>
-          <p class="funRule">双方各起手 <b>六口气</b>，吸气照常，但以六口为限；气使干了就吸回来，吸不上就只能空手接招——输赢照常论，再没有第三者来替你收场。</p>
+          <div class="funName">五 气 对 决</div>
+          <p class="funRule">双方各起手 <b>五口气</b>、只 <b>一条命</b>：吸气照常，以五口为限，用掉再吸回来。此局<b>一概不封招</b>——安只免那一记，不落封条。一击定生死，对撞势均则各自收招。</p>
           <button class="funGo" id="funQ6">开 战</button>
         </div>
         <div class="funCard" id="funCardInf">
@@ -1517,7 +1552,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，记账上榜；<b>娱乐</b>不计战绩，另有<b>六气对决</b>（各起手六口气，吸气照常但以六口为限；气使干了就吸回来，吸不上只能空手接招）与<b>无限战争</b>（气不竭，随放随有；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼，八招照用，其余照常）。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，另有<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常但以五口为限；此局一概不封招，安只免那一记，不落封条；一击定生死，对撞势均则各自收招）与<b>无限战争</b>（气不竭，随放随有，一击定生死；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼，八招照用，其余照常）。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -1986,7 +2021,7 @@ const settle=t=>1-Math.pow(1-clamp(t,0,1),2.2);// 收势：先快后稳
 // #region 状态
 /* ---------------- 状态 ---------------- */
 const G = {
-  phase:'idle', round:1,
+  phase:'idle', round:1, hpMax:1,
   me:{qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false,sel:null},
   ai:{qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false},
   aiPlan:null, history:[],
@@ -1995,7 +2030,11 @@ const G = {
 /* 局制：rank 排位（记榜）· q6 六气对决 · inf 无限战争。后两种属娱乐，一概不记账 */
 let MODE='rank';
 const IS_RANK=()=>MODE==='rank';
-const Q6_START=6;
+const Q6_START=5;
+/* 五气对决：只一条命，与排位同是一击定生死；此局一概不封招，安只免那一记，不落封条 */
+const Q6_HP=1;
+/* 五气局里没有任何封禁：安免了招也不往对手身上按朱记 */
+const NO_SEAL=()=>MODE==='q6';
 
 // #endregion
 
@@ -2010,8 +2049,8 @@ function sim(aId,bId,fa,fb){
   /* 闪：本回合身法避开，一切来招落空；闪不算「招」，安既封不到也免不了它 */
   if(aId==='sh')r.dodgeA=true;
   if(bId==='sh')r.dodgeB=true;
-  if(aId==='an'){r.guardA=true; if(bId&&bId!=='hp'&&bId!=='sh'){r.voidB=true;r.banB=bId;}}
-  if(bId==='an'){r.guardB=true; if(aId&&aId!=='hp'&&aId!=='sh'){r.voidA=true;r.banA=aId;}}
+  if(aId==='an'){r.guardA=true; if(bId&&bId!=='hp'&&bId!=='sh'){r.voidB=true; if(!NO_SEAL())r.banB=bId;}}
+  if(bId==='an'){r.guardB=true; if(aId&&aId!=='hp'&&aId!=='sh'){r.voidA=true; if(!NO_SEAL())r.banA=aId;}}
   let toB=(A&&!r.voidA)?(A.dmg||0):0;
   let toA=(B&&!r.voidB)?(B.dmg||0):0;
   if(r.guardB&&aId!=='hp')toB=0;
@@ -2472,7 +2511,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.15';
+const VERSION='1.4.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -2556,13 +2595,23 @@ function pips(n){
 function renderHud(){
   $('#meQi').innerHTML=pips(G.me.qi);
   $('#aiQi').innerHTML=pips(G.ai.qi);
+  /* 命：多命局才显示，破一格褪成空环 */
+  for(const [id,st] of [['meHp',G.me],['aiHp',G.ai]]){
+    const el=document.getElementById(id);if(!el)continue;
+    const max=G.hpMax||1;
+    if(max<=1){el.classList.add('hide');el.innerHTML='';continue;}
+    el.classList.remove('hide');
+    let s='';
+    for(let i=0;i<max;i++)s+='<i class="'+(i<st.hp?'':'gone')+'"></i>';
+    el.innerHTML=s;
+  }
   const bans=set=>[...set].map(k=>'<span class="ban">'+MOVES[k].name+'</span>').join('');
   $('#meBans').innerHTML=bans(G.me.banned);
   $('#aiBans').innerHTML=bans(G.ai.banned);
   $('#roundTag').textContent='第'+String(G.round).padStart(2,'0')+'遇';
   const mt=document.getElementById('modeTag');
   if(mt){
-    mt.textContent=MODE==='q6'?'六 气':(MODE==='inf'?'无 尽':'');
+    mt.textContent=MODE==='q6'?'五 气':(MODE==='inf'?'无 尽':'');
     mt.classList.toggle('on',MODE!=='rank');
     mt.classList.toggle('gold',MODE==='inf');
   }
@@ -12627,9 +12676,11 @@ async function startGameInner(){
 function resetMatch(){
   EPOCH++;
   G.round=1;
-  G.me={qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false,sel:null};
-  G.ai={qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false};
-  /* 娱乐局：六气各起手六口气、吸气照常（但封顶六口）；无限局气不竭，靠每回合补满 */
+  const hpMax=(MODE==='q6')?Q6_HP:1;
+  G.hpMax=hpMax;
+  G.me={qi:0,hp:hpMax,banned:new Set(),anUsed:false,shUsed:false,sel:null};
+  G.ai={qi:0,hp:hpMax,banned:new Set(),anUsed:false,shUsed:false};
+  /* 娱乐局：五气各起手五口气、吸气照常（但封顶五口）；无限局气不竭，靠每回合补满 */
   if(MODE==='q6'){
     G.me.qi=Q6_START;G.ai.qi=Q6_START;
   }else if(MODE==='inf'){
@@ -13697,7 +13748,7 @@ async function resolveRound(){
   if(MODE!=='inf'){
     G.me.qi=Math.max(0,G.me.qi-(a?MOVES[a].cost:0)+r.qiA);
     G.ai.qi=Math.max(0,G.ai.qi-(b?MOVES[b].cost:0)+r.qiB);
-    /* 六气对决：吸气能回，但封顶六口，气不会越吸越多 */
+    /* 五气对决：吸气能回，但封顶五口，气不会越吸越多 */
     if(MODE==='q6'){
       G.me.qi=Math.min(Q6_START,G.me.qi);
       G.ai.qi=Math.min(Q6_START,G.ai.qi);
@@ -13734,7 +13785,7 @@ async function resolveRound(){
   G.history.push(a||'none');
   renderHud();renderFans();
   await w(90);
-  /* 六气对决：两气俱尽不再有第三者收场——各吸各的气，输赢照常论 */
+  /* 五气对决：两气俱尽不再有第三者收场——各吸各的气，输赢照常论 */
   if(G.me.hp<=0||G.ai.hp<=0){
     G.phase='over';await w(380);
     const res=(G.ai.hp<=0&&G.me.hp>0)?'win':((G.me.hp<=0&&G.ai.hp<=0)?'even':'lose');
@@ -14394,7 +14445,7 @@ function funScene(g,w,h){
   return gy;
 }
 /* 两张择局图：直接从场上那幅画里取景（山、江、船、两个墨人都是真的那一笔），
-   再各压一枚题眼——六气是六点金气，无限是一个墨结。取不到画布才退回笔画版。 */
+   再各压一枚题眼——五气是五点金气，无限是一个墨结。取不到画布才退回笔画版。 */
 function funSeal(g,w,h,ch){
   const sw=Math.max(13,w*.042);
   g.save();
@@ -14425,7 +14476,7 @@ function drawFunArt(){
       /* 兜底：画布还没起来，就用笔画勾一幅 */
       const gy2=funScene(g,w,h),hh=h*.52;
       inkFigure(g,w*.32,gy2,hh,1);inkFigure(g,w*.68,gy2,hh,-1);
-      funSeal(g,w,h,kind==='inf'?'无':'六');
+      funSeal(g,w,h,kind==='inf'?'无':'五');
       continue;
     }
     /* 取景框：整幅横取，两人的脚踩在甲板上，头前留一线天色 */
@@ -14457,17 +14508,17 @@ function drawFunArt(){
     const [mx,my]=proj(geo.xMe(),gy-u*.62), [ax,ay]=proj(geo.xAi(),gy-u*.62);
     const midX=(mx+ax)*.5, topY=Math.min(my,ay);
     if(kind==='six'){
-      /* 六点金气：自两人之间拔起来，越往上越小越淡 */
+      /* 五点金气：自两人之间拔起来，越往上越小越淡 */
       g.save();
-      for(let i=0;i<6;i++){
-        const q=i/5;
+      for(let i=0;i<5;i++){
+        const q=i/4;
         const x=midX+(q-.5)*w*.13, y=topY+h*.02-q*h*.46;
         const r=h*(.048-.004*i);
         g.globalAlpha=.98-q*.30;
         funOrb(g,x,y,r);
       }
       g.restore();
-      /* 中间一线极细的金，把六点串成「一口气」 */
+      /* 中间一线极细的金，把五点串成「一口气」 */
       g.save();
       g.globalAlpha=.20;g.strokeStyle='rgba(217,180,92,1)';
       g.lineWidth=Math.max(1,h*.006);g.lineCap='round';
