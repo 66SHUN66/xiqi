@@ -1115,7 +1115,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.10</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.11</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>闪白查清了：命中那一刻原是把一整幅白压满屏（重击 .20 的白盖住整张宣纸），衰得又慢，落在米白纸面上就是「屏幕忽然闪一下白光」。现在改成只在撞击处透一层极淡的纸光——画心一点亮、四边不动，强度压到 .085，两三个呼吸帧就收干净。</li>
+        <li>尚方宝剑起手那一记原来也是 .40 的白压满屏，现在只让纸微微透一下（.13）；人被打中的白叠层从 .34 收到 .22，只留一层薄薄的「一记」；夜里脚下那圈 .34 的纸光收到 .20，人不再像踩着一团发光的地。</li>
+        <li>金身那圈用叠加光打出来的亮底也压了一档（.52→.34），金还是金，只是不再把周围纸面烤白。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.10</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>短褂重画：原先是一层半透的灰罩子糊在胸口，远看像块灰板、领口那两道白反倒成了领带。现在衣身压成一色深墨、只截到胯下，摆缘一笔纸白收口；上臂套出一小截袖筒、袖口一线白，袖才认得出是袖。</li>
         <li>领口只在颈根交一个小口——身上一条白线一路拉到腰，看着就是条拉链。</li>
@@ -1849,7 +1855,7 @@ function hitStop(ms){
   /* 真顿帧：命中后整幅画面先闷住 1~3 帧（时间完全不走），再交给慢镜回弹。
      之前只有「压到 5% 速度」一档，人物还在动，冲击没有咬住的感觉。 */
   HSFR=Math.max(HSFR, ms>=130?3:(ms>=95?2:1));
-  HSW=Math.max(HSW, ms>=130?.20:(ms>=95?.13:.08));
+  HSW=Math.max(HSW, ms>=130?.085:(ms>=95?.055:.032));
   /* 小子弹时间：除必杀（BULLET.on）外，每次命中都压一下时间再回弹 */
   if(!BULLET.on)slowMo(.55,Math.max(130,Math.min(200,ms*1.20)));
 }
@@ -2350,7 +2356,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.10';
+const VERSION='1.2.11';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -8529,7 +8535,8 @@ function fxAuroraSweep(who,dir,ap){
     /* 匀速横扫：从对手身侧扫进，掠过全身，再扫出画面 */
     const head=a.x-dir*W*.55+dir*W*1.18*p;
     if(p<.12){
-      g.fillStyle='rgba(250,244,226,'+((1-p/.12)*.40).toFixed(3)+')';
+      /* 起手只让纸微微透一下，原来 .40 的白压满屏等于整块画面忽然发白 */
+      g.fillStyle='rgba(250,244,226,'+((1-p/.12)*.13).toFixed(3)+')';
       g.fillRect(0,0,W,H);
     }
     for(let i=0;i<7;i++){
@@ -11922,7 +11929,7 @@ function loop(){
     if(WORLD.tod>=.5){
       const aa=anchor(who),uu=geo.unit();
       const hg=ctx.createRadialGradient(aa.x,aa.y+uu*.30,0,aa.x,aa.y+uu*.30,uu*.95);
-      hg.addColorStop(0,'rgba(246,244,234,.34)');
+      hg.addColorStop(0,'rgba(246,244,234,.20)');
       hg.addColorStop(1,'rgba(246,244,234,0)');
       ctx.save();ctx.fillStyle=hg;
       ctx.beginPath();ctx.arc(aa.x,aa.y+uu*.30,uu*.95,0,TAU);ctx.fill();ctx.restore();
@@ -11940,7 +11947,7 @@ function loop(){
       drawStick(ctx,who,pose,{color:C.red,accent:C.red});
       ctx.restore();
       drawStick(ctx,who,pose,{color:INKC,accent:C.red});
-      ctx.save();ctx.globalAlpha=.34;
+      ctx.save();ctx.globalAlpha=.22;
       drawStick(ctx,who,pose,{color:'#fffdf6',accent:'#fffdf6'});
       ctx.restore();
     }else{
@@ -11948,8 +11955,8 @@ function loop(){
     if(goldOn){
       const aa=anchor(who),uu=geo.unit();
       const gd=ctx.createRadialGradient(aa.x,aa.y+uu*.02,0,aa.x,aa.y+uu*.02,uu*1.05);
-      gd.addColorStop(0,'rgba(225,192,117,.52)');
-      gd.addColorStop(.55,'rgba(202,157,58,.22)');
+      gd.addColorStop(0,'rgba(225,192,117,.34)');
+      gd.addColorStop(.55,'rgba(202,157,58,.14)');
       gd.addColorStop(1,'rgba(205,163,69,0)');
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=gd;
       ctx.beginPath();ctx.arc(aa.x,aa.y+uu*.02,uu*1.05,0,TAU);ctx.fill();ctx.restore();
@@ -12013,11 +12020,18 @@ function loop(){
     }
     ctx.restore();
   }
-  /* 命中白闪：一帧半透明白压全屏，配合顿帧把撞击钉在画面上 */
+  /* 命中一记：不是把整幅画压白，只在撞击那一下让画心透出一层极淡的纸光，
+     边上不动——原来是一帧白压满屏，落在宣纸上就等于整块画面忽然发白 */
   if(HSW>0){
-    ctx.save();ctx.globalAlpha=Math.min(.9,HSW);
-    ctx.fillStyle='#fffdf3';ctx.fillRect(0,0,W,H);ctx.restore();
-    HSW=Math.max(0,HSW-raw*.0045);
+    ctx.save();
+    /* 光从两人中间透出来，不在屏幕正中——那一记才落在「交手处」 */
+    const mx=(anchor('me').x+anchor('ai').x)*.5,my=(anchor('me').y+anchor('ai').y)*.5;
+    const hg=ctx.createRadialGradient(mx,my,H*.04,mx,my,W*.62);
+    hg.addColorStop(0,'rgba(255,251,238,'+Math.min(.42,HSW).toFixed(3)+')');
+    hg.addColorStop(.40,'rgba(255,251,238,'+(Math.min(.42,HSW)*.36).toFixed(3)+')');
+    hg.addColorStop(1,'rgba(255,251,238,0)');
+    ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);ctx.restore();
+    HSW=Math.max(0,HSW-raw*.0024);
   }
   /* 掉帧看门狗：连续 60 帧平均 >24ms 就降一档，降到最低档仍慢就锁 30 帧；
      60 帧后若已很轻快（<19ms）才允许把帧拍放回 60，防止来回跳 */
