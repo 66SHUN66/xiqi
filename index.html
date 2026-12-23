@@ -501,7 +501,7 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 .funArt{position:relative;display:block;width:100%;height:clamp(84px,calc(var(--sh) * .275),174px);overflow:hidden;}
 .funArt canvas{display:block;width:100%;height:100%;}
 .funArt::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(251,246,233,.30) 0%,rgba(251,246,233,0) 22%,rgba(240,232,213,.55) 100%);}
+  background:linear-gradient(180deg,rgba(251,246,233,.14) 0%,rgba(251,246,233,0) 24%,rgba(240,232,213,.26) 100%);}
 .funName{
   margin:clamp(6px,calc(var(--sh) * .017),11px) clamp(9px,calc(var(--sw) * .017),16px) 0;
   font-family:'Noto Serif SC',serif;font-size:clamp(12.5px,calc(var(--sh) * .030),18px);
@@ -1177,7 +1177,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.14</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.15</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>暗影从六气对决里撤了：那一局不再有第三者从江心长出、两个人一并收走——各吸各的气，气断了就靠吸回来续，输赢照常论，谁也不替谁收场。</li>
+        <li>暗影换了个位置站：无限战争的对面不再是一位同行的人，而是江心洇出来的<b>暗影</b>——通身是墨、无面，只两点朱红细眼，一袭墨氅曳到水面上，身后洇一团墨气；八招照用，气照旧不竭。</li>
+        <li>顶栏对面写「暗影」二字，不再挂连胜，局印仍是「无 尽」。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.14</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>六气对决改了章程：吸气这一路解封，照常能吸，只是<b>以六口为限</b>——起手六口，用掉再吸回来，气不会越吸越多，也不会一出招就断了后路。</li>
         <li>既如此，「两气俱尽」不再是一开局就注定的结局：只有两人在同一回合把气全使干、谁也没吸，江心才洇出那团墨，暗影现身左右各一记，两人同收。</li>
@@ -1441,13 +1447,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="funCard" id="funCardQ6">
           <div class="funArt"><canvas id="artSix"></canvas></div>
           <div class="funName">六 气 对 决</div>
-          <p class="funRule">双方各起手 <b>六口气</b>，吸气照常，但以六口为限；气使干了又来不及吸，就只能空手接招——真到两人同时见底，暗影自江心现身，左右各一记，两人同收。</p>
+          <p class="funRule">双方各起手 <b>六口气</b>，吸气照常，但以六口为限；气使干了就吸回来，吸不上就只能空手接招——输赢照常论，再没有第三者来替你收场。</p>
           <button class="funGo" id="funQ6">开 战</button>
         </div>
         <div class="funCard" id="funCardInf">
           <div class="funArt"><canvas id="artInf"></canvas></div>
           <div class="funName">无 限 战 争</div>
-          <p class="funRule">气 <b>无竭</b>——想放就放，八招随手；其余规则与排位一般无二。</p>
+          <p class="funRule">气 <b>无竭</b>——想放就放，八招随手。对面的不是同行的人，是江心洇出来的<b>暗影</b>：通身是墨、无面，只两点朱红眼。</p>
           <button class="funGo" id="funInf">开 战</button>
         </div>
       </div>
@@ -1511,7 +1517,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，记账上榜；<b>娱乐</b>不计战绩，另有<b>六气对决</b>（各起手六口气、吸气照常但以六口为限，两人同时见底则暗影自江心现身，左右各一记，两人同收）与<b>无限战争</b>（气不竭，随放随有，其余照常）。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，记账上榜；<b>娱乐</b>不计战绩，另有<b>六气对决</b>（各起手六口气，吸气照常但以六口为限；气使干了就吸回来，吸不上只能空手接招）与<b>无限战争</b>（气不竭，随放随有；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼，八招照用，其余照常）。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -2466,7 +2472,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.14';
+const VERSION='1.2.15';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3590,6 +3596,11 @@ function rollAcc(){
   DRESS.me=A;DRESS.ai=B;
 }
 const has=(who,k)=>ACC[who].indexOf(k)>=0;
+/* 无限战争的对面不是人，是江心洇出来的暗影：不抽装束，只一袭墨氅曳在水面上，
+   通身是墨、无面，头脸只留两点朱红细眼 */
+const FOE_SHADOW=()=>MODE==='inf';
+const DRESS_SHADOW={tag:'暗影',acc:['披风','长袍'],idle:'c',ready:'readyB'};
+function dressAsShadow(){ACC.ai=DRESS_SHADOW.acc.slice();DRESS.ai=DRESS_SHADOW;}
 
 // #endregion
 
@@ -3728,6 +3739,8 @@ function drawStick(g,who,pose,opt){
   /* 站在舱里：脚下的位置比甲板线略高，脚掌才落在舷板背后的舱面上 */
   g.translate(a.x+pose.dx*dir,geo.ground()-u*.026+pose.dy+MV[who].y);
   g.rotate(pose.rot*dir);
+  /* 暗影比人高出一头：从脚下起量，不会离了甲板 */
+  if(opt&&opt.scale)g.scale(opt.scale,opt.scale);
   /* 转身：绕竖轴转到侧面时身形收窄，转过 90° 之后换成背面（水平镜像） */
   const yw=pose.yaw||0,cy=Math.cos(yw);
   g.scale(dir*(cy<0?-1:1)*Math.max(.50,Math.abs(cy)),1);
@@ -4115,7 +4128,35 @@ function drawStick(g,who,pose,opt){
   /* ---- 颈与头 ---- */
   inkLimb(g,[[chest.x,chest.y],[neckP.x,neckP.y]],lw*.66,lw*.52,col);
   inkBlob(g,head.x,head.y,headR,col);
-  /* 头带：金＝我，朱＝AI */
+  /* 头带：金＝我；对面是同行的人时系一道朱带，是暗影时连带子也不系，
+     只留无面的一团墨和两点朱红细眼 */
+  if(opt&&opt.shadowFoe){
+    g.save();
+    /* 兜帽尖：往上一收，像刚从水里带出来的一缕 */
+    g.fillStyle=col;
+    g.beginPath();
+    g.moveTo(head.x-headR*.82,head.y-headR*.42);
+    g.quadraticCurveTo(head.x-headR*.24,head.y-headR*1.58,head.x+headR*.44,head.y-headR*1.08);
+    g.quadraticCurveTo(head.x+headR*.12,head.y-headR*.54,head.x+headR*.82,head.y-headR*.38);
+    g.quadraticCurveTo(head.x,head.y-headR*.92,head.x-headR*.82,head.y-headR*.42);
+    g.closePath();g.fill();
+    /* 眼：两道细缝，各自一小圈余焰，不连成一道红箍 */
+    const flare=1+.10*Math.sin(t/560);
+    const ey=head.y-headR*.06;
+    for(const s of[-1,1]){
+      const ex=head.x+s*headR*.38;
+      const gw=headR*.16*flare,gh=headR*.075*flare;
+      const eg=g.createRadialGradient(ex,ey,0,ex,ey,gw*1.9);
+      eg.addColorStop(0,'rgba(255,226,196,.62)');
+      eg.addColorStop(.40,'rgba(198,54,38,.44)');
+      eg.addColorStop(1,'rgba(150,26,22,0)');
+      g.fillStyle=eg;
+      g.beginPath();g.ellipse(ex,ey,gw*1.9,gh*1.9,0,0,TAU);g.fill();
+      g.fillStyle='rgba(255,246,230,.96)';
+      g.beginPath();g.ellipse(ex,ey,headR*.095,headR*.030,0,0,TAU);g.fill();
+    }
+    g.restore();
+  }else{
   g.save();
   g.strokeStyle=acc;g.lineWidth=u*.022;g.lineCap='round';
   g.beginPath();
@@ -4130,6 +4171,7 @@ function drawStick(g,who,pose,opt){
                      head.x-headR*2.5,head.y+headR*.55+Math.sin(t/190)*u*.03);
   g.stroke();
   g.restore();
+  }
   /* 头上古风 */
   if(has(who,'斗笠')){
     g.save();g.translate(head.x,head.y-headR*.62);g.rotate(pose.spine*.5);
@@ -4886,6 +4928,57 @@ function drawShadowThird(g){
   halo.addColorStop(.45,'rgba(26,22,17,.34)');
   halo.addColorStop(1,'rgba(26,22,17,0)');
   g.fillStyle=halo;g.beginPath();g.arc(cx,headY,hr*2.6,0,Math.PI*2);g.fill();
+  g.restore();
+  g.restore();
+}
+/* ---------------- 暗影当对手：脚下那洼墨与身后那团气 ----------------
+   无限战争的对面是江心洇出来的暗影，不是抽签抽来的人：它脚下总有一洼没干透的墨，
+   身后浮着一团比纸上更深的气，两缕墨丝自肩后起来、往上散开即止。 */
+function drawFoeAura(g,who){
+  const a=anchor(who),u=geo.unit(),t=vnow(),gy=geo.ground()+MV[who].y;
+  g.save();
+  /* 脚下一洼墨 */
+  g.save();
+  const pool=g.createRadialGradient(a.x,gy,u*.02,a.x,gy,u*.42);
+  pool.addColorStop(0,'rgba(13,12,9,.34)');
+  pool.addColorStop(.55,'rgba(15,13,10,.15)');
+  pool.addColorStop(1,'rgba(15,13,10,0)');
+  g.fillStyle=pool;
+  g.beginPath();g.ellipse(a.x,gy-u*.004,u*.42,u*.080,0,0,TAU);g.fill();
+  g.restore();
+  /* 身后一团墨气：只把深的地方压深，不描边 */
+  g.save();
+  const hz=g.createRadialGradient(a.x,gy-u*.60,u*.05,a.x,gy-u*.60,u*.66);
+  hz.addColorStop(0,'rgba(17,15,11,.26)');
+  hz.addColorStop(.50,'rgba(17,15,11,.10)');
+  hz.addColorStop(1,'rgba(17,15,11,0)');
+  g.fillStyle=hz;
+  g.beginPath();g.arc(a.x,gy-u*.60,u*.66,0,TAU);g.fill();
+  /* 身量：一段洇开的墨立在那儿，人形才不是三根棍——只用淡墨，不上边 */
+  const bw=g.createRadialGradient(a.x,gy-u*.56,u*.04,a.x,gy-u*.56,u*.40);
+  bw.addColorStop(0,'rgba(12,11,8,.20)');
+  bw.addColorStop(.55,'rgba(12,11,8,.09)');
+  bw.addColorStop(1,'rgba(12,11,8,0)');
+  g.fillStyle=bw;
+  g.beginPath();g.ellipse(a.x,gy-u*.54,u*.26,u*.60,0,0,TAU);g.fill();
+  g.restore();
+  /* 一缕墨丝：自肩后斜斜曳起，往背后散开即止——不做触须，不做天线 */
+  g.save();
+  g.strokeStyle='rgba(14,12,9,.24)';g.lineCap='round';
+  for(let i=0;i<1;i++){
+    const ph=t/980+i*2.3;
+    const bx=a.x-a.dir*u*(.22+i*.07), by=gy-u*(.80+i*.05);
+    const pts=[];
+    for(let k=0;k<=6;k++){
+      const q=k/6;
+      pts.push([bx-a.dir*(u*.13*q+u*.05*q*q)+Math.sin(ph+q*2.8)*u*.035*q,
+                by-u*.21*q+q*q*u*.05]);
+    }
+    for(let k=0;k<6;k++){
+      g.lineWidth=u*(.009-.0015*k);
+      g.beginPath();g.moveTo(pts[k][0],pts[k][1]);g.lineTo(pts[k+1][0],pts[k+1][1]);g.stroke();
+    }
+  }
   g.restore();
   g.restore();
 }
@@ -12268,19 +12361,22 @@ function loop(){
       ctx.save();ctx.fillStyle=hg;
       ctx.beginPath();ctx.arc(aa.x,aa.y+uu*.30,uu*.95,0,TAU);ctx.fill();ctx.restore();
     }
+    /* 对面若是暗影：脚下先洇一洼墨、身后浮一团墨气，人才从纸里立起来 */
+    const foe=who==='ai'&&FOE_SHADOW();
+    if(foe)drawFoeAura(ctx,who);
     drawQiAura(ctx,who);
     drawShadow(ctx,who,pose);
     for(let i=0;i<f.trail.length-1;i++){
       const tr=f.trail[i];
       ctx.save();ctx.globalAlpha=.10+i*.05;
-      drawStick(ctx,who,tr.pose,{color:INK,accent:who==='me'?C.gold:C.red});
+      drawStick(ctx,who,tr.pose,{color:INK,accent:who==='me'?C.gold:C.red,shadowFoe:foe});
       ctx.restore();
     }
     if(f.flash>t){
       ctx.save();ctx.translate(3,0);ctx.globalAlpha=.85;
       drawStick(ctx,who,pose,{color:C.red,accent:C.red});
       ctx.restore();
-      drawStick(ctx,who,pose,{color:INKC,accent:C.red});
+      drawStick(ctx,who,pose,{color:INKC,accent:C.red,shadowFoe:foe});
       ctx.save();ctx.globalAlpha=.22;
       drawStick(ctx,who,pose,{color:'#fffdf6',accent:'#fffdf6'});
       ctx.restore();
@@ -12297,7 +12393,9 @@ function loop(){
       drawStick(ctx,who,pose,{color:'#d5aa49',accent:'#604611'});
     }else{
       const dkc=(f.anim==='dead'&&f.dk)?DKCOL[f.dk]:null;
-      drawStick(ctx,who,pose,{color:dkc||INKC,accent:who==='me'?C.gold:C.red});
+      /* 暗影通身一点深墨，连朱色也不用太亮：只在氅缘留一线血气 */
+      if(foe)drawStick(ctx,who,pose,{color:dkc||'rgba(10,9,7,1)',accent:'rgba(104,24,24,.80)',shadowFoe:true,scale:1.08});
+      else drawStick(ctx,who,pose,{color:dkc||INKC,accent:who==='me'?C.gold:C.red});
     }
     }
     figureWeather(ctx,who,pose);
@@ -12539,9 +12637,9 @@ function resetMatch(){
   }
   SHADOW.on=false;SHADOW.k=0;SHADOW.flash=0;SHADOW.done=false;
   G.history=[];
-  $('#aiStyle').textContent='随招';
+  $('#aiStyle').textContent=FOE_SHADOW()?'江心':'随招';
   lifeReset();
-  FX.length=0;STAINS.length=0;clearMarks();camReset();mvReset();rollAcc();rollForms();worldRoll();worldRound(1);renderAlmanac();BULLET.on=false;BULLET.ramp=false;BULLET.ease=.085;BULLET.snap=.10;TSCALE=1;
+  FX.length=0;STAINS.length=0;clearMarks();camReset();mvReset();rollAcc();if(FOE_SHADOW())dressAsShadow();rollForms();worldRoll();worldRound(1);renderAlmanac();BULLET.on=false;BULLET.ramp=false;BULLET.ease=.085;BULLET.snap=.10;TSCALE=1;
   for(const k in TAG){TAG[k].text='';TAG[k].on=false;TAG[k].sealed=false;}
   F.me.hidden=false;F.ai.hidden=false;F.me.hideT=0;F.ai.hideT=0;
   F.me.trail.length=0;F.ai.trail.length=0;
@@ -13636,13 +13734,7 @@ async function resolveRound(){
   G.history.push(a||'none');
   renderHud();renderFans();
   await w(90);
-  /* 六气对决：两气俱尽 → 暗影自江心现身，两记收场。
-     这一判必须压在胜负之前：气尽了就不再有输赢，只有暗影收人 */
-  if(MODE==='q6'&&G.me.qi===0&&G.ai.qi===0){
-    G.phase='shadow';
-    await shadowEnding();
-    return;
-  }
+  /* 六气对决：两气俱尽不再有第三者收场——各吸各的气，输赢照常论 */
   if(G.me.hp<=0||G.ai.hp<=0){
     G.phase='over';await w(380);
     const res=(G.ai.hp<=0&&G.me.hp>0)?'win':((G.me.hp<=0&&G.ai.hp<=0)?'even':'lose');
@@ -13674,15 +13766,16 @@ function renderName(){
   const myName=PROF.cur||'玩家';
   if(nm){nm.textContent=(TITLE[rMe]?TITLE[rMe]+' ':'')+myName;
     nm.classList.toggle('master',rMe===1);nm.classList.toggle('grand',rMe===2);nm.classList.toggle('sovereign',rMe===3);}
-  if(na){na.textContent=TITLE[rAi]||'AI';
-    na.classList.toggle('master',rAi===1);na.classList.toggle('grand',rAi===2);na.classList.toggle('sovereign',rAi===3);}
+  /* 无限战争的对面不称名号，只写「暗影」二字 */
+  if(na){na.textContent=FOE_SHADOW()?'暗影':(TITLE[rAi]||'AI');
+    na.classList.toggle('master',!FOE_SHADOW()&&rAi===1);na.classList.toggle('grand',!FOE_SHADOW()&&rAi===2);na.classList.toggle('sovereign',!FOE_SHADOW()&&rAi===3);}
   const sm=$('#streakMe'),sa=$('#streakAi');
   if(sm){const _best=PROF.cur?profOf(PROF.cur).max:0;
     sm.textContent='连胜 '+STREAK.me+' 局'+(_best>STREAK.me?' · 最佳 '+_best:'');
     sm.classList.toggle('on',STREAK.me>0);
     sm.classList.toggle('master',rMe===1);sm.classList.toggle('grand',rMe===2);sm.classList.toggle('sovereign',rMe===3);}
-  if(sa){sa.textContent='连胜 '+STREAK.ai+' 局';
-    sa.classList.toggle('on',STREAK.ai>0);
+  if(sa){sa.textContent=FOE_SHADOW()?'':('连胜 '+STREAK.ai+' 局');
+    sa.classList.toggle('on',!FOE_SHADOW()&&STREAK.ai>0);
     sa.classList.toggle('master',rAi===1);sa.classList.toggle('grand',rAi===2);sa.classList.toggle('sovereign',rAi===3);}
 }
 /* ---------------- 排行榜：本机为主，接了云柜再并入线上 ---------------- */
@@ -14406,6 +14499,60 @@ function drawFunArt(){
         g.fillStyle='rgba(217,180,92,1)';
         g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
       }
+      g.restore();
+      /* 对面那一位已经是暗影了：就在它站的地方落一块湿墨，头脸只留两点朱红眼。
+         这一块是实的，把底下那位抽签抽来的先生整个盖掉，图与局里就是同一个对手 */
+      const[,fy]=proj(geo.xAi(),gy-u*.01),[,hy]=proj(geo.xAi(),gy-u*1.06);
+      const hh=Math.max(8,Math.abs(fy-hy)),bwid=hh*.44;
+      g.save();
+      g.globalCompositeOperation='source-over';
+      g.globalAlpha=1;
+      const bz=g.createLinearGradient(0,hy,0,fy);
+      bz.addColorStop(0,'#1b1712');
+      bz.addColorStop(.55,'#100e0a');
+      bz.addColorStop(1,'#090807');
+      /* 一团墨晕打底，让边不是刀刃似的齐，先湿出去一圈 */
+      const halo=g.createRadialGradient(ax,fy-hh*.40,bwid*.18,ax,fy-hh*.40,bwid*1.5);
+      halo.addColorStop(0,'rgba(20,17,12,.34)');
+      halo.addColorStop(.62,'rgba(20,17,12,.14)');
+      halo.addColorStop(1,'rgba(20,17,12,0)');
+      g.fillStyle=halo;
+      g.beginPath();g.ellipse(ax,fy-hh*.40,bwid*1.5,hh*.60,0,0,Math.PI*2);g.fill();
+      const inkPath=k=>{
+        const w0=bwid*.28*k,w1=bwid*.58*k,w2=bwid*.46*k,w3=bwid*.34*k;
+        g.beginPath();
+        g.moveTo(ax-w0*.86,hy+hh*.095);
+        g.bezierCurveTo(ax-w1,hy+hh*.33,ax-w2,hy+hh*.64,ax-w2*.92,fy-hh*.055);
+        g.bezierCurveTo(ax-w3*.84,fy+hh*.022,ax+w3*.84,fy+hh*.022,ax+w2*.92,fy-hh*.055);
+        g.bezierCurveTo(ax+w2,hy+hh*.64,ax+w1,hy+hh*.33,ax+w0*.86,hy+hh*.095);
+        g.bezierCurveTo(ax+w0*.32,hy+hh*.026,ax-w0*.32,hy+hh*.026,ax-w0*.86,hy+hh*.095);
+        g.closePath();
+      };
+      g.save();
+      g.shadowColor='rgba(16,13,9,.30)';g.shadowBlur=hh*.12;
+      g.fillStyle='rgba(24,20,15,.26)';
+      inkPath(1.14);g.fill();
+      g.restore();
+      g.fillStyle=bz;inkPath(1);g.fill();
+      /* 脚下墨洼，往两侧洇开 */
+      const pud=g.createRadialGradient(ax,fy-hh*.004,0,ax,fy-hh*.004,bwid*.94);
+      pud.addColorStop(0,'rgba(9,8,7,.90)');
+      pud.addColorStop(.58,'rgba(11,9,8,.52)');
+      pud.addColorStop(1,'rgba(11,9,8,0)');
+      g.fillStyle=pud;
+      g.beginPath();g.ellipse(ax,fy-hh*.004,bwid*.94,hh*.048,0,0,Math.PI*2);g.fill();
+      /* 兜帽：头上再压一层墨，把那根朱带一并吞掉 */
+      g.fillStyle='rgba(21,18,13,.96)';
+      g.beginPath();g.ellipse(ax,hy+hh*.078,bwid*.42,hh*.098,0,0,Math.PI*2);g.fill();
+      g.fillStyle=bz;
+      g.beginPath();g.arc(ax,hy+hh*.082,hh*.088,0,Math.PI*2);g.fill();
+      /* 眼：两点朱红，细而冷 */
+      g.fillStyle='rgba(206,54,38,.96)';
+      g.shadowColor='rgba(178,40,30,.75)';g.shadowBlur=hh*.055;
+      for(const sd of[-1,1]){
+        g.beginPath();g.ellipse(ax+sd*hh*.040,hy+hh*.077,hh*.020,hh*.0088,0,0,Math.PI*2);g.fill();
+      }
+      g.shadowBlur=0;
       g.restore();
     }
     funSeal(g,w,h,kind==='inf'?'无':'六');
