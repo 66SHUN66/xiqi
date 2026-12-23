@@ -389,7 +389,7 @@ body.kb .skill .disc{transition:transform .16s ease;}
 }
 .loglist>li::before{content:"·";position:absolute;left:3px;top:0;font-weight:700;color:var(--ink3);}
 .logclose{display:flex;justify-content:center;margin-top:11px;gap:10px;}
-#boardRefresh{min-width:92px;}
+.logclose .btn{flex:1 1 0;max-width:150px;margin-top:0;padding:9px 26px;font-size:12.5px;letter-spacing:.3em;text-indent:.3em;}
 #boardRefresh.busy{opacity:.55;pointer-events:none;}
 #boardRefresh.busy::after{content:" 中";}
 
@@ -456,7 +456,7 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 #tutEnd{overflow:auto;padding:9px 0;}
 #tutEnd .end-title{font-size:clamp(30px,7.4vh,46px);}
 #tutEnd .startBtns{flex-direction:row;gap:12px;margin-top:12px;}
-#tutEnd .startBtns .btn{min-width:0;padding:9px 26px;}
+#tutEnd .startBtns .btn{margin-top:0;min-width:0;padding:9px 26px;font-size:13px;letter-spacing:.3em;text-indent:.3em;}
 .end-stats{
   margin-top:24px;display:flex;gap:0;font-family:'Noto Sans SC',sans-serif;font-size:9.5px;
   letter-spacing:.14em;color:var(--ink3);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
@@ -747,7 +747,7 @@ body.set-open .setnav{display:flex;}
 #setScr.pane-keys .setcard{width:min(58%,470px);max-height:none;height:auto;}
 /* 按键页：默认 / 自定义 两个入口 */
 .keyModes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
-.keyModes .btn{flex:1 1 0;white-space:nowrap;letter-spacing:.12em;padding:11px 8px;}
+.keyModes .btn{flex:1 1 0;min-width:0;margin-top:0;padding:11px 8px;white-space:nowrap;font-size:12px;letter-spacing:.12em;text-indent:.12em;}
 .keyOnlyEdit{display:none;}
 body.key-edit .keyOnlyEdit{display:block;}
 body.key-edit #keyModeBox{display:none;}
@@ -1000,7 +1000,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
               <h4>按 键</h4>
               <p class="sethint" id="keyHint">出厂的八个位置顺手，就点「默认键位」；想按自己的手型摆，就点「自定义键位」，进画面里直接拖。</p>
               <div class="keyModes" id="keyModes">
-                <button class="btn ghost" id="keyModeDef">默 认 键 位</button>
+                <button class="btn" id="keyModeDef">默 认 键 位</button>
                 <button class="btn" id="keyModeCus">自 定 义 键 位</button>
               </div>
             </div>
@@ -1112,7 +1112,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.1.34</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.0</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>按键页「默认 / 自定义」、教程结束「开始对战 / 返回首屏」、排行榜「刷新 / 合上」各对按钮统一为同款尺寸与配色。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.34</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>排行榜「合 上」左边多了一颗「刷 新」：点一下就把线上柜子重拉一遍，底下还写着这次是几点几分几秒更新的。</li>
         <li>榜开着的时候每 15 秒自己静默拉一次，别人刚打完的分不用退出再进也能看见。</li>
@@ -1246,7 +1250,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div id="bdHead"></div>
       <div id="bdList"></div>
       <div class="bdNote" id="bdNote"></div>
-      <div class="logclose"><button class="btn" id="boardRefresh">刷 新</button><button class="btn ghost" id="boardDone">合 上</button></div>
+      <div class="logclose"><button class="btn" id="boardRefresh">刷 新</button><button class="btn" id="boardDone">合 上</button></div>
     </div>
   </div>
 
@@ -2288,8 +2292,9 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.34';
+const VERSION='1.2.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
+trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
 const tagAi=$('#tagAi'),tagMe=$('#tagMe'),fanMe=$('#fanMe');
@@ -13114,6 +13119,16 @@ if($('#boardScr'))$('#boardScr').addEventListener('click',e=>{if(e.target.id==='
 const SET_PANES=['keys','sound','log','share','thanks','kefu'];
 function paneEl(k){return document.getElementById('pane'+k.charAt(0).toUpperCase()+k.slice(1));}
 let LOG_FILLED=false;
+function trimLog(n=2){
+  const L=document.getElementById('logInner');if(!L||!L.children.length)return;
+  const groups=[];let cur=[];
+  [...L.children].forEach(k=>{
+    if(k.classList&&k.classList.contains('logrow')){if(cur.length)groups.push(cur);cur=[k];}
+    else cur.push(k);
+  });
+  if(cur.length)groups.push(cur);
+  groups.slice(n).forEach(g=>g.forEach(k=>k.remove()));
+}
 function fillLogPane(){
   if(LOG_FILLED)return;
   const src=document.getElementById('logInner'),dst=paneEl('log');
