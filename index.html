@@ -1177,7 +1177,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.2.13</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.2.14</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>六气对决改了章程：吸气这一路解封，照常能吸，只是<b>以六口为限</b>——起手六口，用掉再吸回来，气不会越吸越多，也不会一出招就断了后路。</li>
+        <li>既如此，「两气俱尽」不再是一开局就注定的结局：只有两人在同一回合把气全使干、谁也没吸，江心才洇出那团墨，暗影现身左右各一记，两人同收。</li>
+        <li>择局幕的规矩行、规则书「局制」一段随之改写；顶栏不再出现「吸气」的朱记封条。</li>
+      </ul>
+      <div class="logrow"><b>v1.2.13</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>修：竖屏手机端「娱乐 · 择局」两幅大图被压成两条竖长条——文字竖排、图只剩一道窄缝、规矩行整个不见了。根子是那一幕的尺寸按视口 vw/vh 算，而竖屏时整幅画面是被转 90° 当横屏使的，视口宽窄和台面宽窄正好反着，外加一条「窄屏就压成一列、藏掉规矩」的断点误伤。</li>
         <li>台面逻辑宽高（--sw/--sh）交出来给 CSS：择局幕的字号、留白、图高、卡距、返回键一律按台面算，不再按视口；窄屏只把字号与留白压一档，两图始终并排、规矩始终留在图下。</li>
@@ -1435,7 +1441,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="funCard" id="funCardQ6">
           <div class="funArt"><canvas id="artSix"></canvas></div>
           <div class="funName">六 气 对 决</div>
-          <p class="funRule">双方各起手 <b>六口气</b>，吸气封死；气只出不进，两气俱尽时，暗影自江心现身，左右各一记，两人同收。</p>
+          <p class="funRule">双方各起手 <b>六口气</b>，吸气照常，但以六口为限；气使干了又来不及吸，就只能空手接招——真到两人同时见底，暗影自江心现身，左右各一记，两人同收。</p>
           <button class="funGo" id="funQ6">开 战</button>
         </div>
         <div class="funCard" id="funCardInf">
@@ -1505,7 +1511,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，记账上榜；<b>娱乐</b>不计战绩，另有<b>六气对决</b>（各起手六口气、吸气封死，两气俱尽则暗影自江心现身，左右各一记，两人同收）与<b>无限战争</b>（气不竭，随放随有，其余照常）。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，记账上榜；<b>娱乐</b>不计战绩，另有<b>六气对决</b>（各起手六口气、吸气照常但以六口为限，两人同时见底则暗影自江心现身，左右各一记，两人同收）与<b>无限战争</b>（气不竭，随放随有，其余照常）。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -2460,7 +2466,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.2.13';
+const VERSION='1.2.14';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -4719,7 +4725,7 @@ function holdFx(drawFn,low){
 
 // #region 暗影：两气俱尽
 /* ---------------- 暗影：两气俱尽，第三者收场 ----------------
-   六气对决专用：双方的气都见底、谁也涨不上来的时候，江心洇出一团墨，
+   六气对决专用：两人同一回合把气都使到底、谁也没吸的时候，江心洇出一团墨，
    一个比两个墨人都高的无面影子从水里长出来，抬手各给一记，把两个人一并收走。 */
 const SHADOW={on:false,k:0,gone:0,eye:0,cast:0};
 /* 一笔锥形墨线：起笔厚、收笔虚，和两个墨人同一套笔路 */
@@ -12525,10 +12531,9 @@ function resetMatch(){
   G.round=1;
   G.me={qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false,sel:null};
   G.ai={qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false};
-  /* 娱乐局：六气各起手六口气、吸气当场封死；无限局气不竭，靠每回合补满 */
+  /* 娱乐局：六气各起手六口气、吸气照常（但封顶六口）；无限局气不竭，靠每回合补满 */
   if(MODE==='q6'){
     G.me.qi=Q6_START;G.ai.qi=Q6_START;
-    G.me.banned.add('xi');G.ai.banned.add('xi');
   }else if(MODE==='inf'){
     G.me.qi=9;G.ai.qi=9;
   }
@@ -13594,6 +13599,11 @@ async function resolveRound(){
   if(MODE!=='inf'){
     G.me.qi=Math.max(0,G.me.qi-(a?MOVES[a].cost:0)+r.qiA);
     G.ai.qi=Math.max(0,G.ai.qi-(b?MOVES[b].cost:0)+r.qiB);
+    /* 六气对决：吸气能回，但封顶六口，气不会越吸越多 */
+    if(MODE==='q6'){
+      G.me.qi=Math.min(Q6_START,G.me.qi);
+      G.ai.qi=Math.min(Q6_START,G.ai.qi);
+    }
   }
   if(a==='an')G.me.anUsed=true;
   if(b==='an')G.ai.anUsed=true;
