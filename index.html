@@ -388,7 +388,10 @@ body.kb .skill .disc{transition:transform .16s ease;}
   font-family:'Noto Sans SC',sans-serif;font-size:10px;font-weight:300;line-height:1.6;color:var(--ink2);
 }
 .loglist>li::before{content:"·";position:absolute;left:3px;top:0;font-weight:700;color:var(--ink3);}
-.logclose{display:flex;justify-content:center;margin-top:11px;}
+.logclose{display:flex;justify-content:center;margin-top:11px;gap:10px;}
+#boardRefresh{min-width:92px;}
+#boardRefresh.busy{opacity:.55;pointer-events:none;}
+#boardRefresh.busy::after{content:" 中";}
 
 /* ============ 新手教程：提示条 · 引流高亮 ============ */
 .tut{
@@ -1109,7 +1112,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.1.33</b><i>2026.12.22</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.1.34</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>排行榜「合 上」左边多了一颗「刷 新」：点一下就把线上柜子重拉一遍，底下还写着这次是几点几分几秒更新的。</li>
+        <li>榜开着的时候每 15 秒自己静默拉一次，别人刚打完的分不用退出再进也能看见。</li>
+      </ul>
+      <div class="logrow"><b>v1.1.33</b><i>2026.12.22</i></div>
       <ul class="loglist">
         <li>设置左栏多了一页「客服」：一个只会敷衍的聊天框，说什么都由着它回你一句。</li>
         <li>聊天框只留最近四条，退出设置就清空——别指望它有记性。</li>
@@ -1238,7 +1246,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div id="bdHead"></div>
       <div id="bdList"></div>
       <div class="bdNote" id="bdNote"></div>
-      <div class="logclose"><button class="btn ghost" id="boardDone">合 上</button></div>
+      <div class="logclose"><button class="btn" id="boardRefresh">刷 新</button><button class="btn ghost" id="boardDone">合 上</button></div>
     </div>
   </div>
 
@@ -2280,7 +2288,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.1.33';
+const VERSION='1.1.34';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 const stage=$('#stage'),arena=$('#arena');
 const clockEl=$('#clock'),ringFg=$('#ringFg'),cdEl=$('#cd');
@@ -12634,6 +12642,33 @@ async function boardMyRank(){
     MY_RANK=(n>0)?n:null;
   }catch(e){MY_RANK=null;}
 }
+let BOARD_STAMP=0,BD_TIMER=0,BD_BUSY=false;
+function bdClock(){
+  const d=new Date();
+  const p=n=>String(n).padStart(2,'0');
+  return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+/* 刷新：手动点按钮或页面开着时每 15 秒自己拉一次 */
+async function boardRefresh(silent){
+  if(BD_BUSY)return;
+  const b=document.getElementById('boardRefresh');
+  if(!silent&&b)b.classList.add('busy');
+  if(!silent&&window.SFX&&SFX.tap)SFX.tap();
+  BD_BUSY=true;
+  const keep=(function(){const l=document.getElementById('bdList');return l?l.scrollTop:0;})();
+  if(!silent)BOARD_ROWS=null;
+  try{
+    if(BOARD_URL)await boardPull();
+    BOARD_STAMP=Date.now();
+    renderBoard();
+    const l=document.getElementById('bdList');if(l)l.scrollTop=keep;
+  }finally{
+    BD_BUSY=false;
+    if(b)b.classList.remove('busy');
+  }
+}
+function boardTimerOn(){boardTimerOff();if(!BOARD_URL)return;BD_TIMER=setInterval(()=>boardRefresh(true),15000);}
+function boardTimerOff(){if(BD_TIMER){clearInterval(BD_TIMER);BD_TIMER=0;}}
 function renderBoard(){
   const el=document.getElementById('bdList');if(!el)return;
   const rows=boardRows();
@@ -12652,7 +12687,8 @@ function renderBoard(){
   const note=document.getElementById('bdNote');
   if(note)note.innerHTML=(BOARD_URL
     ? (BOARD_ROWS?'线上柜子：<b>已连 · '+BOARD_ROWS.length+' 条</b>':'线上柜子：<b>读取中</b>')
-    : '只记在这台设备上；接上云柜后此处并入线上排名')+'　·　胜率 = 胜 ÷ 场次';
+    : '只记在这台设备上；接上云柜后此处并入线上排名')+'　·　胜率 = 胜 ÷ 场次'
+    +(BOARD_STAMP?'　·　更新 '+bdClock():'');
 }
 async function boardPull(){
   if(!BOARD_URL)return;
@@ -13065,9 +13101,10 @@ if($('#nameIn2'))$('#nameIn2').addEventListener('keydown',e=>{if(e.key==='Enter'
 if($('#nameIn'))$('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#startBtn').click();});
 /* 榜页 */
 if($('#boardBtn1'))$('#boardBtn1').addEventListener('click',()=>{
-  $('#boardScr').classList.remove('off');renderBoard();boardPull().then(renderBoard);});
+  $('#boardScr').classList.remove('off');renderBoard();boardRefresh(true);boardTimerOn();});
+if($('#boardRefresh'))$('#boardRefresh').addEventListener('click',()=>boardRefresh(false));
 function closeBoard(){
-  $('#boardScr').classList.add('off');
+  $('#boardScr').classList.add('off');boardTimerOff();
   if($('#tutEnd')&&BOARD_FROM_TUT){BOARD_FROM_TUT=false;$('#tutEnd').classList.remove('off');}
 }
 if($('#boardDone'))$('#boardDone').addEventListener('click',closeBoard);
@@ -13308,7 +13345,7 @@ if($('#tutBoard'))$('#tutBoard').addEventListener('click',()=>{
   BOARD_FROM_TUT=true;
   $('#tutEnd').classList.add('off');
   $('#boardScr').classList.remove('off');
-  renderBoard();boardPull().then(renderBoard);
+  renderBoard();boardRefresh(true);boardTimerOn();
 });
 $('#tutBack').addEventListener('click',tutExit);
 $('#rulesBtn2').addEventListener('click',openSheet);
