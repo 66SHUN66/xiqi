@@ -1498,7 +1498,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.4.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.5.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三足鼎立<b>开局空手</b>：三人都是 <b>0 气</b>，先吸一口才有得打——头一合只剩吸气、防御、闪可选。</li>
+        <li>新增<b>两记相抵</b>：单靶的攻招若彼此对指（你打他、他也打你），两记在半途对撞，<b>谁都不掉血</b>；相抵只管这一对，第三人若也朝你来，那一记<b>照落</b>。</li>
+        <li><b>删去核爆</b>：三足只剩 <b>双刀</b> 与 <b>大防</b> 两门专属技，键位、教程、规则书、键位面板一并对齐。</li>
+        <li>三足每合<b>固定三秒</b>，合数再多也不再削减；其余局制仍逐合收紧至 1.5 秒。</li>
+      </ul>
+      <div class="logrow"><b>v2.4.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>娱乐择局改<b>左签右图</b>：左边一列四枚局签（五气对决 / 无限战争 / 三足鼎立 / 敬请期待），样式与设置页那排标签一般；右边只摆<b>当前这一局</b>的主图。</li>
         <li>图不再挤成一条：一屏只露一局，主图放到<b>四成屏高</b>，题名与「局 制」方框的字也随之放大，规矩看得清。</li>
@@ -1898,7 +1905,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="funCard" id="funCardTri">
           <div class="funArt"><canvas id="artTri"></canvas></div>
           <div class="funName">三 足 鼎 立</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">石板广场、四面竹林，第一人称：左 <b>大师没吃药</b>、右 <b>金色年华</b>。<b>每合三人同时出手</b>，各自不知谁打谁；你挨的是<b>两人打来的总和</b>。你只打 <b>被朱环标中的那一位</b>——<b>转手机</b>或按 <b>← →</b> 换靶。各 <b>一格血</b>（名字外侧一颗红星，亮着还在、暗了已出局；一击即倒；同一合不会<b>同归于尽</b>——都将倒时只放最重的那一记，其余作废）、起手 <b>两口气</b>，八招之外另有 <b>双刀</b>／<b>核爆</b>／<b>大防</b>。你倒下后还能<b>继续观战</b>。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">石板广场、四面竹林，第一人称：左 <b>大师没吃药</b>、右 <b>金色年华</b>。<b>每合三人同时出手</b>，各自不知谁打谁；你挨的是<b>两人打来的总和</b>。你只打 <b>被朱环标中的那一位</b>——<b>转手机</b>或按 <b>← →</b> 换靶。各 <b>一格血</b>（名字外侧一颗红星，亮着还在、暗了已出局）；<b>开局都是空手、一口气也没有</b>，先吸一口再说。同一合不会<b>同归于尽</b>——都将倒时只放最重的那一记，其余作废。<b>两记对着出手会相抵</b>：你打他、他也打你，两记在半途对撞，谁都不掉血；可若此时第三人又朝你来，那一记照落。每合<b>三秒</b>，不随合数削减。八招之外另有 <b>双刀</b>／<b>大防</b>；倒下后还能<b>继续观战</b>。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funTri">开 战</button>
             <button class="funGo" id="tutTri">新 手 教 程</button>
@@ -1984,7 +1991,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各<b>十格血</b>、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各择一张强化——安多一次 / 闪多一次 / 轰多一格 / 回多一格，不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒；同一合不会<b>同归于尽</b>——都将倒时只放最重的那一记，其余作废）、起手<b>两口气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格，反弹只认<b>唯一的一击</b>，两人同打便不成立；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>核爆</b>（5 气，两人各 2 格，喷火龙或掀巨浪随机）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各<b>十格血</b>、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各择一张强化——安多一次 / 闪多一次 / 轰多一格 / 回多一格，不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒）、<b>开局三人都是空手无气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格；<b>两记对着出手会相抵</b>——你打他、他也打你，两记对撞谁也不落，第三人若也朝你来，那一记照落；反弹只认<b>唯一的一击</b>，两人同打便不成立；每合<b>三秒</b>不削减；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -2023,7 +2030,6 @@ const MOVES = {
   hui:{name:'回',cost:0},
   /* 三足鼎立专属三招：aoe=一记打「另外两个人」；guard=本合挡几格；boom=核爆（双特效） */
   sd:{name:'双刀',cost:2,dmg:1,aoe:1},
-  nb:{name:'核爆',cost:5,dmg:2,aoe:1,boom:1},
   df:{name:'大防',cost:1,guard:2}
 };
 const FORMS = {
@@ -2327,9 +2333,9 @@ const formFor=(who,id)=>{
 const ORDER = ['fy','xi','sg','ft','an','sh','hp','hg'];
 /* 无限战争四钮：左 回 / 安，右 轰 / 闪。攻守各占一手，暗影与你同一套 */
 const INF_ORDER = ['hui','an','hg','sh'];
-/* 三足鼎立十一招：八招俱全，另添 双刀 / 核爆 / 大防 */
-const TRI_ORDER = ['fy','xi','sg','hg','hp','an','sh','ft','df','sd','nb'];
-const ALLIDS = ORDER.concat(['hui','df','sd','nb']);
+/* 三足鼎立十招：八招俱全，另添 双刀 / 大防 */
+const TRI_ORDER = ['fy','xi','sg','hg','hp','an','sh','ft','df','sd'];
+const ALLIDS = ORDER.concat(['hui','df','sd']);
 /* 键位摆位面板：开着的时候，画面要按「正在摆的那一套」排，而不是按这一局的局制。
    出了面板就还给局制本身——摆位只是摆位，不碰正在打的那一局。 */
 let KEYEDIT=false,KEYMODEL='rank';
@@ -2350,16 +2356,16 @@ const CLUSTER_INF = {
   left:{main:'hui',cy:.62,center:-112,dir:1,subs:['an']},
   right:{main:'hg',cy:.62,center:248,dir:-1,subs:['sh']}
 };
-/* 三足鼎立十一招：左手仍是 防御（主）· 大防 安 反弹 闪，右手 吸气（主）· 普攻 轰 双刀 横劈 核爆。
+/* 三足鼎立十招：左手仍是 防御（主）· 大防 安 反弹 闪，右手 吸气（主）· 普攻 轰 双刀 横劈。
    一侧四五枚，排不下就分内外两环（layoutFans 里现算），常用的那几枚贴内环 */
 const CLUSTER_TRI = {
   left:{main:'fy',cy:.70,center:-112,dir:1,subs:['df','an','ft','sh']},
-  right:{main:'xi',cy:.70,center:248,dir:-1,subs:['sg','hg','sd','hp','nb']}
+  right:{main:'xi',cy:.70,center:248,dir:-1,subs:['sg','hg','sd','hp']}
 };
 const modelCluster=()=>{const p=previewModel();
   return p==='inf'?CLUSTER_INF:(p==='tri'?CLUSTER_TRI:CLUSTER);};
 const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
-  hui:1.16,df:.94,sd:.92,nb:.92};
+  hui:1.16,df:.94,sd:.92};
 const SCALE=Object.assign({},DEFAULT_SCALE);
 let DISC=52;   // 圆盘直径缓存，避免拖动时每帧强制重算样式
 /* 设置：音量 / 键位大小 / 键位位置（位置存归一化坐标，换机型不走样） */
@@ -2415,10 +2421,11 @@ const TIPS=[
   '气没有上限：攒到三格，一记轰就是两格带走。'
 ];
 
-/* 回合时限：首回合 2.0 秒，此后每回合少 0.1 秒，1.5 秒封底 */
-const DUR_MAX = 2000, DUR_MIN = 1500, CIRC = 2*Math.PI*45;
+/* 回合时限：首回合 2.0 秒，此后每回合少 0.1 秒，1.5 秒封底；
+   三足鼎立另立一档——每合固定三秒，合数再多也不削 */
+const DUR_MAX = 2000, DUR_MIN = 1500, TRI_CD = 3000, CIRC = 2*Math.PI*45;
 let DUR = DUR_MAX;
-const durOf = r => Math.max(DUR_MIN, DUR_MAX - (Math.max(1,r)-1)*100);
+const durOf = r => (MODE==='tri' ? TRI_CD : Math.max(DUR_MIN, DUR_MAX - (Math.max(1,r)-1)*100));
 const INK = '#17150f';
 const TAU = Math.PI*2;
 const C = { ink:INK,silver:'#cfdadc',silverHi:'#f0f6f6',silverLo:'#77878a', red:'#be2a28', fire:'#ce4b2b', ice:'#2a7591', water:'#2a7591',
@@ -3084,7 +3091,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.4.0';
+const VERSION='2.5.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3094,7 +3101,7 @@ const btnMe={};
 const cv=$('#cv'),ctx=cv.getContext('2d');
 
 const KEYMAP={fy:'A',xi:'S',sg:'D',ft:'F',an:'G',hp:'H',hg:'J',sh:'K',hui:'S',vi:'S',dn:'F',at:'H',
-  df:'Q',sd:'E',nb:'R'};
+  df:'Q',sd:'E'};
 function buildFans(){
   for(const id of ALLIDS){
     const m=MOVES[id];
@@ -13580,8 +13587,8 @@ const TUT_STEPS={
    say:'两位暗影这一合<b>一起冲你来</b>：各打 1 格，<b>合计 2 格</b>。<br>挨打不是一记一记判，而是<b>按两人打过来的总和</b>一次算。<br>按 <b>大防</b>（1 气）：这一合<b>挡掉 2 格</b>，两记普攻正好被抹平。防御不耗气，但只挡 1 格。'},
   {pick:'sd',ai:'fy',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'xi',f2t:'xi',
    say:'气不够两头顾的时候，用专属技 <b>双刀</b>（2 气）：两把<b>小李飞刀</b>同时掷出，<b>另外两人各掉 1 格</b>——不想想这一记落在谁身上，就掷两把。<br>双刀也怕安、怕闪，能被反弹。'},
-  {pick:'nb',ai:'fy',meAi:'fy',me:5,aiQ:5,tgt:'ai',
-   say:'攒够 <b>5 气</b>就能按 <b>核爆</b>：一记<b>另外两人各掉 2 格</b>。<br>出手时随机演一种：要么召一条<b>喷火龙</b>烧过去，要么<b>掀起巨浪</b>把两人一起拍翻。气不上限，越攒越狠。'},
+  {pick:'sg',ai:'xi',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'me',
+   say:'<b>两记对着出手，会半途相抵</b>：你打 <b>大师没吃药</b>，他也正打你——两记撞在一处，<b>谁都不掉血</b>。<br>可相抵只管你们俩这一对：此时若 <b>金色年华</b> 也朝你来一记，那一记<b>照落</b>，一格血当场就没了。'},
   {pick:'ft',ai:'hg',meAi:'sg',me:1,aiQ:3,tgt:'me',f1t:'pl',f2t:'pl',
    say:'这一合两人都打你（1 格 + 2 格）。你按 <b>反弹</b>——<b>反弹不成立</b>：它只认<b>唯一的一击</b>，两个人同时打过来时，反弹不生效，<b>3 格照落</b>。<br>只有一个人打你时，那一记才原样送回他脸上。'},
   {pick:'an',ai:'hg',meAi:'sd',me:2,aiQ:5,tgt:'me',f1t:'pl',f2t:'pl',
@@ -13671,12 +13678,12 @@ function tutFinish(){
   if(kpos)kpos.innerHTML=TUT.mode==='inf'
     ? '默认 <b class="keys">A S D F G H</b> 七颗，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。'
     : (TUT.mode==='tri'
-      ? '默认 <b class="keys">A S D F G H J K</b> 八颗，另添 <b class="keys">Q E R</b> 三颗（大防 / 双刀 / 核爆）。未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。'
+      ? '默认 <b class="keys">A S D F G H J K</b> 八颗，另添 <b class="keys">Q E</b> 两颗（大防 / 双刀）。未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。'
       : '默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。');
   if(ktip)ktip.innerHTML=TUT.mode==='inf'
     ? '诀窍：<b>攻击、防御</b> 放拇指放松时的落点，<b>安、闪、吸血</b> 可稍远；两颗加强钮别与主键挤在一处。'
     : (TUT.mode==='tri'
-      ? '诀窍：<b>吸气、普攻、大防</b> 放拇指放松时的落点，<b>双刀、核爆</b> 可稍远；右手主攻、左手主守最快。'
+      ? '诀窍：<b>吸气、普攻、大防</b> 放拇指放松时的落点，<b>双刀</b> 可稍远；右手主攻、左手主守最快。'
       : '诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。');
   $('#tutBack').textContent=TUT.from==='fun'?'返 回 择 局':'返 回 首 屏';
   $('#tutPlay').textContent=TUT.mode==='q6'?'开 始 五 气 对 决'
@@ -15114,10 +15121,10 @@ function finishSelect(){resolveRound().catch(e=>{if(e!==ABORT)console.error(e);}
    三足鼎立：石板广场上的第一人称，画面上只看得见自己的两只手。
    左右两位暗影直接占住两条现成的人形槽位（左走 'me'、右走 'ai'，
    身法、形态、服饰、招式全复用），自己整副不出画，只在底边露两只手。
-   一格血、两口气；每合三人同时出手，玩家只打「被标中的那一位」，
+   一格血、空手开局（0 气）；每合三人同时出手，玩家只打「被标中的那一位」，
    转手机或按 ← → 换靶，默认先标血最少的那位。
    ============================================================ */
-const TRI_HP=1, TRI_START=2, TRI_MAX=36;
+const TRI_HP=1, TRI_START=0, TRI_MAX=36;
 const TRI_FOES=[{name:'大师没吃药',seal:'左'},{name:'金色年华',seal:'右'}];
 const TRI={plan:{me:null,ai:null},tgt:'me',dead:{me:false,ai:false},watch:false,
   gyro:{on:false,armed:false,base:null,t0:0,per:'idle'}};
@@ -15149,10 +15156,10 @@ function triAiMove(self){
   if(st.hp<=1&&can('sh')&&Math.random()<.55)return 'sh';
   if(st.hp<=1&&can('df')&&Math.random()<.62)return 'df';
   if(st.hp<=1&&can('an')&&Math.random()<.35)return 'an';
-  /* 十一招按脾性加权：攒够气就先想核爆，气紧时双刀最划算，快倒了举大防 */
+  /* 十招按脾性加权：气紧时双刀最划算，快倒了举大防 */
   const list=[['sg',can('sg')?3.0:0],['xi',can('xi')?2.5:0],['fy',1.15],
               ['hg',can('hg')?2.1:0],['sd',can('sd')?2.2:0],
-              ['nb',can('nb')?2.0:0],['df',can('df')?(st.hp<=2?1.8:.7):0],
+              ['df',can('df')?(st.hp<=2?1.8:.7):0],
               ['hp',can('hp')?1.0:0],['ft',can('ft')?0.9:0],
               ['an',can('an')?(st.hp<=2?1.2:.5):0],['sh',can('sh')?.6:0]].filter(x=>x[1]>0);
   return list.length?wpick(list):'fy';
@@ -15719,7 +15726,7 @@ function triSim(mv,tg){
   const out={dmg:{pl:0,me:0,ai:0},ref:{pl:0,me:0,ai:0},ban:{pl:[],me:[],ai:[]},
              voided:{pl:false,me:false,ai:false},support:false,
              block:{pl:0,me:0,ai:0},reflect:{pl:false,me:false,ai:false},
-             hits:[],boom:[]};
+             hits:[],boom:[],cancel:[]};
   /* 1) 落招：单靶的只打瞄的那一位；双刀 / 核爆同时打另外两位 */
   for(const atk of ['pl','me','ai']){
     const id=mv[atk];if(!id)continue;
@@ -15731,6 +15738,14 @@ function triSim(mv,tg){
       if(!dfd||dfd===atk||!F[dfd]||F[dfd].hp<=0)continue;
       out.hits.push({atk:atk,dfd:dfd,id:id,dmg:M.dmg});
     }
+  }
+  /* 1.5) 两记相抵：单靶的攻招若彼此对指，两记在半途对撞，双方都落空 */
+  for(const h of out.hits){
+    if(h.dmg<=0||MOVES[h.id].aoe)continue;
+    const back=out.hits.find(k=>k.dmg>0&&!MOVES[k.id].aoe&&k.atk===h.dfd&&k.dfd===h.atk);
+    if(!back)continue;
+    h.dmg=0;back.dmg=0;
+    out.cancel.push([h.atk,h.dfd]);
   }
   /* 2) 逐人结算：安免、闪避、按总和减防 */
   for(const d of ['pl','me','ai']){
@@ -15824,6 +15839,12 @@ async function triResolve(){
     try{fxSealMark(atk,'免');}catch(e){}
     (atk==='me'?tagMe:tagAi).classList.add('sealed');
     TAG[atk].sealed=true;
+  }
+  /* 相抵的那一对先说一声 */
+  if(r.cancel.length){
+    try{floatWord('两 记 相 抵');}catch(e){}
+    await w(160);
+    if(EPOCH!==ep)throw ABORT;
   }
   /* 挡下的那一截先说一声，再把剩下的落到身上 */
   for(const k of ['pl','me','ai']){
@@ -17560,8 +17581,8 @@ window.addEventListener('keydown',e=>{
   const map={a:'fy',s:'xi',d:'sg',f:'ft',g:'an',h:'hp',j:'hg',k:'sh'};
   /* 无限战争四钮：S 回 / G 安 / J 轰 / K 闪（原来那几枚不在这一套里的空出来） */
   if(MODE==='inf'){map.s='hui';map.d='';map.f='';map.h='';}
-  /* 三足鼎立十一招：在八招之外，Q 大防 / E 双刀 / R 核爆 */
-  if(MODE==='tri'){map.q='df';map.e='sd';map.r='nb';}
+  /* 三足鼎立十招：在八招之外，Q 大防 / E 双刀 */
+  if(MODE==='tri'){map.q='df';map.e='sd';}
   const id=map[e.key.toLowerCase()];
   if(id)pick(id);
 });
