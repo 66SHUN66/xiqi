@@ -403,7 +403,7 @@ body.kb .skill .disc{transition:transform .16s ease;}
 /* 四字钮（防御加强 / 攻击加强）：字缩一档、断成两行等长，才不会胀出圆盘 */
 .skill.k4 .nm{font-size:calc(var(--s)*.215);line-height:1.12;letter-spacing:0;width:2.2em;word-break:break-all;}
 /* 无限战争：攻/防当前格数、两个加强攒着的格数 */
-/* 三合一择：每满三合铺四张牌，点一张，暗影同时自己择一张。
+/* 三合一择：每满三合铺三张牌（各人各抽一副），点一张，暗影同时自己择一张。
    牌面只报「此刻几格 → 加一格」，别的字一概不留。
    尺寸一律按舞台（--sw / --sh）算：竖握转屏时 vw/vh 是反的，牌会被挤成竖条。 */
 .boostHead{position:relative;display:flex;align-items:baseline;justify-content:center;
@@ -425,6 +425,12 @@ body.kb .skill .disc{transition:transform .16s ease;}
   box-shadow:0 8px 22px rgba(30,22,10,.16);
   cursor:pointer;transition:transform .14s,box-shadow .14s,border-color .14s;
 }
+/* 每回只摊三张：按舞台宽再算一遍，三张平分，横竖握都不留半截空档 */
+.boostRow.n3 .boostCard{width:clamp(126px,calc((var(--sw)*.88 - var(--bgap)*2)/3),300px);}
+/* 神珠：牌面压一层淡金，与「加一格」那几张分开 */
+.boostCard.zhu{border-color:rgba(150,104,36,.58);background:linear-gradient(180deg,#fffdf4,#f7ecd2);}
+.boostCard.zhu .bv em{color:#8a6a1e;}
+.boostCard.zhu .bn{color:#7a5a16;}
 .boostCard::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,168,97,.34);border-radius:1px;pointer-events:none;}
 .boostCard:active{transform:translateY(1px) scale(.99);}
 .boostCard:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(30,22,10,.20);border-color:var(--ink);}
@@ -1530,9 +1536,16 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.6.4</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.6.5</b><i>2026.12.24</i><span class="new">最 新</span></div>
       <ul class="loglist">
-        <li>「三 合 一 择」重排：四张牌<b>按舞台宽高现算</b>，竖握转屏时不再被挤成四根竖条，牌名一行横着读。</li>
+        <li><b>神珠</b>入池：集齐<b>三颗</b>此局立胜——七色珠自天而降，一颗一颗砸在对面身上，七珠落尽整身碎成金光。</li>
+        <li><b>解封</b>那张只把被封的一手放回来，<b>不再顺带长一格</b>（原先连加强一起给，等于白拿两样）。</li>
+        <li>每回只<b>摊三张</b>：你和暗影<b>各抽各的</b>，两副牌未必相同；被封的那手至少有一张解封混在三张里。</li>
+        <li>首屏点「开始对战」若还没留名，先弹<b>留名框</b>，填完直接开局，不再闷声以无名客入局。</li>
+      </ul>
+      <div class="logrow"><b>v2.6.4</b><i>2026.12.24</i></div>
+      <ul class="loglist">
+        <li>「三 合 一 择」重排：牌面<b>按舞台宽高现算</b>，竖握转屏时不再被挤成四根竖条，牌名一行横着读。</li>
         <li>牌面只留三层：<b>其几</b>／<b>牌名</b>／<b>此刻几格 → 加一格（带单位）</b>，底下小字写这一张管什么；解封那张仍旧朱边。</li>
         <li>抬头补一句「<b>四 张 择 一</b>」，与回合数并排。</li>
       </ul>
@@ -1960,7 +1973,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
           <div class="funArt"><canvas id="artInf"></canvas></div>
           <div class="funSide">
           <div class="funName">无 限 战 争</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">只<b>四个钮</b>、各 <b>十格血</b>、<b>气不竭</b>；每三合择一张强化，<b>无上限</b>，被封的那手改为解封。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">只<b>四个钮</b>、各 <b>十格血</b>、<b>气不竭</b>；每三合<b>摊三张、择一张</b>强化，<b>无上限</b>；被封的那手改为解封（不长格）；集齐<b>三颗神珠</b>此局立胜。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funInf">开 战</button>
             <button class="funGo" id="tutInf">新 手 教 程</button>
@@ -2060,7 +2073,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各<b>十格血</b>、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各择一张强化——安多一次 / 闪多一次 / 轰多一格 / 回多一格，不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒）、<b>开局三人都是空手无气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格；<b>两记对着出手会相抵</b>——你打他、他也打你，两记对撞谁也不落，第三人若也朝你来，那一记照落；反弹只认<b>唯一的一击</b>，两人同打便不成立；每合<b>三秒</b>不削减；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各<b>十格血</b>、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各<b>随机摊三张</b>强化（各抽各的，未必同一副），择一张——安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>（集齐三颗此局立胜）；<b>解封那张只解封，不再长格</b>；不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒）、<b>开局三人都是空手无气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格；<b>两记对着出手会相抵</b>——你打他、他也打你，两记对撞谁也不落，第三人若也朝你来，那一记照落；反弹只认<b>唯一的一击</b>，两人同打便不成立；每合<b>三秒</b>不削减；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -2570,9 +2583,9 @@ const settle=t=>1-Math.pow(1-clamp(t,0,1),2.2);// 收势：先快后稳
 const G = {
   phase:'idle', round:1, hpMax:1,
   me:{qi:0,hp:1,hpMax:1,atkUp:0,defUp:0,banned:new Set(),anUsed:false,shUsed:false,sel:null,
-      anLeft:1,shLeft:1,hgDmg:3,huiHeal:2},
+      anLeft:1,shLeft:1,hgDmg:3,huiHeal:2,zhu:0},
   ai:{qi:0,hp:1,hpMax:1,atkUp:0,defUp:0,banned:new Set(),anUsed:false,shUsed:false,
-      anLeft:1,shLeft:1,hgDmg:3,huiHeal:2},
+      anLeft:1,shLeft:1,hgDmg:3,huiHeal:2,zhu:0},
   aiPlan:null, history:[],
   score:{w:0,l:0}, rafId:0, t0:0
 };
@@ -2586,23 +2599,43 @@ const Q6_HP=1;
 /* 五气局四十合不决，江心收场判和（气不设上限，久磨无益，须有个了断） */
 const Q6_MAX_ROUND=40;
 /* 无限战争：十格血、四钮、气不竭。安与闪一局各有次数（一开始各一次，靠强化去长），
-   轰与回一开始就是 3 格伤害、2 格回血，也靠强化往上长。局不设合数上限 */
+   轰与回一开始就是 3 格伤害、2 格回血，也靠强化往上长。局不设合数上限。
+   另有一张「神珠」：集齐三颗不必再打，七珠天降直接收人 */
 const INF_HP=10;
 const INF_AN=1, INF_SH=1, INF_DMG=3, INF_HEAL=2;
-/* 强化：每三合一次，四张牌择一，玩家与暗影各择各的 */
+/* 强化：每三合一次，只摊三张、择一张；玩家与暗影各抽各的三张，未必同一副 */
 const BOOST_EVERY=3;
+const BOOST_N=3;              /* 每回摊几张 */
+const ZHU_NEED=3;             /* 神珠集齐三颗：这一局不必再打，当场收 */
 const BOOSTS=[
   {k:'an', name:'安 · 多一次', unit:'次', tip:'安的使用次数 +1'},
   {k:'sh', name:'闪 · 多一次', unit:'次', tip:'闪的使用次数 +1'},
   {k:'hg', name:'轰 · 多一格', unit:'格', tip:'每记轰的伤害 +1'},
-  {k:'hui',name:'回 · 多一格', unit:'格', tip:'每次回血 +1'}
+  {k:'hui',name:'回 · 多一格', unit:'格', tip:'每次回血 +1'},
+  {k:'zhu',name:'神珠 · 一颗', unit:'颗', tip:'集齐三颗 · 此局立胜'}
 ];
-const boostVal=(st,k)=>k==='an'?(st.anLeft|0):k==='sh'?(st.shLeft|0):k==='hg'?(st.hgDmg|0):(st.huiHeal|0);
+const boostVal=(st,k)=>k==='an'?(st.anLeft|0):k==='sh'?(st.shLeft|0):k==='hg'?(st.hgDmg|0)
+  :k==='zhu'?(st.zhu|0):(st.huiHeal|0);
 function boostAdd(st,k){
   if(k==='an')st.anLeft=(st.anLeft|0)+1;
   else if(k==='sh')st.shLeft=(st.shLeft|0)+1;
   else if(k==='hg')st.hgDmg=(st.hgDmg|0)+1;
+  else if(k==='zhu')st.zhu=(st.zhu|0)+1;
   else if(k==='hui')st.huiHeal=(st.huiHeal|0)+1;
+}
+/* 抽三张：全池乱抽，各人各抽一副，互不参照。
+   被封的那几手至少要有一张「解封」混在这三张里——否则一次没抽到，那一手就本局再也拿不回来 */
+function boostPool(st){
+  const all=BOOSTS.map(b=>b.k),out=[];
+  while(out.length<BOOST_N){
+    const k=all[Math.floor(Math.random()*all.length)];
+    if(out.indexOf(k)<0)out.push(k);
+  }
+  const banned=all.filter(k=>st.banned&&st.banned.has(k));
+  if(banned.length&&!out.some(k=>st.banned.has(k))){
+    out[Math.floor(Math.random()*out.length)]=banned[Math.floor(Math.random()*banned.length)];
+  }
+  return out;
 }
 /* 这一择只对无限局有意义，别的局型永不打开 */
 const BOOSTP={me:null,ai:null,pick:null};
@@ -2759,16 +2792,22 @@ function _aiChooseInf(){
   if(canHeal&&Math.ceil((ai.hp+heal)/Math.max(1,foeDmg))>foeHits)return 'hui';
   return 'hg';
 }
-/* 强化：暗影也每三合择一张。血低取回、血厚取轰，安与闪看还剩几次；
-   哪一手被「安」封住了，先把它解回来（解封的那张牌照样再长一格） */
-function aiBoostPick(){
+/* 强化：暗影也每三合择一张，牌只从它自己抽到的那三张里挑（与你的未必相同）。
+   血低取回、血厚取轰；被封的那一手若在这三张里，先解回来（解封不长格）；
+   神珠差一颗就成事，那份便压得住其余一切 */
+function aiBoostPick(pool){
   const ai=G.ai;
-  for(const k of ['hg','hui','an','sh'])if(ai.banned.has(k))return k;
+  const P=(pool||[]).filter(k=>BOOSTS.some(b=>b.k===k));
+  const cand=P.length?P:BOOSTS.map(b=>b.k);
+  for(const k of ['hg','hui','an','sh'])if(cand.indexOf(k)>=0&&ai.banned.has(k))return k;
   const foeDmg=G.me.hgDmg||INF_DMG, heal=ai.huiHeal||INF_HEAL;
+  const need=Math.max(0,ZHU_NEED-(ai.zhu|0));
   /* 回只补到「挡得住一刀」为止：回再多也收不了人，压轰才是收人的路 */
   const w=[['hg',4.0],['hui',heal<foeDmg?2.2:.35],
-           ['an',(ai.anLeft|0)<=0?1.6:.5],['sh',(ai.shLeft|0)<=0?1.2:.45]];
-  return wpick(w);
+           ['an',(ai.anLeft|0)<=0?1.6:.5],['sh',(ai.shLeft|0)<=0?1.2:.45],
+           ['zhu',need<=1?3.4:1.5]];
+  const w2=w.filter(it=>cand.indexOf(it[0])>=0);
+  return w2.length?wpick(w2):cand[0];
 }
 function aiChoose(){
   if(MODE==='inf')return aiChooseInf();
@@ -3222,7 +3261,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.6.4';
+const VERSION='2.6.5';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -13709,7 +13748,7 @@ const TUT_STEPS={
   {pick:'hg',ai:'an',me:99,aiQ:99,
    say:'安只作废「没发出来的那一手」，作废不了已经落到身上的。所以别把安当墙——墙要自己打回来。'},
   {pick:'hui',ai:'hui',me:99,aiQ:99,
-   say:'<b>每三合</b>，双方各择一张强化牌：安多一次 / 闪多一次 / 轰多一格 / 回多一格。<b>没有上限</b>，也没有合数上限——这一局可以长到很长，看谁先把对面板成窟窿。'}
+   say:'<b>每三合</b>，各<b>随机摊三张</b>强化牌、择一张：安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>。<b>没有上限</b>，也没有合数上限——这一局可以长到很长，看谁先把对面板成窟窿。<br>被封的那手会变成「解封」：只把这一手放回来，<b>不再长格</b>。神珠集齐<b>三颗</b>，七色珠自天而降，此局当场收。'}
   ],
   tri:[
   {pick:'sg',ai:'xi',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
@@ -14157,7 +14196,79 @@ function showTag(who,id){
   el.classList.add('on');
 }
 
-/* 三合一择：铺四张牌等玩家点，暗影同时按自己的脾性择一张。
+/* 神珠：七色逐颗自天而降，每一颗都砸在这一人身上；七珠落尽，整身碎光。
+   三颗神珠集齐便不再打下去——这一局到此为止 */
+const ZHU_PAL=['#b8332f','#cf7d24','#d8b93c','#4a8a56','#3a8b8d','#3a5c9c','#7a4788'];
+async function zhuRain(tgt){
+  const a0=anchor(tgt),u=geo.unit(),top=-H*.12;
+  /* 一颗离天、一颗尚在半空、一颗已经砸下去——三颗同时在画面上，七色才数得清 */
+  const GAP=132,FALL=520;
+  floatWord('三 珠 既 齐 · 七 珠 天 降');
+  await w(300);
+  const T0=vnow();
+  const at=async ms=>{const d=ms-(vnow()-T0);if(d>0)await w(d);};
+  const aim=i=>({x:a0.x+(i%2?-1:1)*u*(.04+.082*(i>>1)),y:a0.y-u*(.66-i*.095)});
+  /* 起：七颗各按自己的时刻离天 */
+  for(let i=0;i<7;i++){
+    const A0=aim(i),col=ZHU_PAL[i],tx=A0.x,ty=A0.y;
+    await at(i*GAP);
+    addFx('zhudrop',FALL+40,(g,p)=>{
+      const q=Math.pow(p,1.45),x=tx,y=top+(ty-top)*q;   /* 越落越快：像被什么从天上推下来 */
+      g.save();
+      /* 坠尾：一道同色的光，越往天上越淡，抬头才看得出它是从多高处下来的 */
+      const tl=u*.64;
+      const tg=g.createLinearGradient(x,y-tl,x,y);
+      tg.addColorStop(0,'rgba(255,255,255,0)');tg.addColorStop(.55,col+'77');tg.addColorStop(1,col);
+      g.globalAlpha=.58;g.strokeStyle=tg;g.lineWidth=u*.046;g.lineCap='round';
+      g.beginPath();g.moveTo(x,y-tl);g.lineTo(x,y);g.stroke();
+      /* 外晕：把这一颗背后的天压暗一圈 */
+      const halo=g.createRadialGradient(x,y,u*.02,x,y,u*.20);
+      halo.addColorStop(0,col+'99');halo.addColorStop(1,col+'00');
+      g.globalAlpha=.70;g.fillStyle=halo;
+      g.beginPath();g.arc(x,y,u*.20,0,Math.PI*2);g.fill();
+      /* 珠身：高光压在左上，右下收进墨里 */
+      g.globalAlpha=1;
+      const rg=g.createRadialGradient(x-u*.022,y-u*.026,0,x,y,u*.086);
+      rg.addColorStop(0,'rgba(255,255,255,.98)');rg.addColorStop(.34,col);
+      rg.addColorStop(1,'rgba(18,14,10,.92)');
+      g.fillStyle=rg;g.beginPath();g.arc(x,y,u*.080,0,Math.PI*2);g.fill();
+      g.globalAlpha=.62;g.strokeStyle=col;g.lineWidth=u*.010;
+      g.beginPath();g.arc(x,y,u*.094,0,Math.PI*2);g.stroke();
+      g.restore();
+    });
+  }
+  /* 落：一颗一颗砸在身上，砸中的次序与落在身上的位置都对得上 */
+  for(let i=0;i<7;i++){
+    const A0=aim(i),col=ZHU_PAL[i],tx=A0.x,ty=A0.y;
+    await at(i*GAP+FALL);
+    burstAt(tx,ty,col,2.4);
+    addFx('zhuhit',300,(g,p)=>{
+      const q=easeOut(p);
+      g.save();
+      g.globalAlpha=(1-q)*.85;g.strokeStyle=col;g.lineWidth=u*.020*(1-q*.6);
+      g.beginPath();g.arc(tx,ty,u*(.10+q*.44),0,Math.PI*2);g.stroke();
+      g.globalAlpha=(1-q)*.52;
+      const rg2=g.createRadialGradient(tx,ty,0,tx,ty,u*(.14+q*.52));
+      rg2.addColorStop(0,col+'cc');rg2.addColorStop(1,col+'00');
+      g.fillStyle=rg2;g.beginPath();g.arc(tx,ty,u*(.14+q*.52),0,Math.PI*2);g.fill();
+      g.restore();
+    });
+    hitStop(55);camPunch(1.024,12);boatKick(.45);
+    tone(430+i*86,.16,'triangle',.05,90);
+    playAnim(tgt,'hurt',260);
+  }
+  /* 七珠落尽：整身碎成金光，与必杀收人同一副死法 */
+  await w(120);
+  F[tgt].dk='burn';
+  playAnim(tgt,'dead',760);
+  G[tgt].hp=0;renderHud();
+  fxDissolve(tgt);
+  hitStop(150);camPunch(1.10,18,true);
+  boatKick(1.25);waterHit(anchor(tgt).x,'water',1.2);scareBirds();
+  await w(560);
+
+}
+/* 三合一择：铺三张牌等玩家点，暗影也在自己那三张里择一张。
    点定之后先亮两边各取了什么，再收牌起下一合；中途退出则靠 EPOCH 自行松手 */
 function boostPick(){
   return new Promise(resolve=>{
@@ -14174,39 +14285,46 @@ function boostPick(){
     const ep=EPOCH;
     iv=setInterval(()=>{if(ep!==EPOCH)finish();},200);
     row.innerHTML='';
-    BOOSTS.forEach((b,i)=>{
-      const cur=boostVal(G.me,b.k);
-      const sealed=G.me.banned.has(b.k);
+    row.className='boostRow n3';
+    /* 自己抽三张，暗影另抽三张：两副牌各不相干 */
+    const aiPool=boostPool(G.ai);
+    boostPool(G.me).forEach((k,i)=>{
+      const b=BOOSTS.find(x=>x.k===k);
+      const cur=boostVal(G.me,k);
+      const sealed=G.me.banned.has(k);
       const d=document.createElement('button');
-      d.className='boostCard'+(sealed?' unseal':'');
-      d.dataset.k=b.k;
+      d.className='boostCard'+(sealed?' unseal':'')+((k==='zhu'&&!sealed)?' zhu':'');
+      d.dataset.k=k;
+      const ord='<i class="bk">其 '+'一二三'[i]+'</i>';
       d.innerHTML=sealed
-        ?('<i class="bk">其 '+'一二三四'[i]+'</i>'+
-          '<b class="bn">'+MOVES[b.k].name+' · 解封</b>'+
+        ?(ord+'<b class="bn">'+MOVES[k].name+' · 解封</b>'+
           '<span class="bv"><s>封</s><em>解</em></span>'+
-          '<span class="bt">解回这一手<br>加强照留</span>')
-        :('<i class="bk">其 '+'一二三四'[i]+'</i>'+
-          '<b class="bn">'+b.name+'</b>'+
-          '<span class="bv"><s>'+cur+'</s><em>'+(cur+1)+'</em><u>'+b.unit+'</u></span>'+
-          '<span class="bt">'+b.tip+'</span>');
-      d.addEventListener('click',()=>{if(BOOSTP.pick)BOOSTP.pick(b.k);});
+          '<span class="bt">解回这一手<br>不再长格</span>')
+        :(k==='zhu'
+          ?(ord+'<b class="bn">'+b.name+'</b>'+
+            '<span class="bv"><s>'+cur+'</s><em>'+(cur+1)+'</em><u>颗</u></span>'+
+            '<span class="bt">'+(cur+1>=ZHU_NEED?'这一颗集齐 · 此局立胜':'再集 '+(ZHU_NEED-cur-1)+' 颗即胜')+'</span>')
+          :(ord+'<b class="bn">'+b.name+'</b>'+
+            '<span class="bv"><s>'+cur+'</s><em>'+(cur+1)+'</em><u>'+b.unit+'</u></span>'+
+            '<span class="bt">'+b.tip+'</span>'));
+      d.addEventListener('click',()=>{if(BOOSTP.pick)BOOSTP.pick(k);});
       row.appendChild(d);
     });
     const rb=$('#boostRound');
-    if(rb)rb.textContent='第 '+String(G.round).padStart(2,'0')+' 合 · 四 张 择 一';
+    if(rb)rb.textContent='第 '+String(G.round).padStart(2,'0')+' 合 · 三 张 择 一'
+      +((G.me.zhu|0)>0?' · 神珠 '+G.me.zhu+'/'+ZHU_NEED:'');
     scr.classList.remove('off');
     tone(300,.5,'sine',.03,120);
     BOOSTP.pick=k=>{
       if(done)return;
       BOOSTP.pick=null;
       const nameOf=kk=>{const x=BOOSTS.find(y=>y.k===kk);return x?x.name:'';}
+      /* 解封那张只把这一手放回来，不再顺带长一格 */
       const mineSealed=G.me.banned.has(k);
-      if(mineSealed)G.me.banned.delete(k);
-      boostAdd(G.me,k);
-      const ak=aiBoostPick();
+      if(mineSealed)G.me.banned.delete(k);else boostAdd(G.me,k);
+      const ak=aiBoostPick(aiPool);
       const aiSealed=G.ai.banned.has(ak);
-      if(aiSealed)G.ai.banned.delete(ak);
-      boostAdd(G.ai,ak);
+      if(aiSealed)G.ai.banned.delete(ak);else boostAdd(G.ai,ak);
       for(const el of row.children)el.classList.toggle('taken',el.dataset.k===k);
       if(tip){tip.innerHTML='你取了<b>'+(mineSealed?MOVES[k].name+'·解封':nameOf(k))+'</b>　暗影取了<b>'+
         (aiSealed?MOVES[ak].name+'·解封':nameOf(ak))+'</b>';
@@ -15241,6 +15359,14 @@ async function resolveRound(){
   /* 无限战争：每满三合，双方各择一张强化牌，择完才起下一合 */
   if(MODE==='inf'&&(G.round-1)%BOOST_EVERY===0){
     await boostPick();
+    /* 神珠三颗集齐：这一局当场了结；同回都集齐算玩家先手，七珠先落在他身上 */
+    if((G.me.zhu|0)>=ZHU_NEED||(G.ai.zhu|0)>=ZHU_NEED){
+      const mine=(G.me.zhu|0)>=ZHU_NEED;
+      G.phase='over';
+      await w(160);
+      await zhuRain(mine?'ai':'me');
+      endGame(mine?'win':'lose');return;
+    }
   }
   startRound();
 }
@@ -16775,12 +16901,14 @@ function nameCommit(raw){
   enterPlayer(t);
   saveNameToInputs();
   $('#nameScr').classList.add('off');
+  rankIfPending();          /* 是「开始对战」请出来的名字，填完直接开局 */
   return true;
 }
 function nameAnon(){
   enterPlayer('无名客');
   saveNameToInputs();
   $('#nameScr').classList.add('off');
+  rankIfPending();          /* 点了「佚名」也算认了名，照开 */
 }
 /* ---------------- 占名：shun / 顺 要口令 ---------------- */
 let PENDN='';
@@ -16807,6 +16935,7 @@ function verCommit(){
     saveNameToInputs();
     $('#nameScr').classList.add('off');
     verClose();
+    rankIfPending();
     return true;
   }
   /* 口令不对：你很勇哦 —— 停一下再退回留名，让他重报一个名字 */
@@ -17031,12 +17160,24 @@ loadSettings();
 buildFans();
 buildSetChips();
 syncSettingsUI();
+/* 首屏「开始对战」：还没留名就先把留名框提上来，填完直接开局——
+   不再闷声以「无名客」入局，打完才发现榜上无名 */
+let PENDING_RANK=false;
+function rankIfPending(){
+  if(!PENDING_RANK)return false;
+  PENDING_RANK=false;
+  MODE='rank';
+  startGame();
+  return true;
+}
 $('#startBtn').addEventListener('click',()=>{
   const raw=$('#nameIn')?$('#nameIn').value:PROF.cur;
+  const nm=String(raw==null?'':raw).replace(/\s+/g,'');
   const bad=nameCheck(raw);
   if(bad){showNameWarn(bad,'start');return;}
   showNameWarn('','start');
-  if(nameLocked(raw)){askName();verOpen(raw);return;}   /* 首屏那个框也拦 */
+  if(nameLocked(raw)){PENDING_RANK=true;askName();verOpen(raw);return;}   /* 首屏那个框也拦 */
+  if(!nm||nm==='无名客'){PENDING_RANK=true;askName();return;}            /* 先留名，再开局 */
   MODE='rank';
   enterPlayer(raw);startGame();
 });
@@ -17501,7 +17642,7 @@ window.addEventListener('resize',queueFunArt);
 if($('#nameIn'))$('#nameIn').addEventListener('input',()=>showNameWarn('','start'));
 if($('#nameOk'))$('#nameOk').addEventListener('click',()=>nameCommit($('#nameIn2')?$('#nameIn2').value:''));
 if($('#anonBtn'))$('#anonBtn').addEventListener('click',nameAnon);
-if($('#nameX'))$('#nameX').addEventListener('click',()=>{nameAnon();SFX.tap();});
+if($('#nameX'))$('#nameX').addEventListener('click',()=>{PENDING_RANK=false;nameAnon();SFX.tap();});
 if($('#verOk'))$('#verOk').addEventListener('click',verCommit);
 if($('#verBack'))$('#verBack').addEventListener('click',()=>{verClose();const i=$('#nameIn2');if(i){i.value='';i.focus();}});
 if($('#verIn'))$('#verIn').addEventListener('keydown',e=>{if(e.key==='Enter')verCommit();});
