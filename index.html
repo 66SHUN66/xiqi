@@ -761,9 +761,9 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
   padding:calc(var(--sh) * .014) clamp(8px,calc(var(--sw) * .012),12px) calc(var(--sh) * .010);}
 #funScr .funSide .funRule{font-size:clamp(9px,calc(var(--sh) * .021),11.5px);line-height:1.68;letter-spacing:.01em;}
 #funScr .funSide .funGoRow{margin:0;gap:6px;flex-wrap:nowrap;}
-#funScr .funSide .funGo{flex:0 0 auto;letter-spacing:.16em;text-indent:.16em;white-space:nowrap;
-  font-size:clamp(8px,calc(var(--sh) * .017),10px);
-  padding:calc(var(--sh) * .007) clamp(8px,calc(var(--sw) * .012),12px);}
+#funScr .funSide .funGo{flex:1 1 0;min-width:0;letter-spacing:.16em;text-indent:.16em;white-space:nowrap;text-align:center;
+  font-size:clamp(10.5px,calc(var(--sh) * .0225),13.5px);
+  padding:calc(var(--sh) * .017) clamp(8px,calc(var(--sw) * .011),12px);}
 .funArt canvas{display:block;width:100%;height:100%;}
 .funArt::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(251,246,233,.14) 0%,rgba(251,246,233,0) 24%,rgba(240,232,213,.26) 100%);}
@@ -1554,7 +1554,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.7.3</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.7.4</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>择局右边那两枚——<b>开战</b>与<b>新手教程</b>——都放大了一圈：字大一号，钮身加高，两枚<b>等分占满</b>右栏，不再是小小一颗吊在角上。四局挨个量过，都不出栏、不出卡底，手机上更好按。</li>
+      </ul>
+      <div class="logrow"><b>v2.7.3</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>三处打光——<b>子弹时间暗角</b>、<b>命中纸光</b>、<b>夜战脚下天光</b>——原先是每帧现算径向渐变，现在烘成贴图直接贴。逐像素比对最大差 2/255，肉眼看不出来，一帧少建三四个渐变对象。</li>
         <li>顺手又试了<b>字体再压</b>：这五段字体早先已按实际用字压过，571 个字里只有 1 个反引号没处用，再压只能去掉 hinting（Windows 小字会发糊），不值当，故原样留着。</li>
@@ -3648,7 +3652,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.7.3';
+const VERSION='2.7.4';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
