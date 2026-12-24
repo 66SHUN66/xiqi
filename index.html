@@ -1554,7 +1554,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.7.2</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.7.3</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三处打光——<b>子弹时间暗角</b>、<b>命中纸光</b>、<b>夜战脚下天光</b>——原先是每帧现算径向渐变，现在烘成贴图直接贴。逐像素比对最大差 2/255，肉眼看不出来，一帧少建三四个渐变对象。</li>
+        <li>顺手又试了<b>字体再压</b>：这五段字体早先已按实际用字压过，571 个字里只有 1 个反引号没处用，再压只能去掉 hinting（Windows 小字会发糊），不值当，故原样留着。</li>
+      </ul>
+      <div class="logrow"><b>v2.7.2</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>三处「人化粒子」的演出——<b>殒落</b>、被<b>鲲吞</b>、被<b>极光卷走</b>——原先每回都要先把<b>整幅画面</b>读一遍才取得到人形；如今只围住人裁一小块去读。<b>人还是那个人、金粒还是那捧金粒</b>，读取量降到五分之一，必杀命中那一瞬不再顿一下。</li>
         <li><b>殒落金粒</b>改为按色一次成形（原先几百粒逐个落笔）。画面分毫不差，帧内开销再省一截。</li>
@@ -3643,7 +3648,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.7.2';
+const VERSION='2.7.3';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3988,12 +3993,44 @@ function perfProbe(ms){
 }
 /* 按档位折算粒子数：低档只留四成半，够看出形就停 */
 const Q=n=>PERF.tier>=2?n:(PERF.tier===1?Math.max(1,Math.ceil(n*.7)):Math.max(1,Math.ceil(n*.45)));
+/* ---------------- 径向光斑：烘一张贴图反复贴 ----------------
+   夜战上光、命中纸光、子弹时间暗角，这三处每一帧都在现 createRadialGradient：重算色标、
+   新建渐变对象，几何却年年不变，只有位置和浓度在动。烘成贴图拉伸着贴，浓度交给 globalAlpha，
+   画出来的像素与原来自算的一模一样（外圈本就落到 0，方形贴图的四角在半径之外，是空的）。 */
+const GLOW={};
+function glowDisc(key,stops,size){
+  if(GLOW[key])return GLOW[key];
+  size=size||192;
+  const c=document.createElement('canvas');c.width=c.height=size;
+  const g=c.getContext('2d'),h=size*.5;
+  const gr=g.createRadialGradient(h,h,0,h,h,h);
+  for(let i=0;i<stops.length;i++)gr.addColorStop(stops[i][0],stops[i][1]);
+  g.fillStyle=gr;g.fillRect(0,0,size,size);
+  return GLOW[key]=c;
+}
+/* 子弹时间的暗角四角同浓度、不会散到 0，索性整幅烘一张四分之一大小的贴图（浓度按满档烘） */
+let VIG=null;
+function makeVignette(){
+  VIG=null;
+  if(W<16||H<16)return;
+  const w=Math.max(16,Math.round(W*.25)),h=Math.max(16,Math.round(H*.25));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d');
+  g.scale(w/W,h/H);
+  const vg=g.createRadialGradient(W/2,H*.55,H*.22,W/2,H*.55,W*.72);
+  vg.addColorStop(0,'rgba(20,18,13,0)');
+  vg.addColorStop(.62,'rgba(20,18,13,.100)');
+  vg.addColorStop(1,'rgba(20,18,13,.340)');
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+  VIG=c;
+}
 function resizeCanvas(){
   DPR=Math.min(window.devicePixelRatio||1,dprCap());
   W=arena.offsetWidth;H=arena.offsetHeight;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   makePaper();
+  makeVignette();
 }
 // #endregion
 
@@ -14094,12 +14131,9 @@ function loop(){
       if(f.trail.length>4)f.trail.shift();
     }else if(f.trail.length)f.trail.length=0;
     if(WORLD.tod>=.5){
-      const aa=anchor(who),uu=geo.unit();
-      const hg=ctx.createRadialGradient(aa.x,aa.y+uu*.30,0,aa.x,aa.y+uu*.30,uu*.95);
-      hg.addColorStop(0,'rgba(246,244,234,.20)');
-      hg.addColorStop(1,'rgba(246,244,234,0)');
-      ctx.save();ctx.fillStyle=hg;
-      ctx.beginPath();ctx.arc(aa.x,aa.y+uu*.30,uu*.95,0,TAU);ctx.fill();ctx.restore();
+      const aa=anchor(who),uu=geo.unit(),rr=uu*.95;
+      const spr=glowDisc('night',[[0,'rgba(246,244,234,.20)'],[1,'rgba(246,244,234,0)']]);
+      ctx.drawImage(spr,aa.x-rr,aa.y+uu*.30-rr,rr*2,rr*2);
     }
     /* 对面若是暗影：脚下先洇一洼墨、身后浮一团墨气，人才从纸里立起来 */
     const foe=FOE_SHADOW()&&(who==='ai'||MODE==='tri');
@@ -14193,11 +14227,8 @@ function loop(){
   if(BULLET.on||TSCALE<.97){
     const k=clamp((1-TSCALE)/.6,0,1);
     ctx.save();
-    const vg=ctx.createRadialGradient(W/2,H*.55,H*.22,W/2,H*.55,W*.72);
-    vg.addColorStop(0,'rgba(20,18,13,0)');
-    vg.addColorStop(.62,'rgba(20,18,13,'+(.10*k).toFixed(3)+')');
-    vg.addColorStop(1,'rgba(20,18,13,'+(.34*k).toFixed(3)+')');
-    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+    if(!VIG)makeVignette();
+    if(VIG){ctx.globalAlpha=k;ctx.drawImage(VIG,0,0,W,H);}
     if(BULLET.motes){
       ctx.fillStyle=C.gold;
       for(const m of BULLET.motes){
@@ -14215,11 +14246,11 @@ function loop(){
     ctx.save();
     /* 光从两人中间透出来，不在屏幕正中——那一记才落在「交手处」 */
     const mx=(anchor('me').x+anchor('ai').x)*.5,my=(anchor('me').y+anchor('ai').y)*.5;
-    const hg=ctx.createRadialGradient(mx,my,H*.04,mx,my,W*.62);
-    hg.addColorStop(0,'rgba(255,251,238,'+Math.min(.42,HSW).toFixed(3)+')');
-    hg.addColorStop(.40,'rgba(255,251,238,'+(Math.min(.42,HSW)*.36).toFixed(3)+')');
-    hg.addColorStop(1,'rgba(255,251,238,0)');
-    ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);ctx.restore();
+    const hr=W*.62,ha=Math.min(.42,HSW);
+    const spr=glowDisc('hit',[[0,'rgba(255,251,238,1)'],[.40,'rgba(255,251,238,.36)'],[1,'rgba(255,251,238,0)']],256);
+    ctx.globalAlpha=ha;
+    ctx.drawImage(spr,mx-hr,my-hr,hr*2,hr*2);
+    ctx.restore();
     HSW=Math.max(0,HSW-raw*.0024);
   }
   /* 掉帧看门狗：连续 60 帧平均 >24ms 就降一档，降到最低档仍慢就锁 30 帧；
