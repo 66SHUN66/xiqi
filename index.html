@@ -1498,7 +1498,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.5.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.6.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>五气对决的暗影重学一遍：<b>不再开局就轰</b>——那一刀送进对手的安里就再也拿不回来；对手凑得出轰时<b>先安</b>把他的轰摘掉，安落地了才倾泻。<b>一路立墙磨到四十合</b>的打法不再稳吃。</li>
+        <li>无限战争改成<b>数刀数</b>：我收他更快就砍，一样快就先免掉这一手，落后才轮到闪与回；<b>强化优先压轰</b>，回只补到挡得住一刀为止。</li>
+        <li>三足鼎立把<b>双刀</b>与<b>大防</b>提上来：一格血的三人局里，双刀是一记收两个人的招，大防正好挡两人同打的总和。</li>
+      </ul>
+      <div class="logrow"><b>v2.5.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>三足鼎立<b>开局空手</b>：三人都是 <b>0 气</b>，先吸一口才有得打——头一合只剩吸气、防御、闪可选。</li>
         <li>新增<b>两记相抵</b>：单靶的攻招若彼此对指（你打他、他也打你），两记在半途对撞，<b>谁都不掉血</b>；相抵只管这一对，第三人若也朝你来，那一记<b>照落</b>。</li>
@@ -2661,32 +2667,41 @@ function aiChooseInf(){
 function _aiChooseInf(){
   const me=G.me,ai=G.ai;
   const myDmg=ai.hgDmg||INF_DMG, foeDmg=me.hgDmg||INF_DMG;
-  const canAn=(ai.anLeft|0)>0, canSh=(ai.shLeft|0)>0, canHeal=(ai.huiHeal|0)>0;
-  const hEnd=G.history[G.history.length-1];
-  const foeHungry=hEnd==='hg'||hEnd==='none';        /* 他上回合真出了一刀，手上还热 */
-  /* 一、这一刀就要我的命：能免就免，免不了就闪，再不行抢在前头先收他 */
-  if(foeDmg>=ai.hp){
-    if(canAn&&Math.random()<.72)return 'an';
-    if(canSh)return 'sh';
-    if(myDmg>=me.hp)return 'hg';
-    if(canHeal)return 'hui';
+  const canAn=(ai.anLeft|0)>0&&!ai.banned.has('an');
+  const canSh=(ai.shLeft|0)>0&&!ai.banned.has('sh');
+  const canHeal=(ai.huiHeal|0)>0&&!ai.banned.has('hui');
+  const heal=ai.huiHeal||INF_HEAL;
+  /* 这一局说到底是一道除法：我还差几刀收他、他还差几刀收我。
+     我更快 → 换刀我先落，直接砍；一样快 → 换刀是并死（这局只判平），
+     那就先用安把他这一手免掉、顺手把他的招封住；我更慢 → 才轮到闪与回。 */
+  const myHits=Math.ceil((me.hp||1)/Math.max(1,myDmg));
+  const foeHits=Math.ceil((ai.hp||1)/Math.max(1,foeDmg));
+  if(foeHits<=1){
+    if(canAn&&Math.random()<.88)return 'an';
+    if(canSh&&Math.random()<.8)return 'sh';
+    if(canHeal&&Math.ceil((ai.hp+heal)/Math.max(1,foeDmg))>1)return 'hui';
+    if(myHits<=1)return 'hg';
     return 'hg';
   }
-  /* 二、他只剩一格血，一记就收得掉，不必留手 */
-  if(me.hp<=myDmg&&Math.random()<.86)return 'hg';
-  /* 三、血低了先回一口；回不上来就别白费那一合 */
-  if(ai.hp<=ai.hpMax*.4&&canHeal&&Math.random()<.78)return 'hui';
-  /* 四、平常以攻为主，间或回一口气，手上还留着安与闪当底牌 */
-  return wpick([['hg',3.2],['hui',ai.hp<=ai.hpMax*.7?1.5:.5],
-                ['an',canAn?.5:.02],['sh',canSh?.4:.02]]);
+  if(myHits<=1)return 'hg';
+  /* 他一直回血、补得比我的刀还快：再砍也是耗到天荒地老 —— 用安把他的「回」封了 */
+  const hh=G.history.slice(-3);let nHui=0;for(const k of hh)if(k==='hui')nHui++;
+  if(nHui>=2&&canAn&&(me.huiHeal||INF_HEAL)>=myDmg)return 'an';
+  if(myHits<foeHits)return 'hg';
+  if(canAn)return 'an';
+  if(canSh)return 'sh';
+  if(canHeal&&Math.ceil((ai.hp+heal)/Math.max(1,foeDmg))>foeHits)return 'hui';
+  return 'hg';
 }
 /* 强化：暗影也每三合择一张。血低取回、血厚取轰，安与闪看还剩几次；
    哪一手被「安」封住了，先把它解回来（解封的那张牌照样再长一格） */
 function aiBoostPick(){
   const ai=G.ai;
   for(const k of ['hg','hui','an','sh'])if(ai.banned.has(k))return k;
-  const w=[['hg',3.0],['hui',ai.hp<=ai.hpMax*.5?2.6:1.0],
-           ['an',(ai.anLeft|0)<=0?2.0:.7],['sh',(ai.shLeft|0)<=0?1.6:.6]];
+  const foeDmg=G.me.hgDmg||INF_DMG, heal=ai.huiHeal||INF_HEAL;
+  /* 回只补到「挡得住一刀」为止：回再多也收不了人，压轰才是收人的路 */
+  const w=[['hg',4.0],['hui',heal<foeDmg?2.2:.35],
+           ['an',(ai.anLeft|0)<=0?1.6:.5],['sh',(ai.shLeft|0)<=0?1.2:.45]];
   return wpick(w);
 }
 function aiChoose(){
@@ -2717,113 +2732,55 @@ function aiChoose(){
     }
   }
   const B=aiReadBoard();
-  /* 铁律一（改）：气到 3 之后不再死轰，按「我剩几气 / 我还有没有闪」分档出招。
-     表里「闪」「安」只有 AI 自己还拿得出时才算，拿不出就把那一份按比例摊给其余招式。 */
-  if(G.ai.qi>=3&&!G.ai.banned.has('hg')){
-    const meSh=!G.me.shUsed&&!G.me.banned.has('sh');
-    const mq=G.me.qi;
-    let t;
-    if(mq<=0)      t=meSh?{hg:.5,xi:.5}:{hg:1};
-    else if(mq===1)t=meSh?{xi:.3,hg:.7}:{hg:1};
-    else if(mq===2)t=meSh?{fy:.1,an:.1,xi:.2,hg:.6}:{fy:.1,an:.1,xi:.1,hg:.7};
-    else           t=meSh?{sh:.2,an:.2,hg:.6}:{sh:.3,an:.1,hg:.6};
-    for(const k in t){
-      const bad=(k==='sh'&&(G.ai.shUsed||G.ai.banned.has('sh')))
-             ||(k==='an'&&(G.ai.anUsed||G.ai.banned.has('an')))
-             ||(k==='xi'&&G.ai.banned.has('xi'))
-             ||(k==='fy'&&G.ai.banned.has('fy'));
-      if(bad)delete t[k];
-    }
-    let sum=0;for(const k in t)sum+=t[k];
-    if(sum>0){
-      let r=Math.random()*sum;
-      for(const k in t){r-=t[k];if(r<=0)return k;}
-      return 'hg';
-    }
-  }
-  /* 铁律〇：对手这一轮根本打不出伤害 —— 空放防御/反弹毫无意义。
-     能一手收掉就收，收不掉就立刻养气，绝不在 1–2 气之间来回磨。 */
-  const foeHarmless=!B.foeCanHit;
-  if(foeHarmless){
+  /* 五气对决是「一格血」的局：轰（2 格）是唯一打穿防御的刀，安是唯一能把对手的轰
+     永久摘掉的牌，横劈（1 格）穿安、安封不住它，反弹会把一格刀原样送回去。
+     因此整局的胜负手只有两件事——别把自己的轰喂给对手的安，别让对手的轰落在身上。
+     下面四条按这个次序裁：安抢先 → 对手能轰时先摘 → 对手安落地后倾泻 → 否则立墙。 */
+  const foeAnReady=!G.me.anUsed&&!G.me.banned.has('an')&&G.me.qi>=MOVES.an.cost; /* 对手还捏着安 */
+  const foeShReady=!G.me.shUsed&&!G.me.banned.has('sh');                          /* 对手还留着闪 */
+  const foeFtReady=B.foeCands.indexOf('ft')>=0;                                   /* 对手能反弹 */
+  const myAn=B.myCands.indexOf('an')>=0;
+  const mySh=B.myCands.indexOf('sh')>=0;
+  const myHg=B.myCands.indexOf('hg')>=0;
+  /* 铁律〇：对手这一轮根本打不出伤害 —— 空放防御/反弹毫无意义，先养气或顺手一刀。
+     他手上还有反弹时绝不用一格刀（会被原样弹回来，一格血当场就倒）。 */
+  if(!B.foeCanHit){
     const last=G.history[G.history.length-1];
-    /* 对手上一手不是防御、手里又正好有 1 气 → 普攻直接落在他身上 */
-    if(G.ai.qi>=1&&!G.ai.banned.has('sg')&&last!=='fy'&&Math.random()<.5)return 'sg';
+    if(G.ai.qi>=1&&!foeFtReady&&!G.ai.banned.has('sg')&&last!=='fy'&&Math.random()<.55)return 'sg';
     if(!G.ai.banned.has('xi'))return 'xi';
     if(!G.ai.banned.has('fy'))return 'fy';
     if(G.ai.qi>=1&&!G.ai.banned.has('sg'))return 'sg';
     return null;
   }
-  /* 铁律二：你已经 3 气（随时能轰），AI 的闪还没用 → 十成里七成抢先闪避，
-     余下三成里防御一成、吸气一成，剩下一成匀给其余可出之招。3 气之前绝不用闪。 */
-  if(!G.ai.shUsed&&!G.ai.banned.has('sh')&&G.me.qi>=3&&Math.random()<.7)return 'sh';
-  const shGate=!G.ai.shUsed&&!G.ai.banned.has('sh')&&G.me.qi>=3;
-  let cands=B.myCands.slice();
-  /* 闪只在上面两条铁律里出，不参与常规概率 */
-  cands=cands.filter(id=>id!=='sh');
-  if(!cands.length)return null;
-
-  /* 1) 对手这轮打不出伤害（没气、攻击被封）→ 防御与反弹都是空放，直接剔除 */
-  if(!B.foeCanHit)cands=cands.filter(id=>id!=='fy'&&id!=='ft');
-  /* 1b) 对手连着两手都在吸气 → 他在蓄力，不是在打，防御同样是空放 */
-  const hEnd=G.history.slice(-2);
-  const foePassive=hEnd.length===2&&hEnd[0]==='xi'&&hEnd[1]==='xi';
-  if(B.foeCanHit&&foePassive)cands=cands.filter(id=>id!=='fy');
-  /* 2) 对手凑不出安（气不满 2 / 安已用 / 安被封）→ 横劈没有穿透目标，绝不出 */
-  if(!B.foeAnReady)cands=cands.filter(id=>id!=='hp');
-  if(!cands.length){
-    cands=B.myCands.filter(id=>id!=='sh');
-    if(!B.foeAnReady)cands=cands.filter(id=>id!=='hp');
-    if(!cands.length)return null;
+  /* 一、开局满气：先把安拍下去 —— 他这一手的牌被摘掉，我的安先落地，后面才敢轰 */
+  if(G.round===1&&myAn&&Math.random()<.85)return 'an';
+  /* 二、对手随时能轰（3 气）：这一记两格，防御挡不住；先安，安没了就闪，再不行对轰相抵 */
+  if(B.foeHgReady&&G.me.qi>=MOVES.hg.cost){
+    if(myAn&&Math.random()<.72)return 'an';
+    if(!myAn&&mySh&&Math.random()<.60)return 'sh';
+    if(myHg)return 'hg';
   }
-
-  /* 铁律二留下的三成：防御一成、吸气一成，其余可出之招共占一成 */
-  if(shGate){
-    const w2={};let used=0;
-    if(cands.indexOf('fy')>=0){w2.fy=.10;used+=.10;}
-    if(cands.indexOf('xi')>=0){w2.xi=.10;used+=.10;}
-    const rest=cands.filter(id=>id!=='fy'&&id!=='xi');
-    if(rest.length){const p=Math.max(0,.30-used)/rest.length;for(const id of rest)w2[id]=p;}
-    else if(used>0){for(const k in w2)w2[k]*=.30/used;}
-    let t2=0;for(const k in w2)t2+=w2[k];
-    if(t2>0){
-      let r2=Math.random()*t2;
-      for(const k in w2){r2-=w2[k];if(r2<=0)return k;}
-    }
-    return cands[cands.length-1];
-  }
-  /* 基础权重：防御 25 / 吸气 25 / 其余均分 50 */
-  const others=cands.filter(id=>id!=='fy'&&id!=='xi');
+  /* 三、对手的安已经落地（用掉或已被封）→ 此刻轰就是必杀 */
+  if(myHg&&!foeAnReady&&!foeShReady)return 'hg';
+  if(myHg&&!foeAnReady&&Math.random()<.72)return 'hg';
+  /* 四、对手安还捏在手里、我不敢轰：立墙，用横劈穿安试探（有反弹就别送）。
+     攒气到 3 只是为了让轰随时可用，不是每合都要出。 */
   const w={};
-  if(cands.indexOf('fy')>=0)w.fy=.25;
-  if(cands.indexOf('xi')>=0)w.xi=.25;
-  if(others.length){
-    const share=.5/others.length;
-    for(const id of others)w[id]=share;
-  }
-  if(!Object.keys(w).length)for(const id of cands)w[id]=1/cands.length;
-
-  /* 3) 对手吸气被封、涨不了气：己方气不够时偏攒气，但不死等三气（原来 ×7 会让 AI 每回合必吸气） */
-  if(B.foeXiBanned&&!B.me.banned.has('hg')){
-    if(B.me.qi<3){
-      if(w.xi!==undefined){w.xi*=3.0;for(const k in w)if(k!=='xi')w[k]*=.8;}
-    }else if(w.hg!==undefined){
-      w.hg*=2.6;for(const k in w)if(k!=='hg')w[k]*=.65;
-    }
-  }
-  /* 4) 对手气够轰（2格，反弹无效）→ 反弹贬值，防御更实在 */
-  if(B.foeHgReady){
-    if(w.ft!==undefined)w.ft*=.45;
-    if(w.fy!==undefined)w.fy*=1.35;
-  }
-  /* 5) 自己气为 0 且对手也打不出伤害 → 直接攒气，别空放防御 */
-  if(B.me.qi===0&&!B.foeCanHit&&w.xi!==undefined){
-    w.xi*=3;for(const k in w)if(k!=='xi')w[k]*=.5;
-  }
-
+  if(B.myCands.indexOf('fy')>=0)w.fy=3.0;
+  if(B.myCands.indexOf('hp')>=0&&!foeFtReady)w.hp=1.3;
+  if(B.myCands.indexOf('xi')>=0)w.xi=G.ai.qi<3?1.4:.5;
+  if(B.myCands.indexOf('sg')>=0&&!foeFtReady)w.sg=.8;
+  /* 我的安还在 → 就算轰被他安掉，也能回头把他的轰封了，最坏是平局；
+     我的安已经没了 → 轰被封就再没有打穿墙的刀了，这时候收敛 */
+  if(myHg&&foeAnReady)w.hg=myAn?1.9:.35;
+  if(myAn)w.an=.4;
+  if(mySh)w.sh=.2;
   let total=0;for(const k in w)total+=w[k];
-  let r=Math.random()*total;
-  for(const k in w){r-=w[k];if(r<=0)return k;}
-  return cands[cands.length-1];
+  if(total>0){
+    let r=Math.random()*total;
+    for(const k in w){r-=w[k];if(r<=0)return k;}
+  }
+  return B.myCands.length?B.myCands[0]:'xi';
 }
 
 /* ---------------- 音效 ----------------
@@ -3091,7 +3048,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.5.0';
+const VERSION='2.6.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -15157,11 +15114,13 @@ function triAiMove(self){
   if(st.hp<=1&&can('df')&&Math.random()<.62)return 'df';
   if(st.hp<=1&&can('an')&&Math.random()<.35)return 'an';
   /* 十招按脾性加权：气紧时双刀最划算，快倒了举大防 */
-  const list=[['sg',can('sg')?3.0:0],['xi',can('xi')?2.5:0],['fy',1.15],
-              ['hg',can('hg')?2.1:0],['sd',can('sd')?2.2:0],
-              ['df',can('df')?(st.hp<=2?1.8:.7):0],
+  /* 一格血的三人局：双刀是唯一能一记收两个人的招（2 气、另两人各一格），
+     大防 1 气挡两格，正好抵住「两人同时打我」的总和，这两样比贪气实在 */
+  const list=[['sg',can('sg')?2.6:0],['xi',can('xi')?2.2:0],['fy',1.0],
+              ['hg',can('hg')?2.4:0],['sd',can('sd')?3.4:0],
+              ['df',can('df')?(st.hp<=2?2.2:.7):0],
               ['hp',can('hp')?1.0:0],['ft',can('ft')?0.9:0],
-              ['an',can('an')?(st.hp<=2?1.2:.5):0],['sh',can('sh')?.6:0]].filter(x=>x[1]>0);
+              ['an',can('an')?(st.hp<=2?1.0:.5):0],['sh',can('sh')?.6:0]].filter(x=>x[1]>0);
   return list.length?wpick(list):'fy';
 }
 function triPlanFor(self){
