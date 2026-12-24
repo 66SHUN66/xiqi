@@ -660,8 +660,10 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
 #startScr #startBtn,#startScr #funBtn{grid-column:auto;}
 #startScr .startBtns .btn.lead{grid-column:span 1;}
 /* ============ 娱乐：四局四等分 ============ */
-#funScr{padding:calc(var(--sh) * .008) calc(var(--sw) * .016);overflow:auto;justify-content:flex-start;}
-.funWrap{width:min(940px,calc(var(--sw) * .955));display:flex;flex-direction:column;align-items:center;margin:auto 0;}
+#funScr{--frw:clamp(66px,calc(var(--sw) * .108),104px);
+  padding:calc(var(--sh) * .010) calc(var(--sw) * .016) calc(var(--sh) * .010) calc(var(--frw) + 20px);
+  overflow:auto;justify-content:flex-start;}
+.funWrap{width:min(1000px,100%);display:flex;flex-direction:column;align-items:center;margin:auto 0;}
 .funHead{
   display:flex;align-items:baseline;gap:clamp(8px,calc(var(--sw) * .012),14px);
   margin-bottom:clamp(4px,calc(var(--sh) * .014),15px);
@@ -671,7 +673,7 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
   font-weight:900;letter-spacing:.34em;text-indent:.34em;
 }
 .funHead i{font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:clamp(8px,calc(var(--sh) * .0145),9.5px);letter-spacing:.24em;color:var(--ink3);}
-.funGrid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:clamp(6px,calc(var(--sw) * .010),16px);width:100%;}
+.funGrid{display:block;width:100%;}
 .funCard{
   position:relative;display:flex;flex-direction:column;padding:0 0 clamp(6px,calc(var(--sh) * .015),10px);cursor:pointer;
   background:linear-gradient(178deg,var(--paper-hi) 0%,#f5eeda 62%,#efe6d0 100%);
@@ -682,20 +684,42 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
 .funCard::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,168,97,.34);pointer-events:none;filter:url(#rough2);}
 .funCard:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(20,18,13,.26),inset 0 0 30px rgba(96,74,36,.05);}
 .funCard:active{transform:translateY(0) scale(.994);}
+/* 一局一露：左侧点签，右侧只摆这一局的主图与规矩 */
+#funScr .funCard{display:none;}
+#funScr .funCard.on{display:flex;}
+/* 左栏局签：与设置页同一种竖排签，红杠点在签头 */
+.funNav{
+  position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:26;
+  width:var(--frw);display:flex;flex-direction:column;gap:6px;
+  padding:10px 8px 10px 10px;
+  background:rgba(253,250,242,.965);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--hair);border-left:none;
+  box-shadow:0 12px 30px rgba(20,18,13,.20),0 1px 0 rgba(255,255,255,.85) inset;
+}
+.funTab{
+  position:relative;border:1px solid transparent;background:none;cursor:pointer;border-radius:2px;
+  font-family:'Noto Serif SC',serif;font-size:clamp(10px,calc(var(--sh) * .022),12.5px);font-weight:700;
+  letter-spacing:.10em;text-indent:.10em;color:var(--ink3);padding:10px 4px;text-align:center;
+  white-space:nowrap;transition:color .16s,background .16s;
+}
+.funTab:hover{color:var(--ink2);background:rgba(255,253,246,.55);}
+.funTab.on{color:var(--ink);background:rgba(255,253,246,.92);border-color:var(--hair);}
+.funTab.on::before{content:"";position:absolute;left:-9px;top:8px;bottom:8px;width:2px;background:var(--red);}
+.funTab.soon{color:var(--ink3);opacity:.86;}
 /* 四局同屏：图压矮成一长条，题名与规矩随之收小，仍是一张卡一个方框 */
-#funScr .funArt{position:relative;display:block;width:100%;height:clamp(42px,calc(var(--sh) * .126),124px);overflow:hidden;}
+#funScr .funArt{position:relative;display:block;width:100%;height:clamp(88px,calc(var(--sh) * .40),272px);overflow:hidden;}
 .funArt canvas{display:block;width:100%;height:100%;}
 .funArt::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(251,246,233,.14) 0%,rgba(251,246,233,0) 24%,rgba(240,232,213,.26) 100%);}
 .funName{
-  margin:clamp(3px,calc(var(--sh) * .008),9px) clamp(9px,calc(var(--sw) * .017),16px) 0;
-  font-family:'Noto Serif SC',serif;font-size:clamp(11px,calc(var(--sh) * .024),16px);
+  margin:clamp(6px,calc(var(--sh) * .013),13px) clamp(9px,calc(var(--sw) * .017),16px) 0;
+  font-family:'Noto Serif SC',serif;font-size:clamp(13px,calc(var(--sh) * .032),20px);
   font-weight:900;letter-spacing:.30em;text-indent:.30em;color:var(--ink);
 }
 .funName em{font-style:normal;color:var(--red);}
 .funRule{
   margin:clamp(3px,calc(var(--sh) * .008),6px) clamp(9px,calc(var(--sw) * .017),16px) 0;
-  font-family:'Noto Sans SC',sans-serif;font-size:clamp(8.5px,calc(var(--sh) * .0178),10.5px);line-height:1.5;
+  font-family:'Noto Sans SC',sans-serif;font-size:clamp(9.5px,calc(var(--sh) * .021),12px);line-height:1.62;
   letter-spacing:.02em;color:var(--ink2);
 }
 .funRule b{color:var(--gold);font-weight:700;}
@@ -1474,7 +1498,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.3.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.4.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>娱乐择局改<b>左签右图</b>：左边一列四枚局签（五气对决 / 无限战争 / 三足鼎立 / 敬请期待），样式与设置页那排标签一般；右边只摆<b>当前这一局</b>的主图。</li>
+        <li>图不再挤成一条：一屏只露一局，主图放到<b>四成屏高</b>，题名与「局 制」方框的字也随之放大，规矩看得清。</li>
+        <li>点签即换，换到哪局就把那局的主图重绘一遍（画布要露出来才量得出尺寸）；「开战」「新手教程」照旧在右侧卡里。</li>
+      </ul>
+      <div class="logrow"><b>v2.3.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>三足鼎立的血量<b>改成一人一格</b>：三个人都只一条命，挨上就出局——五格是别处的规矩，三足自来是<b>一击定生死</b>。名字外侧只挂<b>一颗红星</b>，亮着人还在，暗了已出局。</li>
         <li>同一合<b>不会同归于尽</b>：若在场的人这一合都得倒，只放<b>最重的那一记</b>落地（并列则掷骰），其余作废——于是每合至多倒一个，胜负总归分得出来。</li>
@@ -1838,10 +1868,16 @@ body.force-land .bootIn{transform:rotate(90deg);}
   <!-- 娱乐：四局四等分，规则就写在大图底下 -->
   <div class="overlay off" id="funScr">
     <div class="watermark">戲</div>
+    <nav class="funNav" id="funNav">
+      <button class="funTab on" data-fun="q6">五 气 对 决</button>
+      <button class="funTab" data-fun="inf">无 限 战 争</button>
+      <button class="funTab" data-fun="tri">三 足 鼎 立</button>
+      <button class="funTab soon" data-fun="wait">敬 请 期 待</button>
+    </nav>
     <div class="funWrap">
       <div class="funHead"><b>娱 乐</b><i>不 计 战 绩 · 不 上 排 行</i></div>
       <div class="funGrid">
-        <div class="funCard" id="funCardQ6">
+        <div class="funCard on" id="funCardQ6">
           <div class="funArt"><canvas id="artSix"></canvas></div>
           <div class="funName">五 气 对 决</div>
           <div class="funBox"><i class="ftag">局 制</i><p class="funRule">起手 <b>五口气</b>、只 <b>一条命</b>，吸气照常、<b>不设上限</b>。安与排位一般——免了这一记，还要 <b>封他一手</b>。一击定生死。</p></div>
@@ -3048,7 +3084,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.3.0';
+const VERSION='2.4.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16867,6 +16903,23 @@ function startFun(kind){
 if($('#funBtn'))$('#funBtn').addEventListener('click',openFun);
 if($('#funBack'))$('#funBack').addEventListener('click',()=>{if(window.SFX&&SFX.tap)SFX.tap();closeFun();});
 if($('#funScr'))$('#funScr').addEventListener('click',e=>{if(e.target.id==='funScr')closeFun();});
+/* 娱乐局签：左点右换，主图随之重绘（画布要等露出后才量得出尺寸） */
+const FUN_CARD={q6:'funCardQ6',inf:'funCardInf',tri:'funCardTri',wait:'funCardWait'};
+function funTabTo(k){
+  if(!FUN_CARD[k])return;
+  for(const b of document.querySelectorAll('#funNav .funTab'))
+    b.classList.toggle('on',b.dataset.fun===k);
+  for(const id of Object.keys(FUN_CARD))
+    document.getElementById(FUN_CARD[id]).classList.toggle('on',id===k);
+  requestAnimationFrame(()=>{try{drawFunArt();}catch(e){}});
+}
+for(const b of document.querySelectorAll('#funNav .funTab')){
+  b.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(window.SFX&&SFX.tap)SFX.tap();
+    funTabTo(b.dataset.fun);
+  });
+}
 for(const [id,kind] of [['funCardQ6','q6'],['funQ6','q6'],['funCardInf','inf'],['funInf','inf'],
                         ['funCardTri','tri'],['funTri','tri']]){
   const el=document.getElementById(id);
