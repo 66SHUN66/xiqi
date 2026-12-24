@@ -843,11 +843,6 @@ body.set-open .arena{z-index:26;}
 .setcard::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,168,97,.30);pointer-events:none;filter:url(#rough2);}
 .sethead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--hair);}
 .sethead h3{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.3em;text-indent:.3em;}
-.setreset{
-  border:1px solid var(--hair);background:rgba(255,253,246,.7);color:var(--ink2);cursor:pointer;
-  font-family:'Noto Sans SC',sans-serif;font-size:8.5px;letter-spacing:.16em;padding:4px 9px;border-radius:2px;
-}
-.setreset:active{transform:translateY(1px);}
 .setsec{margin-top:8px;}
 .setsec>h4{
   margin:0 0 7px;font-family:'Noto Sans SC',sans-serif;font-size:8.5px;font-weight:500;
@@ -908,7 +903,17 @@ body.key-edit:not(.key-live) #keyEditBox .setchips,
 body.key-edit:not(.key-live) #keyEditBox .setrow{display:none;}
 /* 预览态：一张居中窄卡，标题 + 一句说明 + 返回/开始 */
 .keyPrepTitle{display:none;font-family:'Noto Serif SC',serif;font-size:12.5px;font-weight:700;letter-spacing:.3em;text-indent:.3em;margin:0 0 5px;}
-body.key-edit:not(.key-live) #setScr .setcard{width:auto;max-width:min(94%,520px);padding:11px 20px 12px;text-align:center;}
+/* 键位摆位里先挑摆哪一套：排位八招 / 无限七钮 */
+.keyModelRow{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 0 7px;}
+.keyModel{
+  border:1px solid rgba(20,18,13,.30);background:rgba(255,253,246,.6);color:var(--ink2);
+  font-family:'Noto Sans SC',sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.14em;
+  padding:4px 10px;border-radius:2px;cursor:pointer;transition:background .14s,color .14s,border-color .14s;
+}
+.keyModel.on{background:linear-gradient(170deg,#26221a,#14120d);color:#f7f1e2;border-color:var(--ink);}
+body.key-edit.key-live .keyModelRow{margin:0 8px 0 0;}
+body.key-edit:not(.key-live) .keyModelRow{margin-top:3px;}
+body.key-edit:not(.key-live) #setScr .setcard{width:auto;min-width:min(88%,400px);max-width:min(94%,520px);padding:11px 20px 12px;text-align:center;}
 body.key-edit:not(.key-live) #keyEditBox{display:block;}
 body.key-edit:not(.key-live) #keyEditBox .sethint{text-align:center;font-size:10px;line-height:1.7;}
 body.key-edit:not(.key-live) .keyPrepTitle{display:block;}
@@ -916,7 +921,7 @@ body.key-edit:not(.key-live) .setdone{position:static;transform:none;justify-con
 body.key-edit:not(.key-live) .setdone .btn{padding:9px 26px;}
 body.key-edit .setdone{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0;gap:7px;flex-wrap:nowrap;}
 body.key-edit .setdone .btn{margin:0;padding:9px 15px;font-size:11.5px;letter-spacing:.1em;}
-body.key-edit .fan.editing .skill{opacity:1!important;}
+body.key-edit .fan.editing .skill:not(.hidden){opacity:1!important;}
 /* 摆位时只留画面与键位：标题、留名、菜单、计时、双方 HUD 等文字层全部隐去 */
 body.key-edit .topbar,
 body.key-edit .center,
@@ -925,7 +930,10 @@ body.key-edit #pauseScr,
 body.key-edit .moveTag,
 body.key-edit .mute{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}
 /* 预览态：键位要看得见（但不能误触） */
-body.key-edit .fan .skill{opacity:1!important;}
+body.key-edit .fan .skill:not(.hidden){opacity:1!important;}
+/* 摆位时只亮「正在摆的那一套」——另一套的键必须真的收起，不能只是变淡 */
+body.key-edit .fan .skill.hidden,
+body.key-edit .fan.editing .skill.hidden{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}
 body.key-edit:not(.key-live) .fan .skill{pointer-events:none!important;cursor:default;}
 
 .setbody{display:flex;gap:12px;margin-top:10px;flex:1 1 auto;min-height:0;}
@@ -1131,13 +1139,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="moveTag ai" id="tagAi"></div>
   <div class="overlay setscr off" id="setScr">
     <div class="setcard">
-      <div class="sethead"><h3>设 置<span class="setver"><span class="verNum">v1.0.0</span> · by SHUN</span></h3><button class="setreset" id="setReset">一键恢复默认</button></div>
+      <div class="sethead"><h3>设 置<span class="setver"><span class="verNum">v1.0.0</span> · by SHUN</span></h3></div>
       <div class="setbody">
         <div class="setpanes">
           <section class="setpane on" id="paneKeys">
             <div class="setsec" id="keyModeBox">
               <h4>按 键</h4>
-              <p class="sethint" id="keyHint">出厂的八个位置顺手，就点「默认键位」；想按自己的手型摆，就点「自定义键位」，进画面里直接拖。</p>
+              <p class="sethint" id="keyHint">出厂的八个位置顺手，就点「默认键位」；想按自己的手型摆，就点「自定义键位」，进画面里直接拖。排位八招与无限七钮各摆各的，面板上先挑摆哪一套。</p>
               <div class="keyModes" id="keyModes">
                 <button class="btn" id="keyModeDef">默 认 键 位</button>
                 <button class="btn" id="keyModeCus">自 定 义 键 位</button>
@@ -1145,6 +1153,10 @@ body.force-land .bootIn{transform:rotate(90deg);}
             </div>
             <div class="setsec keyOnlyEdit" id="keyEditBox">
               <div class="keyPrepTitle">按 键 摆 位</div>
+              <div class="keyModelRow" id="keyModelRow">
+                <button class="keyModel on" id="keyModelRank" data-m="rank">排 位 八 招</button>
+                <button class="keyModel" id="keyModelInf" data-m="inf">无 限 七 钮</button>
+              </div>
               <p class="sethint" id="keyEditHint">点一个键名选中它，再在画面上按住拖动摆位；大小用滑杆调。改动自动保存。</p>
               <div class="setchips" id="setChips"></div>
               <div class="setrow"><label>大小</label><input type="range" id="keySize" min="60" max="185" step="1"><output id="keySizeV">1.24</output></div>
@@ -1254,7 +1266,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.6.1</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.6.2</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>设置里那颗 <b>「一键恢复默认」</b> 撤了：音量的出厂值本就不必一键退回，键位另有一颗「改回默认」专管。</li>
+        <li>「自 定 义 键 位」点进去，右侧那张小纸上添了一行 <b>排位八招 / 无限七钮</b>：挑哪一套，画面就按那一套的弧排把键摆出来，八个、七个各摆各的。</li>
+        <li>无限七钮那一套此前是摆不了的（吸血 / 防御加强 / 攻击加强 三枚根本进不了选单），现在都能选中、拖动、改大小，改完自动存。</li>
+        <li>出面板即还给这一局本身的局制，不会把摆位时的排布串到正在打的那一局里。</li>
+      </ul>
+      <div class="logrow"><b>v1.6.1</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>五气对决的 <b>安</b> 与排位一般：这一记免掉，还要把它 <b>封住</b>——顶栏朱记照落，那一招往后他就再使不出来。横劈照样穿安，闪照样封不到。</li>
         <li>五气对决的 <b>吸气不再封顶五口</b>：起手五口只是底数，用掉再吸、越吸越多，气可以一直往上摞；气路既开，四十合仍不决便由江心收场判和。</li>
@@ -1980,7 +1999,11 @@ const ORDER = ['fy','xi','sg','ft','an','sh','hp','hg'];
 /* 无限战争的七钮：安 / 吸血 / 闪 / 防御 / 防御加强 / 攻击 / 攻击加强 */
 const INF_ORDER = ['fy','dn','sg','at','an','sh','vi'];
 const ALLIDS = ORDER.concat(['vi','dn','at']);
-const modelOrder=()=>MODE==='inf'?INF_ORDER:ORDER;
+/* 键位摆位面板：开着的时候，画面要按「正在摆的那一套」排，而不是按这一局的局制。
+   出了面板就还给局制本身——摆位只是摆位，不碰正在打的那一局。 */
+let KEYEDIT=false,KEYMODEL='rank';
+const previewModel=()=>KEYEDIT?KEYMODEL:(MODE==='inf'?'inf':'rank');
+const modelOrder=()=>previewModel()==='inf'?INF_ORDER:ORDER;
 const modelHas=id=>modelOrder().indexOf(id)>=0;
 /* 按键各在屏幕一侧：主键贴边，小键沿弧线紧贴主键（王者荣耀式） */
 /* 拇指自然扫掠是「向上向内」，所以小键一律排在主键上方或平齐，绝不落到主键下方。
@@ -1994,7 +2017,7 @@ const CLUSTER_INF = {
   left:{main:'fy',cy:.60,center:-90,dir:1,subs:['an','dn','sh']},
   right:{main:'sg',cy:.66,center:228,dir:-1,subs:['at','vi']}
 };
-const modelCluster=()=>MODE==='inf'?CLUSTER_INF:CLUSTER;
+const modelCluster=()=>previewModel()==='inf'?CLUSTER_INF:CLUSTER;
 const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
   vi:.92,dn:.90,at:.90};
 const SCALE=Object.assign({},DEFAULT_SCALE);
@@ -2025,11 +2048,6 @@ let SAVE_T=0;
 function saveSoon(){clearTimeout(SAVE_T);SAVE_T=setTimeout(saveSettings,240);}
 function applyKeyScale(id){
   const b=btnMe[id];if(b)b.style.setProperty('--s','calc(var(--disc) * '+SCALE[id]+')');
-}
-function resetSettings(){
-  SET.bgm=DEFAULT_SET.bgm;SET.sfx=DEFAULT_SET.sfx;SET.pos={};
-  for(const k in DEFAULT_SCALE){SCALE[k]=DEFAULT_SCALE[k];applyKeyScale(k);}
-  saveSettings();audioTune();layoutFans();syncSettingsUI();
 }
 /* 启动页小贴士：20 条，5 秒一换 */
 const TIPS=[
@@ -2687,7 +2705,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.6.1';
+const VERSION='1.6.2';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -2719,7 +2737,7 @@ function buildFans(){
 /* 以主键圆心为原点，小键沿指定角度紧贴排布 */
 /* 键面随局制换名：无限局那枚写「攻击」，常局仍写「普攻」 */
 function syncKeyNames(){
-  const inf=MODE==='inf';
+  const inf=previewModel()==='inf';
   for(const id of ALLIDS){
     const b=btnMe[id];if(!b)continue;
     const el=b.querySelector('.nm');if(!el)continue;
@@ -14513,16 +14531,35 @@ function verCommit(){
 // #region 设置：音量 · 键位大小 · 键位位置
 /* ---------------- 设置：音量 · 键位大小 · 键位位置 ---------------- */
 let SETSEL='fy',SET_FROM='start',DRAG=null;
+/* 键名：无限局里那枚「普攻」在这一套叫「攻击」 */
+const chipName=id=>(previewModel()==='inf'&&id==='sg')?'攻击':MOVES[id].name;
 function buildSetChips(){
-  const box=$('#setChips');box.innerHTML='';
-  for(const id of ORDER){
+  const box=$('#setChips');if(!box)return;
+  box.innerHTML='';
+  for(const id of modelOrder()){
     const c=document.createElement('button');
-    c.className='setchip';c.dataset.id=id;c.textContent=MOVES[id].name;
+    c.className='setchip';c.dataset.id=id;c.textContent=chipName(id);
     c.addEventListener('click',()=>{SETSEL=id;syncSettingsUI();});
     box.appendChild(c);
   }
+  if(modelOrder().indexOf(SETSEL)<0)SETSEL=modelOrder()[0];
 }
-function markPicked(){for(const id of ORDER)btnMe[id].classList.toggle('picked',EDIT&&id===SETSEL);}
+/* 面板里换一套键位：板上的键重新露出来、按那一套的弧排站位 */
+function setKeyModel(m){
+  KEYMODEL=(m==='inf')?'inf':'rank';
+  const row=$('#keyModelRow');
+  if(row)for(const b of row.children)b.classList.toggle('on',b.dataset.m===KEYMODEL);
+  syncKeyNames();
+  for(const id of ALLIDS){
+    const b=btnMe[id];if(!b)continue;
+    if(modelOrder().indexOf(id)>=0){b.classList.remove('hidden','sealed','sel');applyKeyScale(id);}
+    else{b.classList.add('hidden');b.classList.remove('picked','dragging','sel');}
+  }
+  SETSEL=modelOrder()[0];
+  buildSetChips();
+  layoutFans();markPicked();syncSettingsUI();
+}
+function markPicked(){for(const id of modelOrder())btnMe[id].classList.toggle('picked',EDIT&&id===SETSEL);}
 function syncSettingsUI(){
   const b=Math.round(SET.bgm*100),f=Math.round(SET.sfx*100);
   $('#volBgm').value=b;$('#volBgmV').textContent=b;
@@ -14536,14 +14573,17 @@ function enterEdit(){
   EDIT=true;
   document.body.classList.add('editing');
   fanMe.classList.add('editing');
-  for(const id of ORDER){btnMe[id].classList.remove('hidden','sealed','sel');applyKeyScale(id);}
+  for(const id of ALLIDS){
+    const b=btnMe[id];if(!b)continue;
+    if(modelOrder().indexOf(id)>=0){b.classList.remove('hidden','sealed','sel');applyKeyScale(id);}
+  }
   layoutFans();markPicked();
 }
 function exitEdit(){
   EDIT=false;DRAG=null;
   document.body.classList.remove('editing');
   fanMe.classList.remove('editing');
-  for(const id of ORDER)btnMe[id].classList.remove('picked','dragging');
+  for(const id of ALLIDS)btnMe[id].classList.remove('picked','dragging');
   renderFans();layoutFans();
 }
 function openSettings(from){
@@ -14577,29 +14617,34 @@ function setKeyPhase(live){
   if(go)go.textContent=live?'完 成':'开 始';
   const hint=document.getElementById('keyEditHint');
   if(hint)hint.textContent=live
-    ? '点一个键名选中它，再在画面上按住拖动摆位；大小用滑杆调。'
-    : '这是开局时的真实画面。点「开始」，或直接点画面上任意一个键，就能拖着摆。';
+    ? '点一个键名选中它，再在画面上按住拖动摆位；大小用滑杆调。上方可换排位八招 / 无限七钮。'
+    : '这是开局时的真实画面。点「开始」，或直接点画面上任意一个键，就能拖着摆；上方可换摆哪一套。';
   if(live){if(!EDIT)enterEdit();}else if(EDIT)exitEdit();
   syncSettingsUI();
 }
 function enterKeyEdit(){
+  KEYEDIT=true;
   document.body.classList.add('key-edit');
   document.body.classList.remove('key-live');
   if(EDIT)exitEdit();
+  /* 进面板先按这一局的局制摆：打排位就摆八招，打无限就摆七钮 */
+  setKeyModel(MODE==='inf'?'inf':'rank');
   setKeyPhase(false);
 }
 function leaveKeyEdit(){
+  KEYEDIT=false;KEYMODEL='rank';
   document.body.classList.remove('key-edit','key-live');
   KEYSNAP=null;
   if(EDIT)exitEdit();
   const go=document.getElementById('setDone');if(go)go.textContent='完 成';
-  syncSettingsUI();
+  renderFans();layoutFans();syncSettingsUI();
 }
 function closeSettings(){
   $('#setScr').classList.add('off');
   kfClear();
+  KEYEDIT=false;KEYMODEL='rank';
   document.body.classList.remove('set-nokeys','key-edit','key-live');
-  exitEdit();saveSettings();
+  exitEdit();saveSettings();layoutFans();
   if(SET_FROM==='pause')$('#pauseScr').classList.remove('off');
   else if(SET_FROM==='tut')$('#tutEnd').classList.remove('off');
 }
@@ -15186,7 +15231,14 @@ $('#setDone').addEventListener('click',()=>{
   if(!document.body.classList.contains('key-live')){keySnapshot();setKeyPhase(true);return;} /* 开始 */
   KEYSNAP=null;leaveKeyEdit();closeSettings();                                            /* 完成：存下就走 */
 });
-$('#setReset').addEventListener('click',()=>{resetSettings();SFX.tap();});
+/* 键位摆位里换一套（排位八招 / 无限七钮）；摆的是位置与大小，改完照样自动存 */
+if($('#keyModelRow'))$('#keyModelRow').addEventListener('click',e=>{
+  const b=e.target&&e.target.closest?e.target.closest('.keyModel'):null;
+  if(!b)return;
+  if(b.dataset.m===KEYMODEL)return;
+  if(window.SFX&&SFX.tap)SFX.tap();
+  setKeyModel(b.dataset.m);
+});
 if($('#pianoBtn'))$('#pianoBtn').addEventListener('click',()=>{
   PIANO=!PIANO;
   $('#pianoBtn').classList.toggle('on',PIANO);
