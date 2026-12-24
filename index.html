@@ -705,6 +705,29 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
 @keyframes inkSweep{0%{left:-180%}100%{left:100%}}
 @keyframes goldSweep{0%{left:-6%}100%{left:104%}}
 @keyframes wipeFade{0%,80%{opacity:1}100%{opacity:0}}
+/* 开局三秒：读数落纸，3·2·1 各按一拍，落定才起环 */
+.cd3{position:absolute;inset:0;z-index:19;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;}
+.cd3.on{opacity:1;visibility:visible;}
+.cd3 .inner{display:flex;flex-direction:column;align-items:center;gap:.12em;}
+.cd3 .lab{
+  font-family:'Noto Sans SC',sans-serif;font-size:10px;font-weight:400;
+  letter-spacing:.62em;text-indent:.62em;color:var(--ink3);opacity:.66;
+}
+.cd3 .num{
+  font-family:'Noto Serif SC',serif;font-weight:700;line-height:.92;
+  font-size:min(calc(var(--sh) * .20),calc(var(--sw) * .22));
+  color:var(--ink);letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;
+  text-shadow:0 2px 0 rgba(255,255,255,.55),0 12px 34px rgba(46,34,16,.14);
+}
+.cd3 .inner.in .num{animation:cd3tick .98s cubic-bezier(.2,.85,.25,1) forwards;}
+.cd3 .inner.in .lab{animation:cd3lab .98s ease-out forwards;}
+@keyframes cd3tick{
+  0%{opacity:0;transform:scale(1.34);filter:blur(7px);}
+  18%{opacity:.96;transform:scale(1);filter:blur(0);}
+  72%{opacity:.92;transform:scale(.994);}
+  100%{opacity:0;transform:scale(.90);filter:blur(3px);}
+}
+@keyframes cd3lab{0%{opacity:0;letter-spacing:.9em}25%{opacity:.66}100%{opacity:.34;letter-spacing:.5em}}
 /* 入场时 HUD 与键位淡入 */
 .topbar,.fan,.center,.mute{transition:opacity .42s ease;}
 .entering .topbar,.entering .fan,.entering .center,.entering .mute{opacity:0;}
@@ -1174,6 +1197,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
 
   <div class="wipe" id="wipe"><i></i><b></b></div>
 
+  <div class="cd3" id="cd3" aria-hidden="true"></div>
+
   <div class="veil" id="veil"></div>
 
   <div class="overlay" id="startScr">
@@ -1229,7 +1254,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.6.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.6.1</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>五气对决的 <b>安</b> 与排位一般：这一记免掉，还要把它 <b>封住</b>——顶栏朱记照落，那一招往后他就再使不出来。横劈照样穿安，闪照样封不到。</li>
+        <li>五气对决的 <b>吸气不再封顶五口</b>：起手五口只是底数，用掉再吸、越吸越多，气可以一直往上摞；气路既开，四十合仍不决便由江心收场判和。</li>
+        <li>每局开局先数 <b>三秒</b>：三·二·一各落一拍，数完才起第一环，免得一入局白丢半秒。教学局不数——课上要的是看得清。</li>
+        <li>教学第四步、择局图下的「局 制」方框、规则书「局制」一段一并校准。</li>
+      </ul>
+      <div class="logrow"><b>v1.6.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>娱乐两张大图底下各圈一道<b>「局 制」</b>方框，把这一局的规矩压在大图底下；「开 战」右边再添一枚同款<b>「新 手 教 程」</b>，按在哪局底下就只教哪一局。</li>
         <li><b>五气对决五步</b>：普攻一格一条命 → 防御抵一格 → 吸气封顶五口 → 安只免不封 → 轰两格收人。</li>
@@ -1534,7 +1566,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="funCard" id="funCardQ6">
           <div class="funArt"><canvas id="artSix"></canvas></div>
           <div class="funName">五 气 对 决</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">双方各起手 <b>五口气</b>、只 <b>一条命</b>：吸气照常，以五口为限，用掉再吸回来。此局<b>一概不封招</b>——安只免那一记，不落封条。一击定生死，对撞势均则各自收招。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">双方各起手 <b>五口气</b>、只 <b>一条命</b>：吸气照常，<b>不设上限</b>，用掉再吸、越吸越多。安与排位一般——免了这一记，还要 <b>封他一手</b>。开局先数 <b>三秒</b>。一击定生死，对撞势均则各自收招。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funQ6">开 战</button>
             <button class="funGo" id="tutQ6">新 手 教 程</button>
@@ -1610,7 +1642,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，另有<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常但以五口为限；此局一概不封招，安只免那一记，不落封条；一击定生死，对撞势均则各自收招）与<b>无限战争</b>（只七钮、一条命，每回合按其一：安 / 吸血 / 闪 / 防御 / 防御加强 / 攻击 / 攻击加强；攻防的底各一格，加强攒多少格就打多少格，出手即归底，增益不设上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，另有<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）与<b>无限战争</b>（只七钮、一条命，每回合按其一：安 / 吸血 / 闪 / 防御 / 防御加强 / 攻击 / 攻击加强；攻防的底各一格，加强攒多少格就打多少格，出手即归底，增益不设上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）。两局开局都先数<b>三秒</b>，数完才起环。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -2107,10 +2139,11 @@ const G = {
 let MODE='rank';
 const IS_RANK=()=>MODE==='rank';
 const Q6_START=5;
-/* 五气对决：只一条命，与排位同是一击定生死；此局一概不封招，安只免那一记，不落封条 */
+/* 五气对决：只一条命，与排位同是一击定生死；安与排位一般，免了这一记还要封它；
+   气路不设上限，起手五口只是底数，往后能一口气一口气往上摞 */
 const Q6_HP=1;
-/* 五气局里没有任何封禁：安免了招也不往对手身上按朱记 */
-const NO_SEAL=()=>MODE==='q6';
+/* 五气局四十合不决，江心收场判和（气不设上限，久磨无益，须有个了断） */
+const Q6_MAX_ROUND=40;
 
 // #endregion
 
@@ -2154,8 +2187,8 @@ function sim(aId,bId,fa,fb){
   /* 闪：本回合身法避开，一切来招落空；闪不算「招」，安既封不到也免不了它 */
   if(aId==='sh')r.dodgeA=true;
   if(bId==='sh')r.dodgeB=true;
-  if(aId==='an'){r.guardA=true; if(bId&&bId!=='hp'&&bId!=='sh'){r.voidB=true; if(!NO_SEAL())r.banB=bId;}}
-  if(bId==='an'){r.guardB=true; if(aId&&aId!=='hp'&&aId!=='sh'){r.voidA=true; if(!NO_SEAL())r.banA=aId;}}
+  if(aId==='an'){r.guardA=true; if(bId&&bId!=='hp'&&bId!=='sh'){r.voidB=true; r.banB=bId;}}
+  if(bId==='an'){r.guardB=true; if(aId&&aId!=='hp'&&aId!=='sh'){r.voidA=true; r.banA=aId;}}
   let toB=(A&&!r.voidA)?(A.dmg||0):0;
   let toA=(B&&!r.voidB)?(B.dmg||0):0;
   if(r.guardB&&aId!=='hp')toB=0;
@@ -2654,7 +2687,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.6.0';
+const VERSION='1.6.1';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -12742,11 +12775,11 @@ const TUT_STEPS={
   {pick:'fy',ai:'sg',me:4,aiQ:4,
    say:'对面普攻来了。按 <b>防御</b>：不耗气，刚好抵掉 1 格。此局没有第二格命，挡不下的那一格，不会再有下一回合补回来。'},
   {pick:'xi',ai:'fy',me:3,aiQ:5,
-   say:'气花掉了就按 <b>吸气</b>。此局吸气以 <b>五口</b> 为限：吸满五口为止，再吸也不涨——所以每一口都要算着用。'},
+   say:'气花掉了就按 <b>吸气</b>。此局吸气 <b>不设上限</b>：五口只是底数，用掉再吸、越吸越多，攒到多少全凭你算。'},
   {pick:'an',ai:'hg',me:5,aiQ:5,
-   say:'<b>安</b>：2 气、一局一次，这一记的伤害与效果一概免掉。但此局 <b>一概不封招</b>——它只免，不往对手身上按朱记，暗招照旧随他放。'},
+   say:'<b>安</b>：2 气、一局一次，这一记的伤害与效果一概免掉，并且 <b>封他一手</b>——和排位一样，被封的那一招往后他就再使不出来（看顶栏朱记）。他没使出的那一手，就是白送你的。'},
   {pick:'hg',ai:'fy',me:5,aiQ:0,
-   say:'收人用 <b>轰</b>：3 气打 2 格，不可反弹；对面防御只削得掉一格，剩下一格照落。五口气刚够放它一次，别早放空了。'}
+   say:'收人用 <b>轰</b>：3 气打 2 格，不可反弹；对面防御只削得掉一格，剩下一格照落。气上限已开，别怕攒，怕的是攒了不发。'}
   ],
   inf:[
   {pick:'sg',ai:'at',me:9,aiQ:9,
@@ -12877,6 +12910,26 @@ function startTutorial(mode,from,tries){
 
 // #region 回合流程
 /* ---------------- 回合流程 ---------------- */
+/* 开局三秒：3·2·1 各落一拍，落定才起第一环。
+   教学局不数——课上要的是看得清，不是等得起。 */
+async function countdown3(){
+  const el=$('#cd3');
+  if(!el||TUT.on)return;
+  const ep=EPOCH, ring=document.querySelector('.center');
+  el.classList.add('on');
+  if(ring)ring.classList.add('off');           /* 读数未落定，环先收起，免得看着像已经在走 */
+  for(const ch of ['3','2','1']){
+    if(ep!==EPOCH){el.classList.remove('on');el.innerHTML='';if(ring)ring.classList.remove('off');return;}
+    el.innerHTML='<div class="inner"><i class="lab">開 局</i><b class="num">'+ch+'</b></div>';
+    const box=el.firstElementChild;
+    void box.offsetWidth;box.classList.add('in');
+    tone(ch==='1'?320:240,.4,'sine',.035,110);
+    await wait(1000);
+  }
+  el.classList.remove('on');
+  el.innerHTML='';
+  if(ring)ring.classList.remove('off');
+}
 async function startGame(){
   if(G.busy)return;G.busy=true;
   try{await startGameInner();}finally{G.busy=false;}
@@ -12898,6 +12951,8 @@ async function startGameInner(){
   $('#pauseScr').classList.add('off');
   $('#tutEnd').classList.add('off');
   $('#pauseBtn').classList.add('off');
+  /* 上一局的读数若还挂在屏上（中途退出），先摘干净 */
+  {const c=$('#cd3');if(c){c.classList.remove('on');c.innerHTML='';}}
   const first=$('#startScr').classList.contains('off')===false;
   const wipe=$('#wipe'),stage=$('#stage')||$('#arena').parentNode;
   /* 大字散墨 */
@@ -12929,6 +12984,8 @@ async function startGameInner(){
   playAnim('ai',(DRESS.ai&&DRESS.ai.ready)||'readyB',1250);
   await wait(180);
   wipe.classList.remove('on');
+  /* 三、二、一：数完才把环推起来，免得一入局就白丢半秒 */
+  await countdown3();
   $('#pauseBtn').classList.remove('off');
   startRound();
 }
@@ -12939,7 +12996,7 @@ function resetMatch(){
   G.hpMax=hpMax;
   G.me={qi:0,hp:hpMax,hpMax:hpMax,atkUp:0,defUp:0,banned:new Set(),anUsed:false,shUsed:false,sel:null};
   G.ai={qi:0,hp:hpMax,hpMax:hpMax,atkUp:0,defUp:0,banned:new Set(),anUsed:false,shUsed:false};
-  /* 娱乐局：五气各起手五口气、吸气照常（但封顶五口）；无限局气不竭，靠每回合补满 */
+  /* 娱乐局：五气各起手五口气、往后吸气不设上限（五口只是底数）；无限局气不竭，靠每回合补满 */
   if(MODE==='q6'){
     G.me.qi=Q6_START;G.ai.qi=Q6_START;
   }else if(MODE==='inf'){
@@ -14018,11 +14075,7 @@ async function resolveRound(){
   if(MODE!=='inf'){
     G.me.qi=Math.max(0,G.me.qi-(a?MOVES[a].cost:0)+r.qiA);
     G.ai.qi=Math.max(0,G.ai.qi-(b?MOVES[b].cost:0)+r.qiB);
-    /* 五气对决：吸气能回，但封顶五口，气不会越吸越多 */
-    if(MODE==='q6'){
-      G.me.qi=Math.min(Q6_START,G.me.qi);
-      G.ai.qi=Math.min(Q6_START,G.ai.qi);
-    }
+    /* 五气对决：吸气不设上限，用掉再吸，气可以一直往上摞 */
   }
   if(a==='an')G.me.anUsed=true;
   if(b==='an')G.ai.anUsed=true;
@@ -14088,6 +14141,11 @@ async function resolveRound(){
   }
   /* 无限战争：局总有尽时。四十合两不相犯，江心便把两边一并收去，判和 */
   if(MODE==='inf'&&G.round>=40){
+    G.phase='over';floatWord('四 十 合 不 決 · 江 心 收 場');await w(760);
+    endGame('even');return;
+  }
+  /* 五气对决亦设一条底线：气能一直吸下去，久磨便没了了断——四十合不决同样收场 */
+  if(MODE==='q6'&&G.round>=Q6_MAX_ROUND){
     G.phase='over';floatWord('四 十 合 不 決 · 江 心 收 場');await w(760);
     endGame('even');return;
   }
