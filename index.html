@@ -15842,7 +15842,10 @@ async function triResolve(){
   }
   /* 相抵的那一对先说一声 */
   if(r.cancel.length){
-    try{floatWord('两 记 相 抵');}catch(e){}
+    /* 这一句错到 41% 处，免得与「你 · 招式」那一行叠成一团 */
+    try{const d=document.createElement('div');d.className='floatWord';
+      d.textContent='两 记 相 抵';d.style.top='41%';d.style.color='#8f2a1d';
+      arena.appendChild(d);setTimeout(()=>d.remove(),1000);}catch(e){}
     await w(160);
     if(EPOCH!==ep)throw ABORT;
   }
