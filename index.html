@@ -404,14 +404,22 @@ body.kb .skill .disc{transition:transform .16s ease;}
 .skill.k4 .nm{font-size:calc(var(--s)*.215);line-height:1.12;letter-spacing:0;width:2.2em;word-break:break-all;}
 /* 无限战争：攻/防当前格数、两个加强攒着的格数 */
 /* 三合一择：每满三合铺四张牌，点一张，暗影同时自己择一张。
-   牌面只报「此刻几格 → 加一格」，别的字一概不留 */
-.boostHead{position:relative;display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
-.boostHead b{font-size:clamp(17px,3.1vh,23px);font-weight:900;letter-spacing:.42em;text-indent:.42em;}
-.boostHead i{font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:9px;letter-spacing:.24em;color:var(--ink3);}
-.boostRow{position:relative;display:flex;gap:clamp(8px,1.4vw,14px);flex-wrap:wrap;justify-content:center;}
+   牌面只报「此刻几格 → 加一格」，别的字一概不留。
+   尺寸一律按舞台（--sw / --sh）算：竖握转屏时 vw/vh 是反的，牌会被挤成竖条。 */
+.boostHead{position:relative;display:flex;align-items:baseline;justify-content:center;
+  gap:clamp(8px,calc(var(--sw)*.012),14px);margin-bottom:clamp(8px,calc(var(--sh)*.032),18px);}
+.boostHead b{font-size:clamp(15px,calc(var(--sh)*.066),25px);font-weight:900;letter-spacing:.36em;text-indent:.36em;}
+.boostHead i{font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:clamp(8px,calc(var(--sh)*.020),10.5px);
+  letter-spacing:.22em;color:var(--ink3);}
+.boostRow{--bgap:clamp(7px,calc(var(--sw)*.013),14px);
+  position:relative;display:flex;gap:var(--bgap);flex-wrap:nowrap;align-items:stretch;justify-content:center;}
 .boostCard{
-  position:relative;box-sizing:border-box;width:clamp(96px,15vw,132px);min-height:clamp(120px,21vh,158px);
-  display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 9px;
+  position:relative;box-sizing:border-box;
+  width:clamp(112px,calc((var(--sw)*.94 - var(--bgap)*3)/4),214px);
+  height:clamp(150px,calc(var(--sh)*.475),244px);
+  display:flex;flex-direction:column;align-items:center;
+  gap:clamp(3px,calc(var(--sh)*.010),8px);
+  padding:clamp(9px,calc(var(--sh)*.030),18px) clamp(6px,calc(var(--sw)*.009),12px) clamp(8px,calc(var(--sh)*.024),14px);
   border:1px solid rgba(20,18,13,.42);border-radius:2px;
   background:linear-gradient(180deg,#fffdf7,#f1e9d7);color:var(--ink);
   box-shadow:0 8px 22px rgba(30,22,10,.16);
@@ -420,22 +428,31 @@ body.kb .skill .disc{transition:transform .16s ease;}
 .boostCard::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,168,97,.34);border-radius:1px;pointer-events:none;}
 .boostCard:active{transform:translateY(1px) scale(.99);}
 .boostCard:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(30,22,10,.20);border-color:var(--ink);}
-.boostCard .bk{font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:8px;letter-spacing:.22em;color:var(--ink3);}
-.boostCard .bn{font-size:clamp(11px,1.9vh,13px);font-weight:700;letter-spacing:.10em;line-height:1.35;text-align:center;}
-.boostCard .bv{display:flex;align-items:baseline;gap:4px;line-height:1;}
-.boostCard .bv s{font-family:'Noto Sans SC',sans-serif;font-size:13px;color:var(--ink3);text-decoration:none;opacity:.55;}
-.boostCard .bv s::after{content:"→";font-size:9px;margin:0 2px;opacity:.7;}
-.boostCard .bv em{font-style:normal;font-size:clamp(19px,3.4vh,25px);font-weight:900;color:#8c5a34;}
-.boostCard .bt{font-family:'Noto Sans SC',sans-serif;font-size:8.5px;line-height:1.4;letter-spacing:.02em;color:var(--ink3);text-align:center;margin-top:auto;}
+.boostCard .bk{position:absolute;top:clamp(5px,calc(var(--sh)*.015),9px);right:clamp(6px,calc(var(--sw)*.008),10px);
+  font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:clamp(7px,calc(var(--sh)*.016),8.5px);
+  letter-spacing:.16em;color:var(--ink3);opacity:.85;}
+.boostCard .bn{margin-top:clamp(6px,calc(var(--sh)*.022),12px);
+  font-size:clamp(12px,calc(var(--sh)*.040),17px);font-weight:700;letter-spacing:.04em;
+  line-height:1.2;text-align:center;white-space:nowrap;}
+.boostCard .bv{display:flex;align-items:baseline;gap:clamp(2px,calc(var(--sw)*.005),6px);margin:auto 0;line-height:1;}
+.boostCard .bv s{font-family:'Noto Sans SC',sans-serif;font-size:clamp(12px,calc(var(--sh)*.044),20px);
+  color:var(--ink3);text-decoration:none;opacity:.42;}
+.boostCard .bv s::after{content:"→";font-size:.60em;margin:0 clamp(2px,calc(var(--sw)*.004),5px);opacity:.85;}
+.boostCard .bv em{font-style:normal;font-size:clamp(22px,calc(var(--sh)*.088),40px);font-weight:900;color:#8c5a34;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);}
+.boostCard .bv u{font-style:normal;text-decoration:none;font-size:clamp(8px,calc(var(--sh)*.024),11px);
+  color:#8c5a34;opacity:.72;margin-left:.14em;letter-spacing:.04em;}
+.boostCard .bt{font-family:'Noto Sans SC',sans-serif;font-size:clamp(8.5px,calc(var(--sh)*.023),11.5px);
+  line-height:1.5;letter-spacing:.02em;color:rgba(70,58,46,.80);text-align:center;}
 .boostCard.taken{border-color:#8c5a34;box-shadow:0 0 0 3px rgba(201,168,97,.28),0 12px 26px rgba(30,22,10,.2);}
 /* 被封的那一手：这张牌不再「再长一格」，改为解封 —— 朱边压一道，与其余三张分开看 */
 .boostCard.unseal{border-color:rgba(135,25,26,.55);background:linear-gradient(180deg,#fffdf7,#f4e6dd);}
 .boostCard.unseal .bv em{color:var(--red);}
 .boostCard.unseal .bn{color:#7d1c1c;}
 .boostPick{
-  position:relative;margin-top:14px;min-height:14px;
-  font-family:'Noto Sans SC',sans-serif;font-size:10px;letter-spacing:.16em;color:rgba(74,62,52,.82);
-  opacity:0;transition:opacity .2s;
+  position:relative;margin-top:clamp(8px,calc(var(--sh)*.026),16px);min-height:14px;
+  font-family:'Noto Sans SC',sans-serif;font-size:clamp(9px,calc(var(--sh)*.021),11px);letter-spacing:.16em;
+  color:rgba(74,62,52,.82);opacity:0;transition:opacity .2s;
 }
 .boostPick.on{opacity:1;}
 .boostPick b{font-weight:700;color:#8c5a34;}
@@ -1513,7 +1530,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.6.3</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.6.4</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>「三 合 一 择」重排：四张牌<b>按舞台宽高现算</b>，竖握转屏时不再被挤成四根竖条，牌名一行横着读。</li>
+        <li>牌面只留三层：<b>其几</b>／<b>牌名</b>／<b>此刻几格 → 加一格（带单位）</b>，底下小字写这一张管什么；解封那张仍旧朱边。</li>
+        <li>抬头补一句「<b>四 张 择 一</b>」，与回合数并排。</li>
+      </ul>
+      <div class="logrow"><b>v2.6.3</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>留名提示<b>回来了</b>：占位的「无名客」不再写回首屏那个框，<b>「留下你的名字」</b>照常淡在那里。</li>
         <li>回首页<b>重新请留姓名</b>：排位回来自不必说，从娱乐局回来时若还没真正留过名，也会弹一次「少侠请留姓名」；留过名的就不打扰。</li>
@@ -3199,7 +3222,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.6.3';
+const VERSION='2.6.4';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -14159,18 +14182,18 @@ function boostPick(){
       d.dataset.k=b.k;
       d.innerHTML=sealed
         ?('<i class="bk">其 '+'一二三四'[i]+'</i>'+
-          '<b class="bn">'+MOVES[b.k].name+' · 解 封</b>'+
+          '<b class="bn">'+MOVES[b.k].name+' · 解封</b>'+
           '<span class="bv"><s>封</s><em>解</em></span>'+
-          '<span class="bt">解回这一手，原本攒下的加强照留，再添'+b.unit+'</span>')
+          '<span class="bt">解回这一手<br>加强照留</span>')
         :('<i class="bk">其 '+'一二三四'[i]+'</i>'+
           '<b class="bn">'+b.name+'</b>'+
-          '<span class="bv"><s>'+cur+'</s><em>'+(cur+1)+'</em></span>'+
+          '<span class="bv"><s>'+cur+'</s><em>'+(cur+1)+'</em><u>'+b.unit+'</u></span>'+
           '<span class="bt">'+b.tip+'</span>');
       d.addEventListener('click',()=>{if(BOOSTP.pick)BOOSTP.pick(b.k);});
       row.appendChild(d);
     });
     const rb=$('#boostRound');
-    if(rb)rb.textContent='第 '+String(G.round).padStart(2,'0')+' 合';
+    if(rb)rb.textContent='第 '+String(G.round).padStart(2,'0')+' 合 · 四 张 择 一';
     scr.classList.remove('off');
     tone(300,.5,'sine',.03,120);
     BOOSTP.pick=k=>{
