@@ -249,6 +249,35 @@ body.trmode .triArrow{display:flex;}
 .triArrow.r{right:calc(var(--sw) * .038);}
 .triArrow:active{transform:scale(.94);background:radial-gradient(120% 120% at 40% 30%,rgba(190,42,40,.14),rgba(238,230,212,.92));}
 .triArrow:disabled{opacity:.32;}
+/* 自己倒下后：横签转成「观战中」，两枚箭头与自己的键一并收起 */
+.triSelf.out{opacity:.86;}
+.triSelf.out .tname{background:rgba(90,84,72,.92);}
+body.triout .triArrow{display:none;}
+/* 观战问讯：一张小纸片，只问一句「要不要留在场边把结局看完」 */
+.triAsk{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:26;
+  display:flex;flex-direction:column;align-items:center;gap:clamp(8px,calc(var(--sh) * .018),14px);
+  padding:clamp(14px,calc(var(--sh) * .034),24px) clamp(18px,calc(var(--sh) * .042),30px);
+  border:1px solid rgba(38,34,26,.34);border-radius:2px;
+  background:linear-gradient(180deg,rgba(253,250,243,.97),rgba(243,236,220,.94));
+  box-shadow:0 12px 32px rgba(20,18,13,.26),inset 0 0 20px rgba(96,74,36,.05);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+.triAsk:not(.off){opacity:1;pointer-events:auto;}
+.triAsk h4{margin:0;font-family:'Noto Serif SC',serif;font-size:clamp(14px,calc(var(--sh) * .032),19px);
+  letter-spacing:.22em;color:var(--ink);font-weight:900;}
+.triAsk p{margin:0;font-family:'Noto Sans SC',sans-serif;font-size:clamp(10px,calc(var(--sh) * .021),12.5px);
+  line-height:1.7;letter-spacing:.04em;color:var(--ink2);text-align:center;max-width:17em;}
+.triAsk .row{display:flex;gap:10px;}
+.triAsk button{
+  font-family:'Noto Serif SC',serif;font-weight:700;letter-spacing:.10em;
+  font-size:clamp(11px,calc(var(--sh) * .023),14px);
+  padding:clamp(6px,calc(var(--sh) * .012),10px) clamp(14px,calc(var(--sh) * .026),20px);
+  border:1px solid rgba(38,34,26,.40);border-radius:2px;cursor:pointer;
+  background:radial-gradient(120% 120% at 40% 30%,rgba(253,249,240,.98),rgba(236,228,210,.94));
+  color:var(--ink);
+}
+.triAsk button.ghost{background:transparent;color:var(--ink3);border-color:rgba(38,34,26,.24);}
 /* 伤害 / 回复：贴着人物身体往上飘的一枚小字，红者失血，绿者得血 */
 .hpFloat{
   position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:6;
@@ -922,6 +951,8 @@ body.force-land .rotate{display:none!important;}
 body.force-land .topbar{padding-top:9px;}
 body.force-land .fan{left:0;right:0;}
 body.force-land .mute{top:8px;right:10px;}
+/* 整幅转 90° 后，两枚换靶箭头会恰好压在上栏左右两枚姓名印上，往框里让一段 */
+body.force-land .triArrow{bottom:calc(var(--sh) * .165);}
 
 /* ============ 暂停键 · 暂停幕 · 设置 ============ */
 .pauseBtn{
@@ -1291,6 +1322,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
     </div>
     <button class="triArrow l" id="triL" aria-label="标左边那位">‹</button>
     <button class="triArrow r" id="triR" aria-label="标右边那位">›</button>
+    <!-- 自己倒下：问一句要不要留在场边，把两位暗影的结局看完 -->
+    <div class="triAsk off" id="triAsk">
+      <h4>你 倒 下 了</h4>
+      <p>场里还剩两位暗影。要留在场边，看他们分出个胜负么？</p>
+      <div class="row">
+        <button id="triWatchGo">继 续 观 战</button>
+        <button class="ghost" id="triWatchEnd">收 场</button>
+      </div>
+    </div>
   <div class="overlay setscr off" id="setScr">
     <div class="setcard">
       <div class="sethead"><h3>设 置<span class="setver"><span class="verNum">v1.0.0</span> · by SHUN</span></h3></div>
@@ -1431,7 +1471,17 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.0.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.1.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三足鼎立整座场子重搭：不再坐船头，改在<b>石板铺地的广场</b>上，四面<b>竹林</b>围住。竹梢被风掀动、竹叶旋落、石缝生苔、贴地一层薄雾；石地不是船板，脚下不晃。</li>
+        <li>左右两位换了姓名：左 <b>大师没吃药</b>、右 <b>金色年华</b>。</li>
+        <li>结算改<b>按总和</b>：每合三人同时出手、各自不知谁打谁，你挨的是<b>另外两人打过来的总和</b>——防御挡 1 格、大防挡 2 格，都是一次减总和，不是每记各减一遍。</li>
+        <li><b>反弹收成「唯一的一击」</b>：只有一个人打你时才反弹得回去；两个人同时打过来，反弹<b>不成立</b>，两记照落——这一合倒下便只有你，带不走人。</li>
+        <li>两位暗影挑靶改<b>绝对随机</b>：不看血、不记仇，各掷各的骰子。</li>
+        <li>新增三招专属技：<b>双刀</b>（2 气，两把小李飞刀，另外两人各 1 格）／<b>核爆</b>（5 气，另外两人各 2 格，出手随机演<b>喷火龙</b>或<b>掀巨浪</b>）／<b>大防</b>（1 气，本合挡 2 格）。键位一侧四五枚排不下，改分<b>内外两环</b>。</li>
+        <li>你倒下之后，可以择<b>继续观战</b>，留在场边看两位暗影分出胜负，结算纸上写明谁独自站在场中。</li>
+      </ul>
+      <div class="logrow"><b>v2.0.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>娱乐择局改<b>四等分</b>：左上五气对决、右上无限战争、左下<b>三足鼎立</b>、右下敬请期待；每张大图底下照旧一口「局 制」方框，右侧并添一枚<b>新手教程</b>，四个局各有各的课。</li>
         <li>新增<b>三足鼎立</b>：第一人称坐在<b>船头</b>，左 <b>墨影</b>、右 <b>孤鸿</b>，各五格血、起手两口气。每合三人同时出手，你只打<b>被朱环标中的那一位</b>——<b>转手机</b>（陀螺仪）或按 <b>‹ ›</b> 两枚箭头换靶，默认先标血最少者；标靶头顶悬一枚<b>朱环信标</b>，环垂倒三角正指眉心。防御只挡一格，横劈破甲；两位暗影彼此是仇家、也会互砍，三十六合不决便由江心收场。</li>
@@ -1796,7 +1846,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="funCard" id="funCardTri">
           <div class="funArt"><canvas id="artTri"></canvas></div>
           <div class="funName">三 足 鼎 立</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">第一人称：你在船头，左 <b>墨影</b>、右 <b>孤鸿</b>。每合三人同时出手，你只打 <b>被标中的那一位</b>——<b>转手机</b>或按 <b>← →</b> 换靶，默认先标 <b>血最少</b>者。各 <b>五格血</b>、起手 <b>两口气</b>；<b>防御只挡一格</b>，两位暗影也会互砍。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">石板广场、四面竹林，第一人称：左 <b>大师没吃药</b>、右 <b>金色年华</b>。<b>每合三人同时出手</b>，各自不知谁打谁；你挨的是<b>两人打来的总和</b>。你只打 <b>被朱环标中的那一位</b>——<b>转手机</b>或按 <b>← →</b> 换靶。各 <b>五格血</b>、起手 <b>两口气</b>，八招之外另有 <b>双刀</b>／<b>核爆</b>／<b>大防</b>。你倒下后还能<b>继续观战</b>。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funTri">开 战</button>
             <button class="funGo" id="tutTri">新 手 教 程</button>
@@ -1865,6 +1915,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="mvNote"><span class="mk"><b>闪</b></span><p>0 气 · 全局仅一次；本回合一切来招落空，自己也不伤人、不涨气。形：残影 / 纸人 / 入水 / 惊鹭 / 沉雾 / 红剪纸。</p></div>
     <div class="mvNote"><span class="mk"><b>轰</b><i><s></s><s></s><s></s></i></span><p>3 气 · 2 格伤害，不可被反弹；对防御仍是 2−1=1 格。形：极光 / 神龙天降 / 鲲 / 天降踢 / 暗影分身。</p></div>
     <hr/>
+    <p><b>三足专属三招</b>　只在三足鼎立里出现，另外两个局制不挂这三枚钮。</p>
+    <div class="mvNote"><span class="mk"><b>双刀</b><i><s></s><s></s></i></span><p>2 气 · 两把小李飞刀同时掷出，<b>另外两人各 1 格</b>；不看标靶，可被安、被闪、被反弹。形：小李飞刀 / 燕双飞 / 剪水 / 双刃。</p></div>
+    <div class="mvNote"><span class="mk"><b>核爆</b><i><s></s><s></s><s></s><s></s><s></s></i></span><p>5 气 · 另外两人<b>各 2 格</b>；出手时随机演一种——召<b>喷火龙</b>烧过去，或<b>掀起巨浪</b>把两人一起拍翻。形：神龙 / 巨浪 / 烛龙 / 怒涛。</p></div>
+    <div class="mvNote"><span class="mk"><b>大防</b><i><s></s></i></span><p>1 气 · 这一合<b>合计挡 2 格</b>（防御只挡 1 格）。形：石墙 / 铁壁 / 禅定 / 山门。</p></div>
+    <hr/>
     <p><b>克制</b>　六条生克，记这六句即可。</p>
     <p>　<b>防御</b> 削「普攻」「横劈」各 1 格；对「轰」只削 1 格，仍吃 1 格。</p>
     <p>　<b>反弹</b> 只化得掉恰 1 格之伤（普攻 / 横劈 / 安的反噬）；对「轰」无效，照吃 2 格。</p>
@@ -1877,7 +1932,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各<b>十格血</b>、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各择一张强化——安多一次 / 闪多一次 / 轰多一格 / 回多一格，不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（第一人称坐船头，左 <b>墨影</b>、右 <b>孤鸿</b>，各 <b>五格血</b>、起手<b>两口气</b>；每合三人同时出手，你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；<b>防御只挡一格</b>，横劈破甲照穿；两位暗影彼此是仇家、也会互砍，三十六合不决由江心收场）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各<b>十格血</b>、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各择一张强化——安多一次 / 闪多一次 / 轰多一格 / 回多一格，不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>五格血</b>、起手<b>两口气</b>；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格，反弹只认<b>唯一的一击</b>，两人同打便不成立；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>核爆</b>（5 气，两人各 2 格，喷火龙或掀巨浪随机）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -1913,14 +1968,20 @@ const MOVES = {
   /* 无限战争四钮：安 / 闪 / 轰 / 回。气不竭，四钮一概不吃气，
      所以这里只记名目，格数（伤害、回血量、可用次数）一律记在 G 上，
      由「强化」去长——那几个数一局之内只会往上走 */
-  hui:{name:'回',cost:0}
+  hui:{name:'回',cost:0},
+  /* 三足鼎立专属三招：aoe=一记打「另外两个人」；guard=本合挡几格；boom=核爆（双特效） */
+  sd:{name:'双刀',cost:2,dmg:1,aoe:1},
+  nb:{name:'核爆',cost:5,dmg:2,aoe:1,boom:1},
+  df:{name:'大防',cost:1,guard:2}
 };
 const FORMS = {
   sg:['火球','冰锥','手里剑','墨鸦','花镖'], xi:['莲华','圆辉','紫阵','星屑','篆轮'],
   fy:['土盾','水盾','火墙','风障','金钟罩','盾'],
   hg:['极光','神龙天降','鲲','天降踢','暗影分身'], ft:['传送门','太极','镜','回旋踢','葫芦'], hp:['气波','闪电','月牙','尚方剑','飞盾','居合斩'],
   an:['书','符','水草','竹简','账册','蛛网','官印'], sh:['残影','纸人','入水','惊鹭','沉雾','红剪纸'],
-  hui:['回春','吐纳','养气','归元','续脉']
+  hui:['回春','吐纳','养气','归元','续脉'],
+  sd:['小李飞刀','燕双飞','剪水','双刃'], nb:['神龙','巨浪','烛龙','怒涛'],
+  df:['石墙','铁壁','禅定','山门']
 };
 /* ---------------- 大师 / 宗师 / 至尊：三把铜 · 六把银 · 九把金，输或和即断 ---------------- */
 const MASTER_AT=3, GRAND_AT=6, SOVEREIGN_AT=9;
@@ -2214,12 +2275,15 @@ const formFor=(who,id)=>{
 const ORDER = ['fy','xi','sg','ft','an','sh','hp','hg'];
 /* 无限战争四钮：左 回 / 安，右 轰 / 闪。攻守各占一手，暗影与你同一套 */
 const INF_ORDER = ['hui','an','hg','sh'];
-const ALLIDS = ORDER.concat(['hui']);
+/* 三足鼎立十一招：八招俱全，另添 双刀 / 核爆 / 大防 */
+const TRI_ORDER = ['fy','xi','sg','hg','hp','an','sh','ft','df','sd','nb'];
+const ALLIDS = ORDER.concat(['hui','df','sd','nb']);
 /* 键位摆位面板：开着的时候，画面要按「正在摆的那一套」排，而不是按这一局的局制。
    出了面板就还给局制本身——摆位只是摆位，不碰正在打的那一局。 */
 let KEYEDIT=false,KEYMODEL='rank';
-const previewModel=()=>KEYEDIT?KEYMODEL:(MODE==='inf'?'inf':'rank');
-const modelOrder=()=>previewModel()==='inf'?INF_ORDER:ORDER;
+const previewModel=()=>KEYEDIT?KEYMODEL:(MODE==='inf'?'inf':(MODE==='tri'?'tri':'rank'));
+const modelOrder=()=>{const p=previewModel();
+  return p==='inf'?INF_ORDER:(p==='tri'?TRI_ORDER:ORDER);};
 const modelHas=id=>modelOrder().indexOf(id)>=0;
 /* 按键各在屏幕一侧：主键贴边，小键沿弧线紧贴主键（王者荣耀式） */
 /* 拇指自然扫掠是「向上向内」，所以小键一律排在主键上方或平齐，绝不落到主键下方。
@@ -2234,9 +2298,16 @@ const CLUSTER_INF = {
   left:{main:'hui',cy:.62,center:-112,dir:1,subs:['an']},
   right:{main:'hg',cy:.62,center:248,dir:-1,subs:['sh']}
 };
-const modelCluster=()=>previewModel()==='inf'?CLUSTER_INF:CLUSTER;
+/* 三足鼎立十一招：左手仍是 防御（主）· 大防 安 反弹 闪，右手 吸气（主）· 普攻 轰 双刀 横劈 核爆。
+   一侧四五枚，排不下就分内外两环（layoutFans 里现算），常用的那几枚贴内环 */
+const CLUSTER_TRI = {
+  left:{main:'fy',cy:.62,center:-112,dir:1,subs:['df','an','ft','sh']},
+  right:{main:'xi',cy:.62,center:248,dir:-1,subs:['sg','hg','sd','hp','nb']}
+};
+const modelCluster=()=>{const p=previewModel();
+  return p==='inf'?CLUSTER_INF:(p==='tri'?CLUSTER_TRI:CLUSTER);};
 const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
-  hui:1.16};
+  hui:1.16,df:.94,sd:.92,nb:.92};
 const SCALE=Object.assign({},DEFAULT_SCALE);
 let DISC=52;   // 圆盘直径缓存，避免拖动时每帧强制重算样式
 /* 设置：音量 / 键位大小 / 键位位置（位置存归一化坐标，换机型不走样） */
@@ -2961,7 +3032,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.0.0';
+const VERSION='2.1.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -2970,7 +3041,8 @@ const tagAi=$('#tagAi'),tagMe=$('#tagMe'),fanMe=$('#fanMe');
 const btnMe={};
 const cv=$('#cv'),ctx=cv.getContext('2d');
 
-const KEYMAP={fy:'A',xi:'S',sg:'D',ft:'F',an:'G',hp:'H',hg:'J',sh:'K',hui:'S',vi:'S',dn:'F',at:'H'};
+const KEYMAP={fy:'A',xi:'S',sg:'D',ft:'F',an:'G',hp:'H',hg:'J',sh:'K',hui:'S',vi:'S',dn:'F',at:'H',
+  df:'Q',sd:'E',nb:'R'};
 function buildFans(){
   for(const id of ALLIDS){
     const m=MOVES[id];
@@ -3019,24 +3091,33 @@ function layoutFans(){
     const n=c.subs.length;
     const sec=FAN_SECT[key];
     const span=sec.to-sec.from;
-    /* 扇区里均分一格占多少度；弧半径先取「恰好贴着主键」，塞不下就撑到刚好塞得下 */
-    const share=n>1?span/(n-1):span;
-    let d=mainR+subR+gap;
-    if(n>1)d=Math.max(d,(subR+gap*.5)/Math.sin(share/2*Math.PI/180));
-    const need=2*Math.asin(Math.min(.95,(subR+gap*.5)/d))*180/Math.PI;
-    const step=Math.min(need,share);
-    let angles;
-    if(n===1)angles=[key==='left'?-54:-126];
-    else angles=c.subs.map((_,i)=>sec.from+step*i+(share-step)*(n-1)/2);
+    const mid=(sec.from+sec.to)/2;
+    /* 分环：三枚以内一排贴着主键；四五枚分内外两环，常用的（写在前面）贴内环，
+       外环角度收窄一圈，成扇形套叠，手机上也塞得下、不至于互相压盘 */
+    let rows;
+    if(n<=3)rows=[c.subs.slice()];
+    else{const cut=n>=5?3:2;rows=[c.subs.slice(0,cut),c.subs.slice(cut)];}
+    const items=[];
+    for(let ri=0;ri<rows.length;ri++){
+      const row=rows[ri],m=row.length;
+      const rspan=span*(1-ri*.16);
+      const share=m>1?rspan/(m-1):rspan;
+      let d=mainR+subR+gap+ri*(subR*2+gap*.55);
+      if(m>1)d=Math.max(d,(subR+gap*.5)/Math.sin(share/2*Math.PI/180));
+      const need=2*Math.asin(Math.min(.95,(subR+gap*.5)/d))*180/Math.PI;
+      const step=Math.min(need,share);
+      const a0=mid-(step*(m-1))/2;
+      for(let i=0;i<m;i++)items.push({id:row[i],ang:a0+step*i,d});
+    }
     const mx=key==='left'?pad+mainR:r.width-pad-mainR;
-    const up=Math.max(...angles.map(a=>-Math.sin(a*Math.PI/180)*d))+subR;
-    const dn=Math.max(...angles.map(a=>Math.sin(a*Math.PI/180)*d));
+    const up=Math.max(...items.map(o=>-Math.sin(o.ang*Math.PI/180)*o.d))+subR;
+    const dn=Math.max(...items.map(o=>Math.sin(o.ang*Math.PI/180)*o.d));
     const my=clamp(r.height*c.cy,pad+Math.max(mainR,up),
                    r.height-pad-mainR-dn-r.height*.035);
     putKey(c.main,mx,my,r);
-    for(let i=0;i<n;i++){
-      const id=c.subs[i],a=angles[i]*Math.PI/180;
-      putKey(id,mx+Math.cos(a)*d,my+Math.sin(a)*d,r);
+    for(const o of items){
+      const a=o.ang*Math.PI/180;
+      putKey(o.id,mx+Math.cos(a)*o.d,my+Math.sin(a)*o.d,r);
     }
   }
 }
@@ -3151,6 +3232,14 @@ function renderHud(){
 function renderFans(){
   const ord=modelOrder();
   const me=me_();      /* 三足：自己那副身子在船头，键归它管 */
+  /* 三足里自己已经倒下：观战没有手可按，键全收起来 */
+  if(MODE==='tri'&&G.pl&&G.pl.hp<=0){
+    for(const id of ALLIDS){
+      const b=btnMe[id];if(!b)continue;
+      b.classList.add('hidden');b.classList.remove('sel','sealed','pop','tutHot');
+    }
+    return;
+  }
   /* 别的局型的键先收起，只留本局那七枚 / 八枚 */
   for(const id of ALLIDS){
     if(ord.indexOf(id)>=0)continue;
@@ -3371,7 +3460,7 @@ const BOAT={
 const geo={
   /* 三足鼎立是船头第一人称：左右两位站得再开些，中间留给自己的视线 */
   xMe:()=>W*(MODE==='tri'?0.245:0.295), xAi:()=>W*(MODE==='tri'?0.755:0.705),
-  ground:()=>H*0.815+heave(typeof VT==='number'?VT:0),
+  ground:()=>H*0.815+(MODE==='tri'?0:heave(typeof VT==='number'?VT:0)),
   unit:()=>clamp(H*0.42,74,196)
 };
 /* ---------------- 江段：一局一段水程，只改风物与船的脾性，不动招式平衡 ---------------- */
@@ -12841,7 +12930,275 @@ function drawScenery(g,t,gyArg){
   drawAmbient(g,t,gy,P);
   if(WORLD.rain>.02)drawRain(g,t,gy,P);
 }
-/* 雨：斜织的细墨线，落地起圈 */
+/* ============================================================
+   三足鼎立的场子：石板铺地的广场，四面竹林。
+   天光从竹缝里斜落，石缝生苔；石地不是船板，脚下不晃。
+   整片场子烘成一张底图（换尺寸才重烘），帧内只补三样活的：
+   竹梢被风掀动、落下来的竹叶、贴着地面走的一层薄雾。
+   ============================================================ */
+const TRIBAKE={w:0,h:0,dpr:0,cv:null,stalks:null,leaves:null};
+const triHash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
+/* 一片竹叶：一头尖一头钝的细长叶形 */
+function triLeaf(g,x,y,len,ang,wid){
+  g.save();g.translate(x,y);g.rotate(ang);
+  g.beginPath();
+  g.moveTo(0,0);
+  g.quadraticCurveTo(len*.34,-wid*.9,len,-wid*.10);
+  g.quadraticCurveTo(len*.40,wid*1.05,0,0);
+  g.closePath();g.fill();
+  g.restore();
+}
+/* 一竿竹：竿身三层笔触立骨，节处一笔短弧，叶从上部簇簇垂下 */
+function triStalk(g,st,t){
+  const sway=st.sway*Math.sin(t/1500+st.ph);
+  const x0=st.x*W, yb=st.yb*H, yt=st.top*H;
+  const x1=x0+st.lean+sway, cx=x0+(st.lean+sway)*.30;
+  const ym=(yb+yt)*.5;
+  const at=q=>({x:(1-q)*(1-q)*x0+2*(1-q)*q*cx+q*q*x1,
+                y:(1-q)*(1-q)*yb+2*(1-q)*q*ym+q*q*yt});
+  g.lineCap='round';g.lineJoin='round';g.strokeStyle=st.tone;
+  /* 竿身：一道阔而极淡的墨打底（竹的青气），一道窄而浓的立骨 */
+  g.globalAlpha=st.alpha*.20;g.lineWidth=st.w*3.4;
+  g.beginPath();g.moveTo(x0,yb);g.quadraticCurveTo(cx,ym,x1,yt);g.stroke();
+  g.globalAlpha=st.alpha;g.lineWidth=st.w;
+  g.beginPath();g.moveTo(x0,yb);g.quadraticCurveTo(cx,ym,x1,yt);g.stroke();
+  /* 竹节：近竿才点，一笔极短的小弧，不做横梯 */
+  if(st.depth>=1){
+    const nn=Math.round((yb-yt)/Math.max(32,H*.10));
+    for(let i=1;i<nn;i++){
+      const q=i/nn,p2=at(q),lw=st.w*(1-q*.45);
+      g.globalAlpha=st.alpha*(st.depth>=2?.80:.42);
+      g.lineWidth=Math.max(.6,lw*.85);
+      g.beginPath();
+      g.moveTo(p2.x-lw*1.0,p2.y+.8);
+      g.quadraticCurveTo(p2.x,p2.y-1.0,p2.x+lw*1.0,p2.y+.6);
+      g.stroke();
+    }
+  }
+  /* 叶：从上部几处垂下，一小簇三四片，长短不齐，风一吹整簇轻摆 */
+  const clusters=st.depth>=2?3:(st.depth>=1?2:1);
+  for(let c=0;c<clusters;c++){
+    const q=Math.min(.96,.60+c*.13+triHash(st.ph,c)*.05);
+    const p2=at(q);
+    const n=3+(triHash(c*2.1,st.ph)*2|0);
+    for(let k=0;k<n;k++){
+      const hh=triHash(st.ph+c*1.7,k*2.3);
+      const right=(k%2)===0;
+      const drop=.30+hh*.90;
+      const ang=(right?0:Math.PI)+(right?drop:-drop)+sway*.002;
+      g.globalAlpha=st.alpha*(.40+.48*hh);
+      triLeaf(g,p2.x+(right?1:-1)*st.w*1.2,p2.y-(k*.6),
+        st.leafLen*(.70+hh*.60),ang,st.leafW);
+    }
+  }
+  g.globalAlpha=1;
+}
+/* 竹林参数：位置一律记成画面的分数，换尺寸只需重烘 */
+function triStagePick(){
+  const r=(a,b)=>a+Math.random()*(b-a);
+  const mk=(depth,x,yb,top)=>{
+    const near=depth>=2;
+    const leafLen=H*(.013+.010*(1-depth*.30))*(near?1.5:1);
+    return {depth:depth,x:x,yb:yb,top:top,
+      w:Math.max(1,(.0015+.0019*(1-depth*.28))*W*(near?1.6:1)),
+      lean:r(-.010,.010)*W*(1-depth*.45),
+      tone:depth>=2?'rgba(26,28,19,':(depth>=1?'rgba(78,86,68,':'rgba(126,132,116,'),
+      alpha:depth>=2?.95:(depth>=1?.40:.20),
+      ph:r(0,6.28),sway:(.0026+r(0,.0026))*W*(near?1.7:1),
+      leafLen:leafLen,leafW:leafLen*.34};
+  };
+  const st=[];
+  /* 远排：立在地平线上，细而极淡，只当一片竹影，可以横贯全幅 */
+  for(let i=0;i<30;i++)st.push(mk(0,r(-.03,1.03),.548+r(0,.016),r(-.17,.02)));
+  /* 中排：成林，但要给中间的场子让路——只长在左右两条带里 */
+  for(let i=0;i<14;i++){
+    const left=i%2===0;
+    const x=left?r(-.03,.27):r(.73,1.03);
+    st.push(mk(1,x,.640+r(0,.040),r(-.19,.01)));
+  }
+  /* 近排：只从两侧探进画框，压住边缘 */
+  for(let i=0;i<4;i++)st.push(mk(2,(i%2)?r(-.02,.028):r(.972,1.02),1.04,r(-.12,.10)));
+  return st;
+}
+/* 石板广场：一点透视铺地——横缝是横线，竖缝朝灭点收 */
+function triPlaza(g,horizon){
+  const gy=geo.ground();
+  const H2=H-horizon;
+  const base=g.createLinearGradient(0,horizon,0,H);
+  base.addColorStop(0,'rgba(214,212,197,.97)');
+  base.addColorStop(.30,'rgba(226,223,207,.98)');
+  base.addColorStop(1,'rgba(238,234,219,.99)');
+  g.fillStyle=base;g.fillRect(0,horizon,W,H-horizon);
+  const VP={x:W*.5,y:horizon};
+  const ROWS=11, COLS=11, cellW=W*.115;
+  const py=r=>horizon+H2*Math.pow(r/ROWS,2.05);
+  const kAt=y=>.055+.945*((y-horizon)/H2);
+  /* 一格一格铺：远近各自一块，色差极小，靠缝把石头分开 */
+  for(let r=0;r<ROWS;r++){
+    const y0=py(r),y1=py(r+1);
+    const k0=kAt(y0),k1=kAt(y1);
+    const off=(r%2)?.5:0;
+    for(let c=-COLS;c<=COLS;c++){
+      const t0=c+off,t1=c+1+off;
+      const xa0=VP.x+t0*cellW*k0, xb0=VP.x+t1*cellW*k0;
+      const xa1=VP.x+t0*cellW*k1, xb1=VP.x+t1*cellW*k1;
+      if(xb0<-40&&xb1<-40)continue;
+      if(xa0>W+40&&xa1>W+40)continue;
+      const hsh=triHash(r*7.1,c*3.3);
+      g.globalAlpha=.18+.22*hsh;
+      g.fillStyle=hsh>.50?'rgba(206,203,187,1)':'rgba(234,230,215,1)';
+      g.beginPath();
+      g.moveTo(xa0,y0);g.lineTo(xb0,y0);g.lineTo(xb1,y1);g.lineTo(xa1,y1);
+      g.closePath();g.fill();
+    }
+  }
+  /* 横缝：越近越粗越深 */
+  for(let r=1;r<=ROWS;r++){
+    const y=py(r),k=kAt(y);
+    g.globalAlpha=.26+.28*k;
+    g.strokeStyle='rgba(84,80,66,1)';g.lineWidth=Math.max(.8,1.6*k);
+    g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
+    /* 缝上沿一线受光，石面才有厚薄 */
+    g.globalAlpha=.20+.20*k;
+    g.strokeStyle='rgba(255,253,246,1)';g.lineWidth=Math.max(.6,1.2*k);
+    g.beginPath();g.moveTo(0,y-1.1);g.lineTo(W,y-1.1);g.stroke();
+  }
+  /* 竖缝：自灭点辐射下来，带出透视 */
+  for(let c=-COLS;c<=COLS+1;c++){
+    const y=H, kd=kAt(y);
+    const x1=VP.x+c*cellW*kd;
+    if(x1<-60||x1>W+60)continue;
+    g.globalAlpha=.20;
+    g.strokeStyle='rgba(84,80,66,1)';g.lineWidth=1.2;
+    g.beginPath();g.moveTo(VP.x+(x1-VP.x)*.06,horizon+2);g.lineTo(x1,y);g.stroke();
+  }
+  /* 石缝里的苔：近处才点，几点就够 */
+  for(let i=0;i<18;i++){
+    const r=2+triHash(i,5)*(ROWS-2);
+    const y=py(r)+2;
+    const k=kAt(y);
+    const x=W*triHash(i,9);
+    const mw=W*(.006+.018*triHash(i,3))*k;
+    g.globalAlpha=.06+.09*triHash(i,7);
+    g.fillStyle='rgba(84,102,66,1)';
+    g.beginPath();
+    g.ellipse(x,y-Math.max(1,H2*.010*k),mw,mw*.30,0,0,TAU);
+    g.fill();
+  }
+  /* 几道石裂 */
+  g.strokeStyle='rgba(74,70,58,1)';g.globalAlpha=.16;
+  for(let i=0;i<4;i++){
+    const sx=W*(.10+i*.24)+triHash(i,11)*W*.05;
+    const sy=horizon+H2*(.50+triHash(i,13)*.44);
+    g.lineWidth=Math.max(.8,1.4*kAt(sy));
+    g.beginPath();g.moveTo(sx,sy);
+    for(let k=1;k<=4;k++)g.lineTo(sx+(triHash(i,k)-.5)*W*.030,sy+k*H2*.055);
+    g.stroke();
+  }
+  /* 压地面：近处沉一分，人物才立得住 */
+  const vg=g.createLinearGradient(0,gy-H*.06,0,H);
+  vg.addColorStop(0,'rgba(58,52,40,0)');
+  vg.addColorStop(1,'rgba(58,52,40,.16)');
+  g.globalAlpha=1;g.fillStyle=vg;g.fillRect(0,gy-H*.06,W,H-gy+H*.06);
+}
+function triStageBake(){
+  const dpr2=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  if(TRIBAKE.w===W&&TRIBAKE.h===H&&TRIBAKE.dpr===dpr2&&TRIBAKE.cv)return;
+  const gy=geo.ground();
+  const horizon=gy-H*.26;
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(2,Math.round(W*dpr2));cv.height=Math.max(2,Math.round(H*dpr2));
+  const g=cv.getContext('2d');
+  g.setTransform(dpr2,0,0,dpr2,0,0);
+  if(!TRIBAKE.stalks)TRIBAKE.stalks=triStagePick();
+  const stalks=TRIBAKE.stalks;
+  /* ---- 天：竹林里的天光，只在广场后沿以上 ---- */
+  const sky=g.createLinearGradient(0,0,0,horizon+H*.03);
+  sky.addColorStop(0,'rgba(251,249,242,.97)');
+  sky.addColorStop(.50,'rgba(244,242,231,.90)');
+  sky.addColorStop(1,'rgba(230,229,215,.86)');
+  g.fillStyle=sky;g.fillRect(0,0,W,horizon+H*.03);
+  /* 光柱：几道斜落的淡光，只落在竹林里 */
+  g.save();
+  g.beginPath();g.rect(0,0,W,horizon);g.clip();
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<3;i++){
+    const bx=W*(.20+i*.26)+triHash(i,3)*W*.05;
+    const beam=g.createLinearGradient(bx,0,bx+W*.12,horizon);
+    beam.addColorStop(0,'rgba(255,252,238,.16)');
+    beam.addColorStop(1,'rgba(255,252,238,0)');
+    g.fillStyle=beam;
+    g.beginPath();
+    g.moveTo(bx,0);g.lineTo(bx+W*.05,0);
+    g.lineTo(bx+W*.185,horizon);g.lineTo(bx+W*.085,horizon);
+    g.closePath();g.fill();
+  }
+  g.restore();
+  /* ---- 竹林：远排先成一片影子；中排站在石面上，故要压在广场之后 ---- */
+  for(const st of stalks)if(st.depth<1)triStalk(g,st,0);
+  /* ---- 广场 ---- */
+  triPlaza(g,horizon);
+  for(const st of stalks)if(st.depth>=1&&st.depth<2)triStalk(g,st,0);
+  /* ---- 竹梢探进画框：顶边垂下来的一丛枝叶，把上方压住 ---- */
+  for(let i=0;i<5;i++){
+    const bx=W*(.06+i*.22)+triHash(i,17)*W*.06;
+    const by=-H*.02;
+    g.globalAlpha=.55;
+    g.strokeStyle='rgba(46,52,40,1)';g.lineWidth=Math.max(1,W*.0022);g.lineCap='round';
+    g.beginPath();
+    g.moveTo(bx,by);g.quadraticCurveTo(bx+W*.02,H*.03,bx+W*.045,H*.055+triHash(i,4)*H*.03);
+    g.stroke();
+    g.fillStyle='rgba(38,44,32,1)';
+    for(let k=0;k<7;k++){
+      const hh=triHash(i*3.1,k*1.7);
+      const ang=(k%2?1:-1)*(.35+hh*.95)+1.25;
+      g.globalAlpha=.42+.42*hh;
+      triLeaf(g,bx+W*.012+hh*W*.030,H*.012+hh*H*.045,
+        H*(.020+hh*.020),ang,H*(.008+hh*.005));
+    }
+  }
+  /* ---- 中央水印：一枚极淡的「吸」 ---- */
+  g.globalAlpha=.045;
+  g.fillStyle='#17150f';
+  g.font='900 '+(H*.26)+'px "Noto Serif SC",serif';
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillText('吸',W*.5,horizon-H*.03);
+  g.globalAlpha=1;
+  TRIBAKE.w=W;TRIBAKE.h=H;TRIBAKE.dpr=dpr2;TRIBAKE.cv=cv;
+  /* 飘落的竹叶：十四片，各有各的旋与速 */
+  if(!TRIBAKE.leaves){
+    const lv=[];
+    for(let i=0;i<14;i++)lv.push({x:Math.random(),y:Math.random(),sp:.020+Math.random()*.050,
+      ph:Math.random()*6.28,rot:Math.random()*6.28,rr:(Math.random()-.5)*2.0,
+      len:H*(.016+Math.random()*.016)});
+    TRIBAKE.leaves=lv;
+  }
+}
+function drawTriStage(g,t){
+  triStageBake();
+  if(!TRIBAKE.cv)return;
+  const gy=geo.ground(), horizon=gy-H*.26;
+  g.drawImage(TRIBAKE.cv,0,0,W,H);
+  /* 竹梢的风：只把近排那几竿重画一遍，随正弦轻摆 */
+  for(const st of TRIBAKE.stalks)if(st.depth>=2)triStalk(g,st,t);
+  /* 飘落的竹叶：从竹林里旋下来，落到石面上便不见了 */
+  g.save();
+  g.fillStyle='rgba(64,78,52,.60)';
+  for(const L of TRIBAKE.leaves){
+    const f=(L.y+t*L.sp*.0009)%1;
+    const x=(L.x*W+Math.sin(t/900+L.ph)*W*.030+W)%W;
+    const y=horizon+(H-horizon)*f*f;
+    g.globalAlpha=.50*(1-f*.60);
+    triLeaf(g,x,y,L.len,Math.sin(t/700+L.rot)*1.1+L.rr*.4,L.len*.32);
+  }
+  g.restore();
+  /* 贴地的薄雾：把远处几竿竹与石沿糊成一片 */
+  const fg=g.createLinearGradient(0,horizon-H*.02,0,horizon+H*.11);
+  fg.addColorStop(0,'rgba(250,248,240,0)');
+  fg.addColorStop(.52,'rgba(250,248,240,.56)');
+  fg.addColorStop(1,'rgba(250,248,240,0)');
+  g.save();g.fillStyle=fg;g.fillRect(0,horizon-H*.02,W,H*.13);g.restore();
+}
 function drawRain(g,t,gy,P){
   const R=WORLD.rain;
   g.save();
@@ -12926,8 +13283,9 @@ function loop(){
 
   const gy=geo.ground();
   const INKC=inkTone();
-  drawScenery(ctx,t,gy);
-  drawLife(ctx,t,0);
+  if(MODE==='tri')drawTriStage(ctx,t);   /* 三足：石板广场，四周竹林 */
+  else drawScenery(ctx,t,gy);
+  if(MODE!=='tri')drawLife(ctx,t,0);     /* 广场上没有水，自然没有鱼 */
 
   if(!PAUSED&&!EDIT){lifeTick(t);worldTick();}
   if((t|0)%12===0)renderAlmanac();
@@ -13019,15 +13377,16 @@ function loop(){
   }
   /* 气阵先画、近舷后压：人站在船里，脚下这点光也该在舷板后面 */
   drawQiFloor(ctx);
-  drawBoatRail(ctx,t);
+  if(MODE!=='tri')drawBoatRail(ctx,t);   /* 三足在广场上，没有船舷 */
   drawMarks(ctx,gy-H*.815);
-  drawLife(ctx,t,1);
+  if(MODE!=='tri')drawLife(ctx,t,1);
   for(let i=FX.length-1;i>=0;i--){
     const e=FX[i];
     if(isDeckFx(e))continue;
     const p=(t-e.t0)/e.dur;
     if(p>=1){FX.splice(i,1);continue;}
-    e.draw(ctx,clamp(p,0,1));
+    /* 一记特效画崩了不该连累整幅画面：这一帧跳过它，下一帧照走 */
+    try{e.draw(ctx,clamp(p,0,1));}catch(err){}
   }
   if(SINK.on){drawSinkTear(ctx,t,geo.ground());drawSinkFlood(ctx,t,geo.ground());}
   if(MODE==='tri')drawBeacon(ctx,t);
@@ -13145,14 +13504,18 @@ const TUT_STEPS={
    say:'<b>每三合</b>，双方各择一张强化牌：安多一次 / 闪多一次 / 轰多一格 / 回多一格。<b>没有上限</b>，也没有合数上限——这一局可以长到很长，看谁先把对面板成窟窿。'}
   ],
   tri:[
-  {pick:'sg',ai:'xi',meAi:'xi',me:2,aiQ:2,tgt:'me',f2t:'me',
-   say:'三足鼎立：你在<b>船头</b>，左边 <b>墨影</b>、右边 <b>孤鸿</b>，各 <b>五格血</b>。<b>每合三人同时出手</b>，你只打<b>被标中的那一位</b>——他头顶那枚朱环就是「标」。<br>换靶：<b>转手机</b>，或按 <b>‹ ›</b> 两枚箭头。默认先标血最少的那位。<br>先按 <b>普攻</b>：1 气打 1 格。'},
-  {pick:'fy',ai:'sg',meAi:'hg',me:1,aiQ:3,tgt:'ai',f2t:'pl',
-   say:'两位暗影<b>也会互砍</b>——这是你唯一的机会。<br>要是他们一起冲你来，按 <b>防御</b>：不耗气，<b>挡下一格</b>——普攻尽数挡下，两格的轰只透进一格，横劈破甲照旧。'},
-  {pick:'xi',ai:'fy',meAi:'xi',me:0,aiQ:1,tgt:'me',f2t:'pl',
-   say:'气花掉了就按 <b>吸气</b>：不耗气、气 +1，<b>不设上限</b>，用掉再吸。此局八招俱全，暗影手里也有安与闪。'},
-  {pick:'hg',ai:'fy',meAi:'an',me:3,aiQ:0,tgt:'me',f2t:'pl',
-   say:'收人用 <b>轰</b>：3 气打 2 格。他若举着 <b>安</b>，这一记连人带招都被免掉，而且 <b>撞上去的那一手就此封死</b>（看顶栏朱记）——除了 <b>横劈</b>，没有第二招能穿过去。'}
+  {pick:'sg',ai:'xi',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
+   say:'三足鼎立：你站在<b>石板广场</b>上，左手边 <b>大师没吃药</b>，右手边 <b>金色年华</b>，各 <b>五格血</b>。<b>每合三人同时出手</b>，你只打<b>被标中的那一位</b>——他头顶那枚朱环就是「标」。<br>换靶：<b>转手机</b>，或按 <b>‹ ›</b> 两枚箭头；默认先标血最少的那位。<br>先按 <b>普攻</b>：1 气打 1 格。'},
+  {pick:'df',ai:'sg',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
+   say:'两位暗影这一合<b>一起冲你来</b>：各打 1 格，<b>合计 2 格</b>。<br>挨打不是一记一记判，而是<b>按两人打过来的总和</b>一次算。<br>按 <b>大防</b>（1 气）：这一合<b>挡掉 2 格</b>，两记普攻正好被抹平。防御不耗气，但只挡 1 格。'},
+  {pick:'sd',ai:'fy',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'xi',f2t:'xi',
+   say:'气不够两头顾的时候，用专属技 <b>双刀</b>（2 气）：两把<b>小李飞刀</b>同时掷出，<b>另外两人各掉 1 格</b>——不想想这一记落在谁身上，就掷两把。<br>双刀也怕安、怕闪，能被反弹。'},
+  {pick:'nb',ai:'fy',meAi:'fy',me:5,aiQ:5,tgt:'ai',
+   say:'攒够 <b>5 气</b>就能按 <b>核爆</b>：一记<b>另外两人各掉 2 格</b>。<br>出手时随机演一种：要么召一条<b>喷火龙</b>烧过去，要么<b>掀起巨浪</b>把两人一起拍翻。气不上限，越攒越狠。'},
+  {pick:'ft',ai:'hg',meAi:'sg',me:1,aiQ:3,tgt:'me',f1t:'pl',f2t:'pl',
+   say:'这一合两人都打你（1 格 + 2 格）。你按 <b>反弹</b>——<b>反弹不成立</b>：它只认<b>唯一的一击</b>，两个人同时打过来时，反弹不生效，<b>3 格照落</b>。<br>只有一个人打你时，那一记才原样送回他脸上。'},
+  {pick:'an',ai:'hg',meAi:'sd',me:2,aiQ:5,tgt:'me',f1t:'pl',f2t:'pl',
+   say:'用 <b>安</b>（2 气）：这一合来招<b>尽免</b>，而且<b>谁打你就封谁的招</b>——两记都撞在安上，两家的那一手一起作废（看顶栏朱记）。<br>你倒下了还能选 <b>继续观战</b>，把两位暗影的结局看完。'}
   ]
 };
 const TUT={on:false,step:0,mode:'rank',from:'start',steps:TUT_STEPS.rank};
@@ -13180,6 +13543,7 @@ function tutApply(){
     G.pl.qi=s.me;G.pl.banned=new Set();G.pl.anUsed=false;G.pl.shUsed=false;
     G.me.qi=s.aiQ|0;G.ai.qi=s.aiQ|0;
     TRI.dead={me:false,ai:false};
+    TRI.watch=false;TRI.winner='';
     TRI.plan={me:{id:s.meAi||'xi',tgt:s.f1t||'pl'},ai:{id:s.ai,tgt:s.f2t||'pl'}};
     TRI.tgt=s.tgt||'me';
     renderTriHud();
@@ -13236,10 +13600,14 @@ function tutFinish(){
   const kpos=$('#tutKeysPos'),ktip=$('#tutKeysTip');
   if(kpos)kpos.innerHTML=TUT.mode==='inf'
     ? '默认 <b class="keys">A S D F G H</b> 七颗，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。'
-    : '默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。';
+    : (TUT.mode==='tri'
+      ? '默认 <b class="keys">A S D F G H J K</b> 八颗，另添 <b class="keys">Q E R</b> 三颗（大防 / 双刀 / 核爆）。未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。'
+      : '默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。');
   if(ktip)ktip.innerHTML=TUT.mode==='inf'
     ? '诀窍：<b>攻击、防御</b> 放拇指放松时的落点，<b>安、闪、吸血</b> 可稍远；两颗加强钮别与主键挤在一处。'
-    : '诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。';
+    : (TUT.mode==='tri'
+      ? '诀窍：<b>吸气、普攻、大防</b> 放拇指放松时的落点，<b>双刀、核爆</b> 可稍远；右手主攻、左手主守最快。'
+      : '诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。');
   $('#tutBack').textContent=TUT.from==='fun'?'返 回 择 局':'返 回 首 屏';
   $('#tutPlay').textContent=TUT.mode==='q6'?'开 始 五 气 对 决'
     :TUT.mode==='inf'?'开 始 无 限 战 争'
@@ -13391,6 +13759,9 @@ function resetMatch(){
     G.pl={qi:TRI_START,hp:TRI_HP,hpMax:TRI_HP,atkUp:0,defUp:0,banned:new Set(),
           anUsed:false,shUsed:false,sel:null};
     TRI.plan={me:null,ai:null};TRI.tgt='me';TRI.dead={me:false,ai:false};
+    TRI.watch=false;TRI.winner='';
+    document.body.classList.remove('triout');
+    const ask=document.getElementById('triAsk');if(ask)ask.classList.add('off');
   }
   BOOSTP.me=null;BOOSTP.ai=null;BOOSTP.pick=null;
   SHADOW.on=false;SHADOW.k=0;SHADOW.flash=0;SHADOW.done=false;
@@ -13427,6 +13798,15 @@ function startRound(){
   /* 墨帘里先按的那一下，这会儿还它 */
   if(PREPICK){const _p=PREPICK;PREPICK=null;pick(_p);}
   if(TUT.on)tutMark();
+  /* 三足里自己已经出局（观战）：没有环、没有倒计时，两位暗影自己走完这一合 */
+  if(MODE==='tri'&&G.pl&&G.pl.hp<=0){
+    cdEl.classList.add('off');
+    const _c2=cdEl.parentNode;if(_c2)_c2.classList.add('off');
+    const ep0=EPOCH;
+    cancelAnimationFrame(G.rafId);
+    setTimeout(()=>{if(EPOCH===ep0&&G.phase==='select')finishSelect();},1150);
+    return;
+  }
   setPhase('遇 招');ringFg.style.strokeDashoffset='0';
   cdEl.classList.remove('off','hot');
   const _c=cdEl.parentNode;if(_c)_c.classList.remove('off');
@@ -13466,6 +13846,8 @@ function defaultMove(){
 }
 function pick(id){
   if(PAUSED||EDIT)return;
+  /* 三足里自己已经倒下：只剩观战，按键一概不接 */
+  if(MODE==='tri'&&G.pl&&G.pl.hp<=0)return;
   /* 本局没有这一钮（无限战争的四个钮与排位的八招不是同一套） */
   if(id&&!modelHas(id))return;
   /* 开局墨帘还没收完（init，约一秒）时拍的键先记着，等本回合开选再兑现；
@@ -14664,8 +15046,8 @@ function finishSelect(){resolveRound().catch(e=>{if(e!==ABORT)console.error(e);}
    转手机或按 ← → 换靶，默认先标血最少的那位。
    ============================================================ */
 const TRI_HP=5, TRI_START=2, TRI_MAX=36;
-const TRI_FOES=[{name:'墨 影',seal:'左'},{name:'孤 鸿',seal:'右'}];
-const TRI={plan:{me:null,ai:null},tgt:'me',dead:{me:false,ai:false},
+const TRI_FOES=[{name:'大师没吃药',seal:'左'},{name:'金色年华',seal:'右'}];
+const TRI={plan:{me:null,ai:null},tgt:'me',dead:{me:false,ai:false},watch:false,
   gyro:{on:false,armed:false,base:null,t0:0,per:'idle'}};
 
 function triFoeAlive(k){return !!(G[k]&&G[k].hp>0);}
@@ -14678,31 +15060,28 @@ function triAutoTarget(){
   if(G.ai.hp<G.me.hp)return 'ai';
   return Math.random()<.5?'me':'ai';
 }
-/* 暗影挑靶：两位暗影彼此是仇家，多半先咬对方；人快倒了才合力收人 */
+/* 暗影挑靶：绝对随机——另外两个活人各掷一次，不看血、不看仇，
+   谁也猜不到这一记落在谁身上 */
 function triAiTargetFor(self){
   const all=['pl','me','ai'].filter(k=>k!==self&&(k==='pl'?G.pl.hp>0:G[k].hp>0));
   if(!all.length)return null;
-  const hpOf=k=>k==='pl'?G.pl.hp:G[k].hp;
-  const rival=self==='me'?'ai':'me';
-  if(all.indexOf('pl')>=0&&all.indexOf(rival)>=0&&G.pl.hp>1&&Math.random()<.58)return rival;
-  if(all.indexOf('pl')>=0&&G.pl.hp<=1&&Math.random()<.72)return 'pl';
-  const mn=Math.min(...all.map(hpOf));
-  const cand=all.filter(k=>hpOf(k)===mn);
-  if(cand.length===1)return cand[0];
-  if(cand.indexOf('pl')>=0&&Math.random()<.45)return 'pl';
-  return cand[(Math.random()*cand.length)|0];
+  return all[(Math.random()*all.length)|0];
 }
 function triAiMove(self){
   const st=G[self];
   const can=id=>!st.banned.has(id)&&!(id==='an'&&st.anUsed)&&!(id==='sh'&&st.shUsed)&&st.qi>=MOVES[id].cost;
   const tgt=triAiTargetFor(self);
   const tHp=tgt==='pl'?G.pl.hp:(tgt?G[tgt].hp:9);
-  if(tHp<=2&&can('hg')&&Math.random()<.74)return 'hg';
+  if(tHp<=2&&can('hg')&&Math.random()<.62)return 'hg';
   if(tHp<=1&&can('sg')&&Math.random()<.88)return 'sg';
   if(st.hp<=1&&can('sh')&&Math.random()<.55)return 'sh';
+  if(st.hp<=1&&can('df')&&Math.random()<.62)return 'df';
   if(st.hp<=1&&can('an')&&Math.random()<.35)return 'an';
-  const list=[['sg',can('sg')?3.2:0],['xi',can('xi')?2.4:0],['fy',1.15],
-              ['hg',can('hg')?2.2:0],['hp',can('hp')?1.3:0],['ft',can('ft')?0.9:0],
+  /* 十一招按脾性加权：攒够气就先想核爆，气紧时双刀最划算，快倒了举大防 */
+  const list=[['sg',can('sg')?3.0:0],['xi',can('xi')?2.5:0],['fy',1.15],
+              ['hg',can('hg')?2.1:0],['sd',can('sd')?2.2:0],
+              ['nb',can('nb')?2.0:0],['df',can('df')?(st.hp<=2?1.8:.7):0],
+              ['hp',can('hp')?1.0:0],['ft',can('ft')?0.9:0],
               ['an',can('an')?(st.hp<=2?1.2:.5):0],['sh',can('sh')?.6:0]].filter(x=>x[1]>0);
   return list.length?wpick(list):'fy';
 }
@@ -14741,6 +15120,7 @@ function triSetTgt(k,quiet){
   renderTriHud();
 }
 function triShift(dir){
+  if(!G.pl||G.pl.hp<=0)return;
   const live=['me','ai'].filter(triFoeAlive);
   if(live.length<2)return;
   const i=live.indexOf(TRI.tgt);
@@ -14783,20 +15163,29 @@ function renderTriHud(){
   const hpEl=document.getElementById('triHp');
   const tgEl=document.getElementById('triTgt');
   const gyEl=document.getElementById('triGyro');
+  const out=G.pl.hp<=0;
+  const aoeSel=!!(G.pl.sel&&MOVES[G.pl.sel]&&MOVES[G.pl.sel].aoe);
   if(qiEl)qiEl.innerHTML=pips(G.pl.qi);
   if(hpEl){
     let s='';for(let i=0;i<Math.max(0,G.pl.hp|0);i++)s+='<i></i>';
     hpEl.innerHTML=s;
   }
   if(tgEl){
-    const who=TRI.tgt;
-    tgEl.innerHTML='标 · <b>'+TRI_FOES[who==='me'?0:1].name.replace(/ /g,'')+'</b>';
+    if(out)tgEl.innerHTML='<b>观 战 中</b>';
+    else if(aoeSel)tgEl.innerHTML='标 · <b>全 场</b>';
+    else{
+      const who=TRI.tgt;
+      tgEl.innerHTML='标 · <b>'+TRI_FOES[who==='me'?0:1].name.replace(/ /g,'')+'</b>';
+    }
   }
   if(gyEl){
     const per=TRI.gyro.per;
-    gyEl.textContent=per==='ok'?'陀 · 可 转':(per==='denied'?'陀 · 未 准':(per==='none'?'陀 · 无':'陀 · 待'));
-    gyEl.classList.toggle('on',per==='ok');
+    gyEl.textContent=out?'已 出 局'
+      :(per==='ok'?'陀 · 可 转':(per==='denied'?'陀 · 未 准':(per==='none'?'陀 · 无':'陀 · 待')));
+    gyEl.classList.toggle('on',!out&&per==='ok');
   }
+  el.classList.toggle('out',out);
+  document.body.classList.toggle('triout',out);
 }
 function triFloatSelf(n,mode){
   if(!n)return;
@@ -14863,36 +15252,378 @@ function holdsTri(who,kind){
   const F2=MATCHFORM[who]||{};
   try{
     if(kind==='fy')return holdShield(who,F2.fy);
+    if(kind==='df')return holdShield(who,F2.df||F2.fy);
     if(kind==='an')return holdBook(who,F2.an);
     if(kind==='ft')return holdPortal(who,F2.ft);
   }catch(e){}
   return null;
 }
-/* ---------- 三方结算：每一记都单独判「守」 ---------- */
+/* 三足的落点：左右两位取锚点；自己不出画，落点记在底边正中 */
+function triSpot(k){
+  if(k==='pl')return {x:W*.5,y:H*.965,dir:1};
+  return anchor(k);
+}
+/* ---------- 双刀：两把小李飞刀，一前一后飞向另外两个人 ---------- */
+function fxTriDagger(fromWho,tgts){
+  const u=geo.unit();
+  const from=fromWho==='pl'?{x:W*.5,y:H*1.02}:anchor(fromWho);
+  addFx('tri',440,(g,p)=>{
+    for(let i=0;i<tgts.length;i++){
+      const lag=i*.16;
+      const t2=clamp((p-lag)/(1-lag),0,1);
+      const a=triSpot(tgts[i]);
+      const ex=a.x,ey=a.y-u*.40;
+      const q=easeOut(t2);
+      const cx=(from.x+ex)*.5,cy=Math.min(from.y,ey)-u*(.20+i*.16);
+      const px=(1-q)*(1-q)*from.x+2*(1-q)*q*cx+q*q*ex;
+      const py=(1-q)*(1-q)*from.y+2*(1-q)*q*cy+q*q*ey;
+      g.save();
+      /* 行迹：一道淡墨 */
+      g.globalAlpha=.20*(1-t2);
+      g.strokeStyle='rgba(20,18,13,.9)';g.lineWidth=Math.max(1,u*.012);g.lineCap='round';
+      g.beginPath();g.moveTo(from.x+(px-from.x)*.35,from.y+(py-from.y)*.35);g.lineTo(px,py);g.stroke();
+      g.restore();
+      g.save();
+      g.translate(px,py);
+      g.rotate(Math.atan2(ey-from.y,ex-from.x)-.4+t2*3.2);
+      g.globalAlpha=(1-t2*.2)*.96;
+      const L=u*.30,Wd=u*.042;
+      g.fillStyle='rgba(18,16,12,.95)';
+      g.beginPath();
+      g.moveTo(L*.55,0);g.lineTo(0,-Wd);g.lineTo(-L*.45,-Wd*.55);
+      g.lineTo(-L*.45,Wd*.55);g.lineTo(0,Wd);g.closePath();g.fill();
+      g.fillStyle='rgba(190,42,40,.92)';
+      g.beginPath();g.arc(-L*.52,0,Wd*.64,0,TAU);g.fill();
+      g.restore();
+    }
+  });
+}
+/* ---------- 核爆：两种特效——喷火龙 / 掀巨浪，都对着另外两个人 ---------- */
+function fxTriBoom(fromWho,tgts,kind){
+  const u=geo.unit();
+  const from=fromWho==='pl'?{x:W*.5,y:H*1.02}:anchor(fromWho);
+  const ends=tgts.map(k=>{const a=triSpot(k);return {x:a.x,y:a.y-u*.40};});
+  if(kind==='dragon'){
+    /* 喷火龙：一条墨底朱鳞的龙自出手处腾起，先俯冲咬左首，再翻身咬右首 */
+    addFx('tri',1150,(g,p)=>{
+      const q=easeOut(p);
+      const A=ends[0],B=ends[ends.length-1];
+      /* 一条串联的脊线：起手处 → 腾空 → 左首眉心 → 翻身 → 右首眉心 */
+      const K=[
+        {x:from.x,y:from.y+u*.05},
+        {x:from.x+(A.x-from.x)*.32,y:from.y-u*.36},
+        {x:A.x+u*.10,y:Math.max(H*.14,A.y-u*.78)},
+        {x:(A.x+B.x)*.5,y:Math.max(H*.10,Math.min(A.y,B.y)-u*.92)},
+        {x:B.x-u*.14,y:B.y-u*.60},
+        {x:B.x+u*.08,y:B.y-u*.12},
+        {x:B.x,y:B.y+u*.02}
+      ];
+      const N=132,pts=[];
+      for(let i=0;i<=N;i++){
+        const t=(i/N)*(K.length-1);
+        const k=Math.min(K.length-2,Math.floor(t)),f=t-k;
+        const p0=K[Math.max(0,k-1)],p1=K[k],p2=K[k+1],p3=K[Math.min(K.length-1,k+2)];
+        const cr=(a,b,c,d)=>{
+          const f2=f*f,f3=f2*f;
+          return .5*((2*b)+(-a+c)*f+(2*a-5*b+4*c-d)*f2+(-a+3*b-3*c+d)*f3);
+        };
+        pts.push({x:cr(p0.x,p1.x,p2.x,p3.x),y:Math.max(H*.045,cr(p0.y,p1.y,p2.y,p3.y))});
+      }
+      /* 把尖角磨圆：几步平滑，免得龙身在颌口处折成一个硬拐 */
+      for(let it=0;it<3;it++){
+        const cp=pts.map(o=>({x:o.x,y:o.y}));
+        for(let i=1;i<pts.length-1;i++){
+          pts[i].x=cp[i].x*.46+(cp[i-1].x+cp[i+1].x)*.27;
+          pts[i].y=Math.max(H*.045,cp[i].y*.46+(cp[i-1].y+cp[i+1].y)*.27);
+        }
+      }
+      const front=Math.max(2,Math.round(q*N));
+      const head=pts[front];
+      const back=pts[Math.max(0,front-5)];
+      const ang=Math.atan2(head.y-back.y,head.x-back.x);
+      const wOf=i=>{
+        const s=i/N;
+        const belly=Math.sin(Math.min(1,s*1.05)*Math.PI);
+        return u*(.028+.062*Math.pow(belly,.65)+.030*Math.pow(s,2));
+      };
+      g.save();
+      g.lineCap='round';g.lineJoin='round';
+      /* 身子：墨底、朱鳞、脊上一线高光；尾梢自手边生出来，故淡入 */
+      for(let pass=0;pass<3;pass++){
+        for(let i=1;i<=front;i++){
+          const a=pts[i-1],b=pts[i];
+          const w=(wOf(i-1)+wOf(i))*.5;
+          const fade=clamp(i/14,0,1);
+          g.globalAlpha=fade*(1-p*.30)*(pass===2?.55:.96);
+          if(pass===0){g.strokeStyle='rgba(24,20,15,.95)';g.lineWidth=w*1.10;}
+          else if(pass===1){g.strokeStyle='rgba(172,42,32,.96)';g.lineWidth=w*.74;}
+          else{g.strokeStyle='rgba(246,178,124,.55)';g.lineWidth=Math.max(.6,w*.20);}
+          g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+        }
+      }
+      /* 鳞：沿脊背压一排短弧，免得身子成一条光带 */
+      g.globalAlpha=.55*(1-p*.4);
+      g.strokeStyle='rgba(96,20,18,.85)';g.lineWidth=Math.max(.8,u*.008);
+      for(let i=6;i<front;i+=3){
+        const a=pts[i-1],b=pts[i];
+        const w=wOf(i);
+        const nx=-(b.y-a.y),ny=(b.x-a.x);
+        const nl=Math.max(.001,Math.hypot(nx,ny));
+        const cx=b.x+nx/nl*w*.30,cy=b.y+ny/nl*w*.30;
+        g.beginPath();g.arc(cx,cy,w*.55,ang-.6,ang+.6);g.stroke();
+      }
+      /* 背鳍 */
+      g.globalAlpha=.85*(1-p*.35);g.fillStyle='rgba(140,32,28,.92)';
+      for(let i=8;i<front-4;i+=5){
+        const a=pts[i-1],b=pts[i];
+        const w=wOf(i);
+        const nx=-(b.y-a.y),ny=(b.x-a.x);
+        const nl=Math.max(.001,Math.hypot(nx,ny));
+        const bx=b.x+nx/nl*w*.55,by=b.y+ny/nl*w*.55;
+        const h=w*.9;
+        g.beginPath();
+        g.moveTo(bx-Math.cos(ang)*w*.55,by-Math.sin(ang)*w*.55);
+        g.lineTo(bx+nx/nl*h+Math.cos(ang)*w*.10,by+ny/nl*h+Math.sin(ang)*w*.10);
+        g.lineTo(bx+Math.cos(ang)*w*.55,by+Math.sin(ang)*w*.55);
+        g.closePath();g.fill();
+      }
+      /* 龙首 */
+      const L=u*.34;
+      g.globalAlpha=1-p*.28;
+      g.save();g.translate(head.x,head.y);g.rotate(ang);
+      /* 颈后的鬃 */
+      g.fillStyle='rgba(140,32,28,.90)';
+      for(let s=0;s<4;s++){
+        const bx2=-L*.10-s*L*.16;
+        g.beginPath();
+        g.moveTo(bx2,-u*.050);
+        g.lineTo(bx2-L*.10,-u*.155+s*u*.012);
+        g.lineTo(bx2+L*.09,-u*.070);
+        g.closePath();g.fill();
+      }
+      /* 头颅与吻 */
+      g.fillStyle='rgba(24,20,15,.97)';
+      g.beginPath();
+      g.moveTo(L*.52,-u*.040);
+      g.quadraticCurveTo(L*.30,-u*.116,-L*.14,-u*.098);
+      g.quadraticCurveTo(-L*.42,-u*.052,-L*.44,u*.028);
+      g.quadraticCurveTo(-L*.10,u*.096,L*.28,u*.082);
+      g.quadraticCurveTo(L*.60,u*.066,L*.58,u*.016);
+      g.closePath();g.fill();
+      /* 张口：上颚不动，下颚往下掀 */
+      g.save();
+      g.rotate(.20+q*.10);
+      g.fillStyle='rgba(24,20,15,.97)';
+      g.beginPath();
+      g.moveTo(L*.02,u*.020);g.quadraticCurveTo(L*.34,u*.060,L*.55,u*.048);
+      g.quadraticCurveTo(L*.36,u*.130,L*.04,u*.088);
+      g.closePath();g.fill();
+      g.restore();
+      /* 口内 */
+      g.fillStyle='rgba(126,26,24,.95)';
+      g.beginPath();g.moveTo(L*.46,u*.010);g.lineTo(L*.06,u*.040);g.lineTo(L*.44,u*.062);g.closePath();g.fill();
+      /* 牙 */
+      g.fillStyle='rgba(250,246,232,.96)';
+      for(let s=0;s<3;s++){
+        const tx=L*.42-s*L*.14;
+        g.beginPath();g.moveTo(tx,u*.020);g.lineTo(tx-L*.05,u*.058);g.lineTo(tx+L*.02,u*.046);g.closePath();g.fill();
+      }
+      /* 角 */
+      g.strokeStyle='rgba(30,24,18,.95)';g.lineWidth=Math.max(1,u*.017);g.lineCap='round';
+      g.beginPath();g.moveTo(-L*.10,-u*.092);g.quadraticCurveTo(-L*.34,-u*.24,-L*.72,-u*.20);g.stroke();
+      g.beginPath();g.moveTo(-L*.20,-u*.078);g.quadraticCurveTo(-L*.52,-u*.19,-L*.86,-u*.10);g.stroke();
+      /* 须 */
+      g.lineWidth=Math.max(.8,u*.009);g.strokeStyle='rgba(48,36,26,.78)';
+      g.beginPath();g.moveTo(L*.50,u*.030);g.quadraticCurveTo(L*1.02,u*.14,L*.66,u*.26);g.stroke();
+      g.beginPath();g.moveTo(L*.46,u*.046);g.quadraticCurveTo(L*.92,u*.22,L*.52,u*.30);g.stroke();
+      /* 眼 */
+      g.fillStyle='rgba(252,246,230,.98)';
+      g.beginPath();g.ellipse(L*.04,-u*.042,u*.026,u*.020,-.2,0,TAU);g.fill();
+      g.fillStyle='rgba(154,24,22,1)';
+      g.beginPath();g.arc(L*.052,-u*.042,u*.011,0,TAU);g.fill();
+      g.restore();
+      /* 龙到之处：各自炸开一圈朱红 */
+      const marks=[{x:A.x,y:A.y,at:.52},{x:B.x,y:B.y,at:.86}];
+      for(const m of marks){
+        if(p<m.at)continue;
+        const k2=clamp((p-m.at)/.30,0,1);
+        g.globalAlpha=(1-k2)*.88;
+        g.strokeStyle='rgba(206,75,43,1)';g.lineWidth=Math.max(1,u*.022*(1-k2));
+        g.beginPath();g.arc(m.x,m.y,u*(.10+k2*.46),0,TAU);g.stroke();
+        for(let s=0;s<8;s++){
+          const a2=s/8*TAU+k2*1.1,r=u*(.08+k2*.40);
+          g.globalAlpha=(1-k2)*.72;
+          g.fillStyle='rgba(228,112,52,1)';
+          g.beginPath();g.arc(m.x+Math.cos(a2)*r,m.y+Math.sin(a2)*r,u*.009*(1-k2)+.6,0,TAU);g.fill();
+        }
+      }
+      g.restore();
+    });
+  }else{
+    /* 掀巨浪：一整面水墙自远侧压过来，浪头翻卷、拍在两人身上 */
+    addFx('tri',1150,(g,p)=>{
+      const q=easeOut(Math.min(1,p*1.10));
+      const yFoot=Math.max(...ends.map(e=>e.y))+u*.16;
+      const topY=H*.10+ (1-q)*(yFoot-H*.10)*.86;      /* 浪脊自下往上推 */
+      const crest=x=>Math.sin(x*.0086+p*3.0)*u*.075
+                    +Math.sin(x*.0201-p*2.2)*u*.036
+                    +Math.sin(x*.0038+p*1.4)*u*.055;
+      g.save();
+      /* 水墙本体 */
+      const grd=g.createLinearGradient(0,topY,0,H);
+      grd.addColorStop(0,'rgba(58,116,138,'+(.60*(1-p*.35)).toFixed(3)+')');
+      grd.addColorStop(.34,'rgba(74,132,150,'+(.44*(1-p*.40)).toFixed(3)+')');
+      grd.addColorStop(.72,'rgba(112,152,158,'+(.26*(1-p*.50)).toFixed(3)+')');
+      grd.addColorStop(1,'rgba(150,176,176,'+(.12*(1-p*.60)).toFixed(3)+')');
+      g.fillStyle=grd;
+      g.beginPath();
+      g.moveTo(-W*.06,H+u*.2);
+      for(let x=-W*.06;x<=W*1.06;x+=W*.03)g.lineTo(x,topY+crest(x));
+      g.lineTo(W*1.06,H+u*.2);g.closePath();g.fill();
+      /* 浪脊一条白线，压住水墙的边 */
+      g.globalAlpha=.92*(1-p*.35);
+      g.strokeStyle='rgba(252,250,242,1)';g.lineWidth=Math.max(2,u*.026);
+      g.beginPath();
+      for(let x=-W*.06;x<=W*1.06;x+=W*.02){
+        const y2=topY+crest(x);
+        if(x<=-W*.05)g.moveTo(x,y2);else g.lineTo(x,y2);
+      }
+      g.stroke();
+      /* 浪脊上的碎沫与飞珠 */
+      for(let i=0;i<26;i++){
+        const x=-W*.04+(i/26)*W*1.08;
+        const hh=crest(x);
+        g.globalAlpha=(.30+.45*((i*7)%5)/5)*(1-p);
+        g.fillStyle='rgba(252,250,242,.96)';
+        g.beginPath();g.arc(x+Math.sin(i*2.1+p*5)*W*.012,topY+hh-u*(.02+((i*3)%4)*.026)*(1-p*.6),u*(.008+.005*(i%3)),0,TAU);g.fill();
+      }
+      /* 卷起来的浪头：右侧一个钩，钩心留白 */
+      const cx=W*.52, R=u*(.62+.34*q);
+      g.globalAlpha=.90*(1-p*.35);
+      g.lineWidth=Math.max(1.6,u*.034);
+      g.strokeStyle='rgba(252,250,242,.98)';
+      g.beginPath();
+      g.moveTo(cx-R*1.05,topY+u*.06);
+      g.bezierCurveTo(cx-R*.52,topY-R*.66,cx+R*.46,topY-R*.82,cx+R*.54,topY-R*.10);
+      g.bezierCurveTo(cx+R*.58,topY+R*.22,cx+R*.20,topY+R*.34,cx+R*.02,topY+R*.10);
+      g.stroke();
+      /* 钩里侧的暗水 */
+      g.globalAlpha=.42*(1-p*.4);
+      g.fillStyle='rgba(38,92,112,1)';
+      g.beginPath();
+      g.moveTo(cx-R*1.02,topY+u*.04);
+      g.bezierCurveTo(cx-R*.50,topY-R*.58,cx+R*.42,topY-R*.74,cx+R*.50,topY-R*.08);
+      g.bezierCurveTo(cx+R*.30,topY-R*.20,cx-R*.10,topY-R*.16,cx-R*.30,topY+u*.10);
+      g.closePath();g.fill();
+      /* 浪里下垂的水线 */
+      g.globalAlpha=.34*(1-p*.5);
+      g.strokeStyle='rgba(250,248,240,.9)';g.lineWidth=Math.max(1,u*.010);
+      for(let i=0;i<18;i++){
+        const x=-W*.02+(i/18)*W*1.05+Math.sin(i*1.3)*W*.012;
+        const y0=topY+crest(x)+u*.06;
+        const len=u*(.18+.30*(1-p))*(0.6+((i*5)%4)/4);
+        g.beginPath();g.moveTo(x,y0);g.lineTo(x+Math.sin(i+p*4)*u*.03,y0+len);g.stroke();
+      }
+      /* 拍到两位身上：各起一根水柱，柱头散成水花 */
+      if(p>.40){
+        const k2=(p-.40)/.60;
+        for(const e of ends){
+          const hh=u*(.78*Math.min(1,k2*1.9));
+          const cg=g.createLinearGradient(0,e.y+u*.10,0,e.y-hh);
+          cg.addColorStop(0,'rgba(118,166,178,'+(.80*(1-k2*.6)).toFixed(3)+')');
+          cg.addColorStop(.62,'rgba(168,200,206,'+(.55*(1-k2*.7)).toFixed(3)+')');
+          cg.addColorStop(1,'rgba(250,248,240,0)');
+          g.globalAlpha=1;
+          g.fillStyle=cg;
+          const w0=u*.24*(1-k2*.45);
+          g.beginPath();
+          g.moveTo(e.x-w0,e.y+u*.10);
+          g.quadraticCurveTo(e.x-w0*.35,e.y-hh*.62,e.x,e.y-hh);
+          g.quadraticCurveTo(e.x+w0*.35,e.y-hh*.62,e.x+w0,e.y+u*.10);
+          g.closePath();g.fill();
+          /* 柱头的水花 */
+          for(let s=0;s<9;s++){
+            const a2=-Math.PI/2+(s-4)/4*.95;
+            const d=u*(.10+k2*.44);
+            g.globalAlpha=(1-k2*.9)*.75;
+            g.fillStyle='rgba(252,250,242,.98)';
+            g.beginPath();g.arc(e.x+Math.cos(a2)*d,e.y-hh*.66+Math.sin(a2)*d*.62,u*.009+.6,0,TAU);g.fill();
+          }
+        }
+      }
+      g.restore();
+    });
+  }
+}
+/* ---------- 三方结算 ----------
+   三人同时出手，各自不知道别人瞄谁；每一记先过守方那一手（安免 / 闪避），
+   再按「这一合另外两人打过来的总和」一次减防：
+     · 防御 挡 1 格 · 大防 挡 2 格（都是挡总和，不是每记各挡一次）
+     · 反弹 只认「唯一的那一击」：两人同时打过来，反弹就不成立，两记照落
+     · 双刀 / 核爆 无视标靶，同时打另外两个人 */
 function triSim(mv,tg){
   const F={pl:G.pl,me:G.me,ai:G.ai};
   const out={dmg:{pl:0,me:0,ai:0},ref:{pl:0,me:0,ai:0},ban:{pl:[],me:[],ai:[]},
-             voided:{pl:false,me:false,ai:false},support:false};
+             voided:{pl:false,me:false,ai:false},support:false,
+             block:{pl:0,me:0,ai:0},reflect:{pl:false,me:false,ai:false},
+             hits:[],boom:[]};
+  /* 1) 落招：单靶的只打瞄的那一位；双刀 / 核爆同时打另外两位 */
   for(const atk of ['pl','me','ai']){
     const id=mv[atk];if(!id)continue;
     const M=MOVES[id];
-    if(id==='xi'||id==='fy'||id==='ft'||id==='an')out.support=true;
-    if(!M.dmg)continue;
-    const dfd=tg[atk];
-    if(!dfd||dfd===atk)continue;
-    if(F[dfd].hp<=0)continue;
-    const dmv=mv[dfd];
-    let d=M.dmg;
-    if(dmv==='an'&&id!=='hp'){          /* 安：来招尽免，撞上来的那一手被封 */
-      d=0;out.voided[atk]=true;
-      if(id!=='sh')out.ban[atk].push(id);
+    if(!M.dmg){out.support=true;continue;}
+    if(M.boom)out.boom.push(atk);
+    const tgts=M.aoe?['pl','me','ai'].filter(k=>k!==atk):[tg[atk]];
+    for(const dfd of tgts){
+      if(!dfd||dfd===atk||!F[dfd]||F[dfd].hp<=0)continue;
+      out.hits.push({atk:atk,dfd:dfd,id:id,dmg:M.dmg});
     }
-    if(dmv==='fy'&&id!=='hp')d=Math.max(0,d-1);   /* 防御：只挡一格，轰能透进半记 */
-    if(dmv==='sh')d=0;
-    if(dmv==='ft'&&d===1){d=0;out.dmg[atk]+=1;out.ref[dfd]+=1;}
-    out.dmg[dfd]+=d;
+  }
+  /* 2) 逐人结算：安免、闪避、按总和减防 */
+  for(const d of ['pl','me','ai']){
+    const mine=out.hits.filter(h=>h.dfd===d);
+    if(!mine.length)continue;
+    const dmv=mv[d];
+    if(dmv==='an'){
+      for(const h of mine){
+        if(h.id==='hp')continue;              /* 横劈破甲：唯一穿安的一击 */
+        h.dmg=0;out.voided[h.atk]=true;
+        if(!MOVES[h.id].unban)out.ban[h.atk].push(h.id);
+      }
+    }else if(dmv==='sh'){
+      for(const h of mine)h.dmg=0;
+      out.voided[d]=false;
+    }
+    let tot=mine.reduce((a,h)=>a+h.dmg,0);
+    if(dmv==='df'&&tot>0){const b=Math.min(tot,2);out.block[d]=b;tot-=b;}
+    else if(dmv==='fy'&&tot>0){const b=Math.min(tot,1);out.block[d]=b;tot-=b;}
+    else if(dmv==='ft'){
+      const real=mine.filter(h=>h.dmg>0);
+      if(real.length===1){                    /* 唯一的那一击才反弹得回去 */
+        const h=real[0];
+        out.ref[d]=h.dmg;out.reflect[d]=true;
+        out.dmg[h.atk]+=h.dmg;h.dmg=0;tot=0;
+      }
+    }
+    out.dmg[d]+=tot;
   }
   return out;
+}
+/* 观战：自己倒了，问一句要不要留在场边看两位暗影打完 */
+function triWatchAsk(){
+  return new Promise(res=>{
+    const scr=document.getElementById('triAsk');
+    const b1=document.getElementById('triWatchGo');
+    const b2=document.getElementById('triWatchEnd');
+    if(!scr||!b1||!b2){res('end');return;}
+    let done=false;
+    const fin=v=>{if(done)return;done=true;
+      scr.classList.add('off');b1.onclick=null;b2.onclick=null;res(v);};
+    b1.onclick=()=>fin('watch');
+    b2.onclick=()=>fin('end');
+    b1.textContent='继 续 观 战';
+    scr.classList.remove('off');
+  });
 }
 /* ---------- 一合 ---------- */
 async function triResolve(){
@@ -14901,22 +15632,35 @@ async function triResolve(){
   {const _c=cdEl.parentNode;if(_c)_c.classList.add('off');}
   const ep=EPOCH;
   const pl=G.pl;
-  const aId=pl.sel||triDefault();
+  const outPl=pl.hp<=0;
+  const aId=outPl?null:(pl.sel||triDefault());
   const mv={pl:aId,me:TRI.plan.me?TRI.plan.me.id:null,ai:TRI.plan.ai?TRI.plan.ai.id:null};
   const tg={pl:TRI.tgt,me:TRI.plan.me?TRI.plan.me.tgt:null,ai:TRI.plan.ai?TRI.plan.ai.tgt:null};
   const r=triSim(mv,tg);
   pl.sel=mv.pl;
   showTag('me',mv.me);showTag('ai',mv.ai);
-  if(mv.pl)floatWord('你 · '+MOVES[mv.pl].name+(tg.pl?'　→　'+TRI_FOES[tg.pl==='me'?0:1].name.replace(/ /g,''):''));
-  const ANIM={xi:'gather',fy:'block',sg:'throw',ft:'summon',an:'seal',hp:'slash',hg:'beam',sh:'dodge'};
+  if(mv.pl){
+    const M=MOVES[mv.pl];
+    floatWord('你 · '+M.name+(M.aoe?'　→　全 場':(tg.pl?'　→　'+TRI_FOES[tg.pl==='me'?0:1].name.replace(/ /g,''):'')));
+  }
+  const ANIM={xi:'gather',fy:'block',sg:'throw',ft:'summon',an:'seal',hp:'slash',
+              hg:'beam',sh:'dodge',sd:'throw',nb:'beam',df:'block'};
   for(const who of ['me','ai']){
     const id=mv[who];if(!id)continue;
-    playAnim(who,ANIM[id]||'cast',id==='hg'?900:(r.voided[who]?420:660));
+    const long=id==='hg'||id==='nb';
+    playAnim(who,ANIM[id]||'cast',long?900:(r.voided[who]?420:660));
     if(id==='sh'){try{fxGhost(who,900,(MATCHFORM[who]||{}).sh);}catch(e){}}
     else if(id==='xi'){try{fxPetal(who,(MATCHFORM[who]||{}).xi);}catch(e){}}
     else holdsTri(who,id);
+    if(id==='sd')try{fxTriDagger(who,['pl','me','ai'].filter(k=>k!==who),0);}catch(e){}
+    if(id==='nb')try{fxTriBoom(who,['pl','me','ai'].filter(k=>k!==who),Math.random()<.5?'dragon':'wave');}catch(e){}
   }
-  if(mv.pl&&!r.voided.pl&&MOVES[mv.pl]&&MOVES[mv.pl].dmg)triCastPlayer(mv.pl,tg.pl);
+  if(mv.pl&&!r.voided.pl&&MOVES[mv.pl]&&MOVES[mv.pl].dmg){
+    const M=MOVES[mv.pl];
+    if(mv.pl==='sd'){try{fxTriDagger('pl',['me','ai'],0);}catch(e){}}
+    else if(mv.pl==='nb'){try{fxTriBoom('pl',['me','ai'],Math.random()<.5?'dragon':'wave');}catch(e){}}
+    else triCastPlayer(mv.pl,tg.pl);
+  }
   await w(250);
   if(EPOCH!==ep)throw ABORT;
   /* 免掉的那几手：只留一枚朱记，招式没发出来 */
@@ -14925,6 +15669,13 @@ async function triResolve(){
     try{fxSealMark(atk,'免');}catch(e){}
     (atk==='me'?tagMe:tagAi).classList.add('sealed');
     TAG[atk].sealed=true;
+  }
+  /* 挡下的那一截先说一声，再把剩下的落到身上 */
+  for(const k of ['pl','me','ai']){
+    if(!(r.block[k]>0))continue;
+    floatWord((k==='pl'?'你':TRI_FOES[k==='me'?0:1].name.replace(/ /g,''))+' 挡 下 '+r.block[k]+' 格');
+    await w(110);
+    if(EPOCH!==ep)throw ABORT;
   }
   /* 落血：先落最重的那一处 */
   for(const k of ['pl','me','ai'].filter(x=>r.dmg[x]>0).sort((x,y)=>r.dmg[y]-r.dmg[x])){
@@ -14949,7 +15700,7 @@ async function triResolve(){
   }
   for(const k of ['pl','me','ai']){
     if(!r.ref[k])continue;
-    floatWord((k==='pl'?'你':TRI_FOES[k==='me'?0:1].name.replace(/ /g,''))+' 反弹 1 格');
+    floatWord((k==='pl'?'你':TRI_FOES[k==='me'?0:1].name.replace(/ /g,''))+' 反弹 '+r.ref[k]+' 格');
     await w(90);
   }
   /* 封招：撞在安上的那一手，本局就此作废 */
@@ -14998,11 +15749,42 @@ async function triResolve(){
     try{boatKick(1.2);}catch(e){}
     await w(340);
   }
-  const myDead=G.pl.hp<=0, both=G.me.hp<=0&&G.ai.hp<=0;
-  if(myDead||both){
-    G.phase='over';await w(320);
-    const res=(both&&myDead)?'even':(both?'win':(myDead?'lose':'win'));
-    endGame(res);return;
+  /* ---- 出局与收场 ---- */
+  const myDead=G.pl.hp<=0;
+  const foesAlive=['me','ai'].filter(triFoeAlive).length;
+  /* 自己倒了：先问一句要不要留在场边观战；不应便就此收场 */
+  if(myDead&&!TRI.watch){
+    G.phase='over';
+    try{fxRedFlash();camPunch(1.16,26,true);}catch(e){}
+    try{triSlashSelf();}catch(e){}
+    floatWord('你 倒 下 了');
+    await w(620);
+    if(EPOCH!==ep)throw ABORT;
+    if(foesAlive>=2){
+      const choice=await triWatchAsk();
+      if(EPOCH!==ep)throw ABORT;
+      if(choice!=='watch'){endGame('lose');return;}
+      TRI.watch=true;renderTriHud();
+      floatWord('观 战 · 剩 下 两 位 自 分 胜 负');
+      await w(300);
+    }
+  }
+  if(myDead&&foesAlive>=2&&TRI.watch){
+    if(G.round>=TRI_MAX){
+      G.phase='over';floatWord('三 十 六 合 不 決 · 江 心 收 場');await w(720);
+      TRI.winner='';endGame('even');return;
+    }
+    G.round++;await w(70);startRound();return;
+  }
+  if(myDead){
+    /* 场里只剩一位暗影（或一位都不剩）：站在场边把结局看完 */
+    const win=foesAlive===1?['me','ai'].filter(triFoeAlive)[0]:null;
+    TRI.winner=win?TRI_FOES[win==='me'?0:1].name.replace(/ /g,''):'';
+    G.phase='over';await w(420);
+    endGame(foesAlive===0?'even':'lose');return;
+  }
+  if(foesAlive===0){
+    G.phase='over';await w(320);endGame('win');return;
   }
   if(TUT.on){
     TUT.step++;
@@ -15018,6 +15800,7 @@ async function triResolve(){
 /* ---------- 画面：信标与自己的肩背 ---------- */
 function drawBeacon(g,t){
   if(MODE!=='tri')return;
+  if(G.pl&&G.pl.hp<=0)return;      /* 已出局：信标撤了，只剩两位暗影各打各的 */
   const who=TRI.tgt;
   if(!triFoeAlive(who))return;
   const a=anchor(who),u=geo.unit();
@@ -15057,23 +15840,24 @@ function drawSelfBack(g,t){
   if(MODE!=='tri')return;
   const u=geo.unit();
   const br=Math.sin(t/620)*.5+.5;
-  const y0=H*.845+br*1.6;
-  const grad=g.createLinearGradient(0,H*.74,0,H*1.02);
+  /* 广场上是站着看，不是坐在船头：只留底边一线肩背，别把石地糊成一团墨 */
+  const y0=H*.985+br*1.4;
+  const grad=g.createLinearGradient(0,H*.90,0,H*1.02);
   grad.addColorStop(0,'rgba(20,17,12,0)');
-  grad.addColorStop(.40,'rgba(18,15,10,.74)');
-  grad.addColorStop(1,'rgba(8,7,5,.98)');
+  grad.addColorStop(.55,'rgba(18,15,10,.66)');
+  grad.addColorStop(1,'rgba(8,7,5,.96)');
   g.save();
   g.fillStyle=grad;
   g.beginPath();
-  g.moveTo(W*.5-W*.34,H*1.02);
-  g.quadraticCurveTo(W*.5-W*.30,y0+u*.10,W*.5-W*.10,y0-u*.05);
-  g.quadraticCurveTo(W*.5,y0-u*.20,W*.5+W*.10,y0-u*.05);
-  g.quadraticCurveTo(W*.5+W*.30,y0+u*.10,W*.5+W*.34,H*1.02);
+  g.moveTo(W*.5-W*.22,H*1.02);
+  g.quadraticCurveTo(W*.5-W*.18,y0+u*.05,W*.5-W*.05,y0-u*.04);
+  g.quadraticCurveTo(W*.5,y0-u*.10,W*.5+W*.05,y0-u*.04);
+  g.quadraticCurveTo(W*.5+W*.18,y0+u*.05,W*.5+W*.22,H*1.02);
   g.closePath();g.fill();
-  g.globalAlpha=.09;g.strokeStyle='#f7f3e7';
-  g.lineWidth=Math.max(1,u*.012);g.lineCap='round';
-  g.beginPath();g.moveTo(W*.5-W*.055,y0-u*.02);
-  g.quadraticCurveTo(W*.5,y0-u*.14,W*.5+W*.055,y0-u*.02);g.stroke();
+  g.globalAlpha=.07;g.strokeStyle='#f7f3e7';
+  g.lineWidth=Math.max(1,u*.009);g.lineCap='round';
+  g.beginPath();g.moveTo(W*.5-W*.036,y0-u*.01);
+  g.quadraticCurveTo(W*.5,y0-u*.08,W*.5+W*.036,y0-u*.01);g.stroke();
   g.restore();
 }
 // #endregion
@@ -15310,7 +16094,9 @@ function endGame(res){
   $('#endRound').textContent=G.round;
   $('#endScore').textContent=ranked?(G.score.w+' : '+G.score.l):'—';
   $('#endAlmanac').textContent=!ranked
-    ?(MODE==='q6'?'五 氣 對 決 · 不 計 戰 績':(MODE==='tri'?'三 足 鼎 立 · 不 計 戰 績':'無 限 戰 爭 · 不 計 戰 績'))
+    ?(MODE==='q6'?'五 氣 對 決 · 不 計 戰 績'
+      :(MODE==='tri'?(TRI.winner?(TRI.winner+' 獨 立 場 中'):'三 足 鼎 立 · 不 計 戰 績')
+                     :'無 限 戰 爭 · 不 計 戰 績'))
     :(res==='win'&&isGrand('me'))?'六 連 勝 · 稱 宗 師'
     :(res==='lose'&&isGrand('ai'))?'對 手 六 連 勝 · 稱 宗 師'
     :(res==='win'&&isMaster('me'))?'三 連 勝 · 稱 大 師'
@@ -16317,6 +17103,8 @@ window.addEventListener('keydown',e=>{
   const map={a:'fy',s:'xi',d:'sg',f:'ft',g:'an',h:'hp',j:'hg',k:'sh'};
   /* 无限战争四钮：S 回 / G 安 / J 轰 / K 闪（原来那几枚不在这一套里的空出来） */
   if(MODE==='inf'){map.s='hui';map.d='';map.f='';map.h='';}
+  /* 三足鼎立十一招：在八招之外，Q 大防 / E 双刀 / R 核爆 */
+  if(MODE==='tri'){map.q='df';map.e='sd';map.r='nb';}
   const id=map[e.key.toLowerCase()];
   if(id)pick(id);
 });
