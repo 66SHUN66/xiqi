@@ -1363,7 +1363,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.8.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.9.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>键位默认摆位重排：小键一律收进画面<b>里侧</b>的弧上，弧径按「塞得下、不叠盘」现算。从前小键是朝屏幕外那头排的，贴边一枚被边距一夹便整颗压回主键身上——手机竖着开，两枚键糊成一团。</li>
+        <li>主键离边多留一分（<b>边距加宽</b>），圆盘不再被屏幕圆角、外框切去一牙。</li>
+        <li>旧的拖拽摆位<b>作废一次</b>：新默认不再被先前拖乱的手位顶掉。要自己摆，进「设置 · 自定义键位」重摆即可，摆完照旧存。</li>
+      </ul>
+      <div class="logrow"><b>v1.8.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>无限战争：<b>回在先，轰在后</b>。对面只剩两格，挨一记 3 格之前先回满两格——补完还够不着，这一记便不算收人；补完仍然不足，才当场败下。</li>
         <li>双方的血改由<b>名字两侧的红星</b>报：有几颗星，还剩几格。上限一概不写，血少了星星便少一枚。</li>
@@ -2145,6 +2151,8 @@ let DISC=52;   // 圆盘直径缓存，避免拖动时每帧强制重算样式
 const DEFAULT_SET={bgm:.55,sfx:.75};
 const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,pos:{}};
 const SETKEY='yige.settings.v1';
+/* 摆位格式：改一次默认排布就抬一版，旧版存下的拖拽位子当废纸放过，免得新默认被旧手位顶掉 */
+const POSVER=2;
 function loadSettings(){
   try{
     const j=JSON.parse(localStorage.getItem(SETKEY)||'null');
@@ -2154,14 +2162,14 @@ function loadSettings(){
     if(j.scale)for(const k in DEFAULT_SCALE){
       const v=+j.scale[k];if(v>0)SCALE[k]=Math.max(.6,Math.min(1.85,v));
     }
-    if(j.pos)for(const k in DEFAULT_SCALE){
+    if(j.pos&&j.posVer===POSVER)for(const k in DEFAULT_SCALE){
       const o=j.pos[k];
       if(o&&typeof o.x==='number'&&typeof o.y==='number')SET.pos[k]={x:o.x,y:o.y};
     }
   }catch(e){}
 }
 function saveSettings(){
-  try{localStorage.setItem(SETKEY,JSON.stringify({bgm:SET.bgm,sfx:SET.sfx,scale:SCALE,pos:SET.pos}));}catch(e){}
+  try{localStorage.setItem(SETKEY,JSON.stringify({bgm:SET.bgm,sfx:SET.sfx,scale:SCALE,pos:SET.pos,posVer:POSVER}));}catch(e){}
 }
 let SAVE_T=0;
 function saveSoon(){clearTimeout(SAVE_T);SAVE_T=setTimeout(saveSettings,240);}
@@ -2850,7 +2858,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.8.0';
+const VERSION='1.9.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -2891,27 +2899,37 @@ function syncKeyNames(){
     b.classList.toggle('k4',nm.length>=4);
   }
 }
+/* 小键一律朝画面里侧的那一段弧上排：左手扇区在左上（92°~16°），右手镜像到右上。
+   从前扇区是向外的，贴边那枚被 putKey 的边距一夹，整颗压回主键身上，手机上看便是两键糊成一团。 */
+const FAN_SECT={left:{from:-92,to:-16},right:{from:-164,to:-88}};
 function layoutFans(){
   const r={width:fanMe.offsetWidth,height:fanMe.offsetHeight};
   if(!r.width)return;
   const disc=DISC||52;
-  const pad=Math.max(8,r.width*.012);
+  const pad=Math.max(9,r.width*.019);
   const gap=Math.max(5,disc*.10);
   const CL=modelCluster();
   for(const key in CL){
     const c=CL[key];
     const mainR=disc*SCALE[c.main]/2;
     const subR=disc*SCALE[c.subs[0]]/2;
-    const d=mainR+subR+gap;
-    /* 相邻小键不重叠所需的最小夹角 */
-    const step=2*Math.asin(Math.min(.98,(subR+gap*.5)/d))*180/Math.PI;
     const n=c.subs.length;
-    const angles=c.subs.map((_,i)=>c.center+c.dir*(i-(n-1)/2)*step);
-    const reach=Math.max(...angles.map(a=>Math.abs(Math.cos(a*Math.PI/180))*d));
-    const mx=key==='left'
-      ? pad+mainR+Math.max(0,reach+subR-mainR)
-      : r.width-(pad+mainR+Math.max(0,reach+subR-mainR));
-    const my=clamp(r.height*c.cy,pad+mainR+d*.9,r.height-pad-mainR-r.height*.055);
+    const sec=FAN_SECT[key];
+    const span=sec.to-sec.from;
+    /* 扇区里均分一格占多少度；弧半径先取「恰好贴着主键」，塞不下就撑到刚好塞得下 */
+    const share=n>1?span/(n-1):span;
+    let d=mainR+subR+gap;
+    if(n>1)d=Math.max(d,(subR+gap*.5)/Math.sin(share/2*Math.PI/180));
+    const need=2*Math.asin(Math.min(.95,(subR+gap*.5)/d))*180/Math.PI;
+    const step=Math.min(need,share);
+    let angles;
+    if(n===1)angles=[key==='left'?-54:-126];
+    else angles=c.subs.map((_,i)=>sec.from+step*i+(share-step)*(n-1)/2);
+    const mx=key==='left'?pad+mainR:r.width-pad-mainR;
+    const up=Math.max(...angles.map(a=>-Math.sin(a*Math.PI/180)*d))+subR;
+    const dn=Math.max(...angles.map(a=>Math.sin(a*Math.PI/180)*d));
+    const my=clamp(r.height*c.cy,pad+Math.max(mainR,up),
+                   r.height-pad-mainR-dn-r.height*.035);
     putKey(c.main,mx,my,r);
     for(let i=0;i<n;i++){
       const id=c.subs[i],a=angles[i]*Math.PI/180;
