@@ -663,7 +663,8 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
 #funScr{--frw:clamp(66px,calc(var(--sw) * .108),104px);
   padding:calc(var(--sh) * .010) calc(var(--sw) * .016) calc(var(--sh) * .010) calc(var(--frw) + 20px);
   overflow:auto;justify-content:flex-start;}
-.funWrap{width:min(1000px,100%);display:flex;flex-direction:column;align-items:center;margin:auto 0;}
+.funWrap{width:min(1060px,100%);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1 1 auto;min-height:0;max-height:100%;}
 .funHead{
   display:flex;align-items:baseline;gap:clamp(8px,calc(var(--sw) * .012),14px);
   margin-bottom:clamp(4px,calc(var(--sh) * .014),15px);
@@ -673,7 +674,7 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
   font-weight:900;letter-spacing:.34em;text-indent:.34em;
 }
 .funHead i{font-family:'Noto Sans SC',sans-serif;font-style:normal;font-size:clamp(8px,calc(var(--sh) * .0145),9.5px);letter-spacing:.24em;color:var(--ink3);}
-.funGrid{display:block;width:100%;}
+.funGrid{display:flex;flex:1 1 auto;min-height:0;width:100%;}
 .funCard{
   position:relative;display:flex;flex-direction:column;padding:0 0 clamp(6px,calc(var(--sh) * .015),10px);cursor:pointer;
   background:linear-gradient(178deg,var(--paper-hi) 0%,#f5eeda 62%,#efe6d0 100%);
@@ -686,7 +687,7 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
 .funCard:active{transform:translateY(0) scale(.994);}
 /* 一局一露：左侧点签，右侧只摆这一局的主图与规矩 */
 #funScr .funCard{display:none;}
-#funScr .funCard.on{display:flex;}
+#funScr .funCard.on{display:flex;flex:1 1 auto;min-height:0;flex-direction:row;padding:0;overflow:hidden;}
 /* 左栏局签：与设置页同一种竖排签，红杠点在签头 */
 .funNav{
   position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:26;
@@ -707,7 +708,21 @@ body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
 .funTab.on::before{content:"";position:absolute;left:-9px;top:8px;bottom:8px;width:2px;background:var(--red);}
 .funTab.soon{color:var(--ink3);opacity:.86;}
 /* 四局同屏：图压矮成一长条，题名与规矩随之收小，仍是一张卡一个方框 */
-#funScr .funArt{position:relative;display:block;width:100%;height:clamp(88px,calc(var(--sh) * .40),272px);overflow:hidden;}
+/* 主图占左边大半张、题名与「局 制」落进右栏：图不再被压成一条，人也不再被裁掉半截 */
+#funScr .funArt{position:relative;display:block;flex:1 1 auto;min-width:0;align-self:stretch;overflow:hidden;
+  border-right:1px solid rgba(38,34,26,.16);}
+#funScr .funSide{flex:0 0 auto;width:clamp(146px,calc(var(--sw) * .285),288px);
+  display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(4px,calc(var(--sh) * .013),9px);
+  padding:calc(var(--sh) * .018) clamp(10px,calc(var(--sw) * .014),16px);min-width:0;}
+#funScr .funSide .funName{margin:0;}
+#funScr .funSide .funBox{margin:0;flex:0 0 auto;
+  padding:calc(var(--sh) * .014) clamp(8px,calc(var(--sw) * .012),12px) calc(var(--sh) * .010);}
+#funScr .funSide .funRule{font-size:clamp(9px,calc(var(--sh) * .021),11.5px);line-height:1.68;letter-spacing:.01em;}
+#funScr .funSide .funGoRow{margin:0;gap:6px;flex-wrap:nowrap;}
+#funScr .funSide .funGo{flex:0 0 auto;letter-spacing:.16em;text-indent:.16em;white-space:nowrap;
+  font-size:clamp(8px,calc(var(--sh) * .017),10px);
+  padding:calc(var(--sh) * .007) clamp(8px,calc(var(--sw) * .012),12px);}
 .funArt canvas{display:block;width:100%;height:100%;}
 .funArt::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(251,246,233,.14) 0%,rgba(251,246,233,0) 24%,rgba(240,232,213,.26) 100%);}
@@ -1498,7 +1513,19 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.6.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.6.2</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三足主图<b>重画竹林</b>：竹竿一节一节连着，节上有横箍、半腰挂叶，左右各两竿把广场框住；标靶的<b>朱环收小</b>，落在头顶不压人。</li>
+        <li>无限战争主图那位<b>暗影对手</b>补上了头、颈、袍角与两只脚，不再是一枚糊到地上的黑块；朱红眼照旧。</li>
+        <li>「敬请期待」那格换成一叶<b>薄帘孤舟</b>，去掉原先像脏条的七道灰竖线。</li>
+      </ul>
+      <div class="logrow"><b>v2.6.1</b><i>2026.12.24</i></div>
+      <ul class="loglist">
+        <li>娱乐择局换形：主图挪到<b>左边占大半张</b>，题名与「局 制」方框落到<b>右栏</b>——图不再被压成一条，人也不再被裁掉半截。</li>
+        <li>主图的取景<b>按卡片比例现算</b>：头顶留一线天、脚下留一点水，卡片宽就往外多带些江面，窄了才退远一步，两位的<b>全身都框进来</b>。</li>
+        <li>四局的小传压短成<b>一句话</b>，只留最要紧的那条规矩；细目仍在新手教程里。</li>
+      </ul>
+      <div class="logrow"><b>v2.6.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>五气对决的暗影重学一遍：<b>不再开局就轰</b>——那一刀送进对手的安里就再也拿不回来；对手凑得出轰时<b>先安</b>把他的轰摘掉，安落地了才倾泻。<b>一路立墙磨到四十合</b>的打法不再稳吃。</li>
         <li>无限战争改成<b>数刀数</b>：我收他更快就砍，一样快就先免掉这一手，落后才轮到闪与回；<b>强化优先压轰</b>，回只补到挡得住一刀为止。</li>
@@ -1892,37 +1919,45 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="funGrid">
         <div class="funCard on" id="funCardQ6">
           <div class="funArt"><canvas id="artSix"></canvas></div>
+          <div class="funSide">
           <div class="funName">五 气 对 决</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">起手 <b>五口气</b>、只 <b>一条命</b>，吸气照常、<b>不设上限</b>。安与排位一般——免了这一记，还要 <b>封他一手</b>。一击定生死。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">起手<b>五口气</b>、只 <b>一条命</b>，一击定生死；<b>安</b>免这一记，还永久封掉对面一手。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funQ6">开 战</button>
             <button class="funGo" id="tutQ6">新 手 教 程</button>
           </div>
+          </div>
         </div>
         <div class="funCard" id="funCardInf">
           <div class="funArt"><canvas id="artInf"></canvas></div>
+          <div class="funSide">
           <div class="funName">无 限 战 争</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">只 <b>四个钮</b>、各 <b>十格血</b>、<b>气不竭</b>：<b>安</b>（免这一记，还 <b>永封</b>对面这一手）／<b>闪</b>（避伤害）／<b>轰</b>（3 格）／<b>回</b>（回 2 格）。<b>每三合</b>各择一张强化，<b>无上限</b>；被封的那一手，牌面改为 <b>解封</b>。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">只<b>四个钮</b>、各 <b>十格血</b>、<b>气不竭</b>；每三合择一张强化，<b>无上限</b>，被封的那手改为解封。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funInf">开 战</button>
             <button class="funGo" id="tutInf">新 手 教 程</button>
           </div>
+          </div>
         </div>
         <div class="funCard" id="funCardTri">
           <div class="funArt"><canvas id="artTri"></canvas></div>
+          <div class="funSide">
           <div class="funName">三 足 鼎 立</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">石板广场、四面竹林，第一人称：左 <b>大师没吃药</b>、右 <b>金色年华</b>。<b>每合三人同时出手</b>，各自不知谁打谁；你挨的是<b>两人打来的总和</b>。你只打 <b>被朱环标中的那一位</b>——<b>转手机</b>或按 <b>← →</b> 换靶。各 <b>一格血</b>（名字外侧一颗红星，亮着还在、暗了已出局）；<b>开局都是空手、一口气也没有</b>，先吸一口再说。同一合不会<b>同归于尽</b>——都将倒时只放最重的那一记，其余作废。<b>两记对着出手会相抵</b>：你打他、他也打你，两记在半途对撞，谁都不掉血；可若此时第三人又朝你来，那一记照落。每合<b>三秒</b>，不随合数削减。八招之外另有 <b>双刀</b>／<b>大防</b>；倒下后还能<b>继续观战</b>。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">三人<b>同合出手</b>、各 <b>一格血</b>；你只打<b>被朱环标中</b>的那位，<b>转手机</b>换靶。八招之外另有 <b>双刀</b>／<b>大防</b>，倒下还能观战。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funTri">开 战</button>
             <button class="funGo" id="tutTri">新 手 教 程</button>
           </div>
+          </div>
         </div>
         <div class="funCard soon" id="funCardWait">
           <div class="funArt"><canvas id="artWait"></canvas></div>
+          <div class="funSide">
           <div class="funName">敬 请 期 待</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">第四局还在纸外。<b>灯</b>未上、<b>局</b>未定，先留着这一格。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">第四局还在纸外，先留着这一格。</p></div>
           <div class="funGoRow">
             <button class="funGo off" id="funWait">敬 请 期 待</button>
+          </div>
           </div>
         </div>
       </div>
@@ -3156,7 +3191,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.6.0';
+const VERSION='2.6.2';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -17121,45 +17156,120 @@ function funOrb(g,x,y,r){
   rg.addColorStop(1,'rgba(158,122,52,0)');
   g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
 }
-/* 三足鼎立：第一人称。底边伸进来两只手，两位暗影各立一侧，
-   右边那位头顶悬一枚朱印——谁被标中，就看这枚印落在谁头上。 */
-function funArtTri(g,w,h){
-  const gy=funScene(g,w,h);
-  const hh=h*.44;
-  inkFigure(g,w*.255,gy,hh,1,'rgba(26,22,16,.94)');
-  inkFigure(g,w*.745,gy,hh,-1,'rgba(32,27,20,.90)');
-  /* 三足：底边一处、两侧各一处，淡朱连成一张引而不发的弓 */
+/* 三足鼎立：石板广场、四面竹林，第一人称。右边那位头顶悬一枚朱环——
+   谁被标中，就看这枚环落在谁头上；底边伸进来两只手。 */
+function funBamboo(g,x,h,lean){
+  /* 一竿竹：一条连续的竿（竹节处略收），节上一道朱墨横线，半腰挂两簇叶。
+     lean=+1 往右斜，-1 往左斜；幅度只取 h*.11，免得整竿飞出场外。 */
+  const drift=lean*h*.085;
+  const nodeAt=t=>[x+drift*(1-t),h*(1.04-t*1.02)]; /* t=0 在画面外下沿，t=1 到顶端 */
   g.save();
-  g.globalAlpha=.24;g.strokeStyle='rgba(178,44,34,1)';g.lineWidth=Math.max(1,h*.011);g.lineCap='round';
-  g.beginPath();g.moveTo(w*.255,gy-hh*.60);g.lineTo(w*.5,gy+h*.02);g.lineTo(w*.745,gy-hh*.60);g.stroke();
-  g.restore();
-  /* 第一人称：只见自底边伸进来的两只手 */
-  g.save();
-  const sg=g.createLinearGradient(0,h*.90,0,h);
-  sg.addColorStop(0,'rgba(26,22,16,.94)');sg.addColorStop(1,'rgba(10,9,7,.99)');
-  g.fillStyle=sg;
-  for(const sd of [-1,1]){
-    const hx=w*.5+sd*w*.205, hy=h*.995, k=h*.135;
-    g.save();g.translate(hx,hy);g.rotate(-sd*.20);
-    g.beginPath();
-    g.moveTo(-.34*k,k*1.10);
-    g.quadraticCurveTo(-.46*k,-k*.10,-.30*k,-k*.80);
-    g.quadraticCurveTo(0,-k*1.06,.30*k,-k*.80);
-    g.quadraticCurveTo(.46*k,-k*.10,.34*k,k*1.10);
-    g.closePath();g.fill();
-    g.strokeStyle='rgba(250,246,232,.14)';g.lineWidth=Math.max(1,h*.006);
-    g.beginPath();g.moveTo(-.24*k,-k*.78);g.quadraticCurveTo(0,-k*.98,.24*k,-k*.78);g.stroke();
-    g.restore();
+  g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle='rgba(46,60,44,1)';
+  g.globalAlpha=.40;
+  g.lineWidth=Math.max(1.6,h*.018);
+  g.beginPath();
+  for(let i=0;i<=8;i++){
+    const [px,py]=nodeAt(i/8);
+    if(i===0)g.moveTo(px,py);else g.lineTo(px,py);
+  }
+  g.stroke();
+  /* 竹节：一道短横，兼作竿上的收束 */
+  for(let i=1;i<8;i++){
+    const t=i/8,[px,py]=nodeAt(t);
+    g.globalAlpha=.50;g.lineWidth=Math.max(1.2,h*.013);
+    g.beginPath();g.moveTo(px-h*.020,py+h*.004);g.lineTo(px+h*.020,py-h*.004);g.stroke();
+  }
+  /* 竹叶：两簇，每簇三片，长短不一，往外撇 */
+  g.strokeStyle='rgba(44,58,42,1)';
+  const clumps=[[.60,1.00],[.80,.86]];
+  for(let c=0;c<clumps.length;c++){
+    const t=clumps[c][0],spread=clumps[c][1],[bx,by]=nodeAt(t);
+    for(let k=0;k<3;k++){
+      const dir=lean*(k===1?-1:1);
+      const len=h*(.085-k*.016)*spread, lift=h*(.045+k*.012);
+      g.globalAlpha=.32-k*.03;
+      g.lineWidth=Math.max(1.2,h*(.014-k*.002));
+      g.beginPath();
+      g.moveTo(bx,by);
+      g.quadraticCurveTo(bx+dir*len*.55,by-lift*.85,bx+dir*len,by-lift);
+      g.stroke();
+    }
   }
   g.restore();
-  /* 标靶：右边那位头顶一枚朱环，环下一根细线垂到眉心 */
-  const bx=w*.745,by=gy-hh*1.16;
+}
+function funArtTri(g,w,h){
+  const gy=h*.80;
+  /* 远山：一线淡墨 */
   g.save();
-  g.globalAlpha=.94;g.strokeStyle='rgba(190,42,40,1)';g.lineWidth=Math.max(1.2,h*.015);
-  g.beginPath();g.arc(bx,by,h*.086,0,Math.PI*2);g.stroke();
-  g.globalAlpha=.42;g.beginPath();g.arc(bx,by,h*.115,0,Math.PI*2);g.stroke();
-  g.globalAlpha=.72;g.fillStyle='rgba(190,42,40,1)';
-  g.beginPath();g.moveTo(bx-h*.028,by+h*.072);g.lineTo(bx+h*.028,by+h*.072);g.lineTo(bx,by+h*.118);g.closePath();g.fill();
+  for(let i=0;i<3;i++){
+    const bx=w*(.20+i*.31), bw=w*.34, bh=h*(.28-i*.05);
+    g.globalAlpha=.09-i*.020;g.fillStyle='rgba(60,74,66,1)';
+    g.beginPath();g.moveTo(bx-bw*.5,gy-h*.03);
+    g.quadraticCurveTo(bx-bw*.14,gy-bh,bx,gy-bh*.94);
+    g.quadraticCurveTo(bx+bw*.16,gy-bh*.96,bx+bw*.5,gy-h*.03);
+    g.closePath();g.fill();
+  }
+  g.restore();
+  /* 石板：横缝八道，越近越开；竖缝错着落 */
+  g.save();
+  const rows=[0,.042,.118,.228,.372,.545];
+  for(let i=0;i<rows.length;i++){
+    const y=gy-h*.02+rows[i]*(h-gy+h*.02);
+    g.globalAlpha=i===0?.36:(.30-i*.026);
+    g.strokeStyle='rgba(72,64,48,1)';
+    g.lineWidth=Math.max(1,h*(.005+i*.0018));
+    g.beginPath();g.moveTo(-w*.02,y);g.lineTo(w*1.02,y);g.stroke();
+  }
+  for(let i=2;i<rows.length;i++){
+    const y0=gy-h*.02+rows[i-1]*(h-gy+h*.02);
+    const y1=gy-h*.02+rows[i]*(h-gy+h*.02);
+    const n=3+i, off=(i%2)?.5:0;
+    g.globalAlpha=.085;
+    for(let k=1;k<n;k++){
+      const x=((k+off)/n)*w;
+      g.lineWidth=Math.max(1,h*(.004+i*.0013));
+      g.beginPath();g.moveTo(x,y0);g.lineTo(x-w*.010,y1);g.stroke();
+    }
+  }
+  g.restore();
+  /* 竹：左右各两竿，往外斜 */
+  funBamboo(g,w*.048,h,1);
+  funBamboo(g,w*.118,h,1);
+  funBamboo(g,w*.952,h,-1);
+  funBamboo(g,w*.882,h,-1);
+  /* 石缝生苔 */
+  g.save();
+  g.globalAlpha=.09;g.fillStyle='rgba(118,132,94,1)';
+  for(let i=0;i<9;i++){
+    const x=w*(.13+i*.093), y=gy+(h-gy)*.26+((i*5)%4)*(h-gy)*.15;
+    g.beginPath();g.ellipse(x,y,w*.030,(h-gy)*.042,0,0,Math.PI*2);g.fill();
+  }
+  g.restore();
+  /* 两位暗影：左 大师没吃药，右 金色年华 */
+  const hh=h*.44;
+  inkFigure(g,w*.315,gy,hh,1,'rgba(26,22,16,.94)');
+  inkFigure(g,w*.685,gy,hh,-1,'rgba(32,27,20,.90)');
+  /* 三人各引一线，落在场心 */
+  g.save();
+  g.globalAlpha=.19;g.strokeStyle='rgba(178,44,34,1)';g.lineWidth=Math.max(1,h*.010);g.lineCap='round';
+  g.beginPath();g.moveTo(w*.315,gy-hh*.60);g.lineTo(w*.5,gy+h*.015);g.lineTo(w*.685,gy-hh*.60);g.stroke();
+  g.restore();
+  /* 第一人称：只留底边一线极淡的墨，像自己的肩头压住画面下沿 */
+  g.save();
+  const bg=g.createLinearGradient(0,h*.88,0,h);
+  bg.addColorStop(0,'rgba(28,24,18,0)');
+  bg.addColorStop(1,'rgba(28,24,18,.26)');
+  g.fillStyle=bg;g.fillRect(0,h*.88,w,h*.12);
+  g.restore();
+  /* 标靶：右边那位头顶一枚朱环，环下一枚小三角垂到眉间 */
+  const bx=w*.685,by=gy-hh*1.16;
+  g.save();
+  g.globalAlpha=.94;g.strokeStyle='rgba(190,42,40,1)';g.lineWidth=Math.max(1.2,h*.014);
+  g.beginPath();g.arc(bx,by,h*.070,0,Math.PI*2);g.stroke();
+  g.globalAlpha=.38;g.beginPath();g.arc(bx,by,h*.098,0,Math.PI*2);g.stroke();
+  g.globalAlpha=.78;g.fillStyle='rgba(190,42,40,1)';
+  g.beginPath();g.moveTo(bx-h*.024,by+h*.056);g.lineTo(bx+h*.024,by+h*.056);g.lineTo(bx,by+h*.098);g.closePath();g.fill();
   g.restore();
   funSeal(g,w,h,'三');
 }
@@ -17167,23 +17277,17 @@ function funArtTri(g,w,h){
 function funArtWait(g,w,h){
   const gy=funScene(g,w,h);
   g.save();
-  /* 垂帘：几道淡墨竖笔，把这一格暂时遮住 */
-  for(let i=0;i<7;i++){
-    const x=w*(.16+i*.115);
-    g.globalAlpha=.05+((i*3)%4)*.014;
-    g.fillStyle='rgba(30,26,18,1)';
-    g.fillRect(x,0,Math.max(2,w*.012),h);
-  }
-  g.globalAlpha=.13;
-  const fg=g.createLinearGradient(0,gy-h*.10,0,h);
-  fg.addColorStop(0,'rgba(247,240,224,0)');
-  fg.addColorStop(1,'rgba(243,234,212,.86)');
-  g.fillStyle=fg;g.fillRect(0,0,w,h);
+  /* 一层薄帘：整幅压淡，像还没题字的一张纸 */
+  const v=g.createLinearGradient(0,0,0,h);
+  v.addColorStop(0,'rgba(250,245,232,.36)');
+  v.addColorStop(.5,'rgba(248,241,226,.18)');
+  v.addColorStop(1,'rgba(243,234,212,.52)');
+  g.fillStyle=v;g.fillRect(0,0,w,h);
   g.restore();
   /* 船心一枚空白的小圈，像一枚还没落款的印 */
   g.save();
-  g.globalAlpha=.30;g.strokeStyle='rgba(60,52,36,1)';g.lineWidth=Math.max(1,h*.012);
-  g.beginPath();g.arc(w*.5,gy-h*.16,h*.10,0,Math.PI*2);g.stroke();
+  g.globalAlpha=.28;g.strokeStyle='rgba(60,52,36,1)';g.lineWidth=Math.max(1,h*.012);
+  g.beginPath();g.arc(w*.5,gy-h*.10,h*.082,0,Math.PI*2);g.stroke();
   g.restore();
   funSeal(g,w,h,'待');
 }
@@ -17201,16 +17305,23 @@ function drawFunArt(){
       funSeal(g,w,h,kind==='inf'?'无':'五');
       continue;
     }
-    /* 取景框：整幅横取，两人的脚踩在甲板上，头前留一线天色 */
-    const wide=kind==='inf'?.85:.83;
-    const sw=W*wide*kk, sh=u*1.80*kk;
-    const sx=(W*.5*kk)-sw*.5+(kind==='inf'?u*.28*kk:0), sy=(gy-u*1.78)*kk;
-    const s=Math.max(w/sw,h/sh), dw=sw*s, dh=sh*s;
-    const ox=(w-dw)*.5, oy=h-dh;
+    /* 取景框按卡片自己的比例现算：头顶一线天、脚下一点水，这一条先取满；
+       卡片宽就往外多带些江面，卡片窄才退远一步——不再拿卡片当刀去裁画 */
+    const ar=Math.max(.7,Math.min(9,w/h));
+    const span=Math.abs(geo.xAi()-geo.xMe());
+    let band=u*1.92, swc=band*ar;
+    if(swc<span+u*1.06){swc=span+u*1.06;band=swc/ar;}
+    if(swc>W*.985){swc=W*.985;band=swc/ar;}
+    if(band>H*.995){band=H*.995;swc=band*ar;}
+    const cxs=(geo.xMe()+geo.xAi())*.5;
+    const sx=Math.min(Math.max(cxs-swc*.5,0),Math.max(0,W-swc));
+    let sys=gy+u*.10-band;
+    sys=Math.min(Math.max(sys,0),Math.max(0,H-band));
+    const s=w/swc;
     g.save();
     g.imageSmoothingQuality='high';
     try{g.filter='contrast(1.16) saturate(1.05)';}catch(e){}
-    g.drawImage(scene,sx,sy,sw,sh,ox,oy,dw,dh);
+    g.drawImage(scene,sx*kk,sys*kk,swc*kk,band*kk,0,0,w,h);
     g.filter='none';
     /* 上下压一层纸色，让画化进卡片里 */
     const fade=g.createLinearGradient(0,0,0,h);
@@ -17226,16 +17337,17 @@ function drawFunArt(){
     g.globalAlpha=1;
     g.restore();
     /* 把场里的两个位置投到卡片坐标上 */
-    const proj=(x,y)=>[(x*kk-sx)*s+ox,(y*kk-sy)*s+oy];
+    const proj=(x,y)=>[(x-sx)*s,(y-sys)*s];
     const [mx,my]=proj(geo.xMe(),gy-u*.62), [ax,ay]=proj(geo.xAi(),gy-u*.62);
     const midX=(mx+ax)*.5, topY=Math.min(my,ay);
     if(kind==='six'){
       /* 五点金气：自两人之间拔起来，越往上越小越淡 */
+      const oy0=Math.min(h*.80,Math.max(h*.34,topY+h*.05));
       g.save();
       for(let i=0;i<5;i++){
         const q=i/4;
-        const x=midX+(q-.5)*w*.13, y=topY+h*.02-q*h*.46;
-        const r=h*(.048-.004*i);
+        const x=midX+(q-.5)*w*.10, y=oy0-q*h*.30;
+        const r=h*(.050-.005*i);
         g.globalAlpha=.98-q*.30;
         funOrb(g,x,y,r);
       }
@@ -17245,12 +17357,13 @@ function drawFunArt(){
       g.globalAlpha=.20;g.strokeStyle='rgba(217,180,92,1)';
       g.lineWidth=Math.max(1,h*.006);g.lineCap='round';
       g.beginPath();
-      g.moveTo(midX-w*.055,topY+h*.01);
-      g.lineTo(midX+w*.055,topY-h*.46);g.stroke();
+      g.moveTo(midX-w*.042,oy0+h*.01);
+      g.lineTo(midX+w*.042,oy0-h*.31);g.stroke();
       g.restore();
     }else{
       /* 一个墨结 ∞：两环相扣，走笔带飞白，缀几点金屑 */
-      const cx=midX, cy=topY-h*.22, R=Math.min(w*.150,h*.40);
+      const R=Math.min(w*.150,h*.33);
+      const cx=midX, cy=Math.min(h-R*1.02,Math.max(R*1.02,topY-h*.12));
       const pts=[];
       for(let i=0;i<=72;i++){
         const th=i/72*Math.PI*2;
@@ -17276,7 +17389,7 @@ function drawFunArt(){
       /* 对面那一位已经是暗影了：就在它站的地方落一块湿墨，头脸只留两点朱红眼。
          这一块是实的，把底下那位抽签抽来的先生整个盖掉，图与局里就是同一个对手 */
       const[,fy]=proj(geo.xAi(),gy-u*.01),[,hy]=proj(geo.xAi(),gy-u*1.06);
-      const hh=Math.max(8,Math.abs(fy-hy)),bwid=hh*.44;
+      const hh=Math.max(8,Math.abs(fy-hy)),bwid=hh*.40;
       g.save();
       g.globalCompositeOperation='source-over';
       g.globalAlpha=1;
@@ -17292,13 +17405,15 @@ function drawFunArt(){
       g.fillStyle=halo;
       g.beginPath();g.ellipse(ax,fy-hh*.40,bwid*1.5,hh*.60,0,0,Math.PI*2);g.fill();
       const inkPath=k=>{
-        const w0=bwid*.28*k,w1=bwid*.58*k,w2=bwid*.46*k,w3=bwid*.34*k;
+        /* 颈窄、胸宽、袍角压出浅 V：一眼能分出头 / 肩 / 袍 */
+        const w0=bwid*.21*k,w1=bwid*.50*k,w2=bwid*.40*k;
         g.beginPath();
-        g.moveTo(ax-w0*.86,hy+hh*.095);
-        g.bezierCurveTo(ax-w1,hy+hh*.33,ax-w2,hy+hh*.64,ax-w2*.92,fy-hh*.055);
-        g.bezierCurveTo(ax-w3*.84,fy+hh*.022,ax+w3*.84,fy+hh*.022,ax+w2*.92,fy-hh*.055);
-        g.bezierCurveTo(ax+w2,hy+hh*.64,ax+w1,hy+hh*.33,ax+w0*.86,hy+hh*.095);
-        g.bezierCurveTo(ax+w0*.32,hy+hh*.026,ax-w0*.32,hy+hh*.026,ax-w0*.86,hy+hh*.095);
+        g.moveTo(ax-w0*.82,hy+hh*.176);
+        g.bezierCurveTo(ax-w1*.88,hy+hh*.355,ax-w2,hy+hh*.640,ax-w2*.82,fy-hh*.118);
+        g.quadraticCurveTo(ax-w2*.12,fy-hh*.054,ax,fy-hh*.030);
+        g.quadraticCurveTo(ax+w2*.12,fy-hh*.054,ax+w2*.82,fy-hh*.118);
+        g.bezierCurveTo(ax+w2,hy+hh*.640,ax+w1*.88,hy+hh*.355,ax+w0*.82,hy+hh*.176);
+        g.bezierCurveTo(ax+w0*.36,hy+hh*.140,ax-w0*.36,hy+hh*.140,ax-w0*.82,hy+hh*.176);
         g.closePath();
       };
       g.save();
@@ -17314,16 +17429,23 @@ function drawFunArt(){
       pud.addColorStop(1,'rgba(11,9,8,0)');
       g.fillStyle=pud;
       g.beginPath();g.ellipse(ax,fy-hh*.004,bwid*.94,hh*.048,0,0,Math.PI*2);g.fill();
-      /* 兜帽：头上再压一层墨，把那根朱带一并吞掉 */
-      g.fillStyle='rgba(21,18,13,.96)';
-      g.beginPath();g.ellipse(ax,hy+hh*.078,bwid*.42,hh*.098,0,0,Math.PI*2);g.fill();
+      /* 双脚：袍角下面露出两只，别让整块墨一路糊到地上 */
+      g.fillStyle='rgba(13,11,8,.96)';
+      for(const sd of[-1,1]){
+        g.beginPath();
+        g.ellipse(ax+sd*hh*.058,fy-hh*.014,hh*.058,hh*.024,0,0,Math.PI*2);
+        g.fill();
+      }
+      /* 头：一颗略小于肩阔的墨点，压在颈上 */
+      g.fillStyle='rgba(21,18,13,.97)';
+      g.beginPath();g.arc(ax,hy+hh*.086,hh*.083,0,Math.PI*2);g.fill();
       g.fillStyle=bz;
-      g.beginPath();g.arc(ax,hy+hh*.082,hh*.088,0,Math.PI*2);g.fill();
+      g.beginPath();g.arc(ax,hy+hh*.090,hh*.074,0,Math.PI*2);g.fill();
       /* 眼：两点朱红，细而冷 */
       g.fillStyle='rgba(206,54,38,.96)';
       g.shadowColor='rgba(178,40,30,.75)';g.shadowBlur=hh*.055;
       for(const sd of[-1,1]){
-        g.beginPath();g.ellipse(ax+sd*hh*.040,hy+hh*.077,hh*.020,hh*.0088,0,0,Math.PI*2);g.fill();
+        g.beginPath();g.ellipse(ax+sd*hh*.034,hy+hh*.086,hh*.017,hh*.0075,0,0,Math.PI*2);g.fill();
       }
       g.shadowBlur=0;
       g.restore();
