@@ -198,7 +198,7 @@ body.infmode .hpStars,body.trmode .hpStars{display:inline-flex;}
   animation:starIn .3s cubic-bezier(.2,1.6,.4,1);
 }
 @keyframes starIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-/* 三足：血星排满五格，亮的是还剩的，暗的是已经掉的——上限一眼看得出，不会被读成"只有一格" */
+/* 三足：血星只挂一格，亮着人还在，暗了已出局 */
 .hpStars i.lost{background:rgba(140,124,96,.26);box-shadow:none;animation:none;}
 @media (max-width:560px){
   .hpStars{gap:2px;}
@@ -1474,13 +1474,18 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.2.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.3.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三足鼎立的血量<b>改成一人一格</b>：三个人都只一条命，挨上就出局——五格是别处的规矩，三足自来是<b>一击定生死</b>。名字外侧只挂<b>一颗红星</b>，亮着人还在，暗了已出局。</li>
+        <li>同一合<b>不会同归于尽</b>：若在场的人这一合都得倒，只放<b>最重的那一记</b>落地（并列则掷骰），其余作废——于是每合至多倒一个，胜负总归分得出来。</li>
+        <li>于是挡比打更值钱：<b>防御</b>按总和挡 1 格，单挑来的一记就此卸空；<b>大防</b>挡 2 格，两人同打也挡得住；<b>闪</b>仍是错身避过，<b>安</b>照旧封招。</li>
+      </ul>
+      <div class="logrow"><b>v2.2.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>三足鼎立改<b>第一人称</b>：画面里不再有自己的身子，只剩<b>自底边伸进来的两只手</b>——手是骨骼现画的，起手、掷出、结成、挡下、收招各有一相，挨打还会一抖。</li>
         <li>朝你来的那几记做成<b>扑面</b>：飞刀越飞越近，龙口朝镜面压来，浪墙越顶而过、水珠贴在镜上；落点就在眉心。</li>
         <li>两位暗影手上举着的<b>盾、书、扇收到六成</b>，只贴着人画，不再横插到视野正中挡住场子。</li>
         <li>三足键位<b>整副缩一号、扇面开宽、主键下沉</b>：外环不再叠盘，也不再压着左右两位暗影。</li>
-        <li>三足的血星改<b>五格排满</b>：亮的是还剩的，暗的是已经掉的——上限五格一眼看得出，不会再被读成「只剩一格」。</li>
       </ul>
       <div class="logrow"><b>v2.1.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
@@ -1857,7 +1862,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="funCard" id="funCardTri">
           <div class="funArt"><canvas id="artTri"></canvas></div>
           <div class="funName">三 足 鼎 立</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">石板广场、四面竹林，第一人称：左 <b>大师没吃药</b>、右 <b>金色年华</b>。<b>每合三人同时出手</b>，各自不知谁打谁；你挨的是<b>两人打来的总和</b>。你只打 <b>被朱环标中的那一位</b>——<b>转手机</b>或按 <b>← →</b> 换靶。各 <b>五格血</b>（名字两侧五颗红星，亮的是还剩的、暗的是已掉的）、起手 <b>两口气</b>，八招之外另有 <b>双刀</b>／<b>核爆</b>／<b>大防</b>。你倒下后还能<b>继续观战</b>。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">石板广场、四面竹林，第一人称：左 <b>大师没吃药</b>、右 <b>金色年华</b>。<b>每合三人同时出手</b>，各自不知谁打谁；你挨的是<b>两人打来的总和</b>。你只打 <b>被朱环标中的那一位</b>——<b>转手机</b>或按 <b>← →</b> 换靶。各 <b>一格血</b>（名字外侧一颗红星，亮着还在、暗了已出局；一击即倒；同一合不会<b>同归于尽</b>——都将倒时只放最重的那一记，其余作废）、起手 <b>两口气</b>，八招之外另有 <b>双刀</b>／<b>核爆</b>／<b>大防</b>。你倒下后还能<b>继续观战</b>。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funTri">开 战</button>
             <button class="funGo" id="tutTri">新 手 教 程</button>
@@ -1943,7 +1948,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各<b>十格血</b>、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各择一张强化——安多一次 / 闪多一次 / 轰多一格 / 回多一格，不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>五格血</b>（名字两侧排五颗红星：亮的是还剩的，暗的是已掉的）、起手<b>两口气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格，反弹只认<b>唯一的一击</b>，两人同打便不成立；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>核爆</b>（5 气，两人各 2 格，喷火龙或掀巨浪随机）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各<b>十格血</b>、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各择一张强化——安多一次 / 闪多一次 / 轰多一格 / 回多一格，不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒；同一合不会<b>同归于尽</b>——都将倒时只放最重的那一记，其余作废）、起手<b>两口气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格，反弹只认<b>唯一的一击</b>，两人同打便不成立；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>核爆</b>（5 气，两人各 2 格，喷火龙或掀巨浪随机）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -3043,7 +3048,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.2.0';
+const VERSION='2.3.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -13534,7 +13539,7 @@ const TUT_STEPS={
   ],
   tri:[
   {pick:'sg',ai:'xi',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
-   say:'三足鼎立：你站在<b>石板广场</b>上，左手边 <b>大师没吃药</b>，右手边 <b>金色年华</b>，各 <b>五格血</b>。<b>每合三人同时出手</b>，你只打<b>被标中的那一位</b>——他头顶那枚朱环就是「标」。<br>换靶：<b>转手机</b>，或按 <b>‹ ›</b> 两枚箭头；默认先标血最少的那位。<br>先按 <b>普攻</b>：1 气打 1 格。'},
+   say:'三足鼎立：你站在<b>石板广场</b>上，左手边 <b>大师没吃药</b>，右手边 <b>金色年华</b>，各 <b>一格血</b>，一击即倒；同一合不会同归于尽，都将倒时只放最重的那一记。<b>每合三人同时出手</b>，你只打<b>被标中的那一位</b>——他头顶那枚朱环就是「标」。<br>换靶：<b>转手机</b>，或按 <b>‹ ›</b> 两枚箭头；默认先标血最少的那位。<br>先按 <b>普攻</b>：1 气打 1 格。'},
   {pick:'df',ai:'sg',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
    say:'两位暗影这一合<b>一起冲你来</b>：各打 1 格，<b>合计 2 格</b>。<br>挨打不是一记一记判，而是<b>按两人打过来的总和</b>一次算。<br>按 <b>大防</b>（1 气）：这一合<b>挡掉 2 格</b>，两记普攻正好被抹平。防御不耗气，但只挡 1 格。'},
   {pick:'sd',ai:'fy',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'xi',f2t:'xi',
@@ -13769,7 +13774,7 @@ function resetMatch(){
   EPOCH++;
   G.round=1;
   /* 无限局血量另算：十格，回血封在十格；安与闪各起始一次，轰三格、回两格。
-     三足鼎立：各五格血，两个暗影也照这个数，谁先被剔出去谁就退出这张船 */
+     三足鼎立：各一格血，两个暗影也照这个数，谁先被剔出去谁就退出这张船 */
   const hpMax=(MODE==='q6')?Q6_HP:(MODE==='inf'?INF_HP:(MODE==='tri'?TRI_HP:1));
   G.hpMax=hpMax;
   const inf=MODE==='inf';
@@ -13783,7 +13788,7 @@ function resetMatch(){
   }else if(MODE==='inf'){
     G.me.qi=99;G.ai.qi=99;
   }else if(MODE==='tri'){
-    /* 三足：两位暗影各起手两口气；自己那一副单独记，五格血、两口气 */
+    /* 三足：两位暗影各起手两口气；自己那一副单独记，一格血、两口气 */
     G.me.qi=TRI_START;G.ai.qi=TRI_START;
     G.pl={qi:TRI_START,hp:TRI_HP,hpMax:TRI_HP,atkUp:0,defUp:0,banned:new Set(),
           anUsed:false,shUsed:false,sel:null};
@@ -15073,10 +15078,10 @@ function finishSelect(){resolveRound().catch(e=>{if(e!==ABORT)console.error(e);}
    三足鼎立：石板广场上的第一人称，画面上只看得见自己的两只手。
    左右两位暗影直接占住两条现成的人形槽位（左走 'me'、右走 'ai'，
    身法、形态、服饰、招式全复用），自己整副不出画，只在底边露两只手。
-   五格血、两口气；每合三人同时出手，玩家只打「被标中的那一位」，
+   一格血、两口气；每合三人同时出手，玩家只打「被标中的那一位」，
    转手机或按 ← → 换靶，默认先标血最少的那位。
    ============================================================ */
-const TRI_HP=5, TRI_START=2, TRI_MAX=36;
+const TRI_HP=1, TRI_START=2, TRI_MAX=36;
 const TRI_FOES=[{name:'大师没吃药',seal:'左'},{name:'金色年华',seal:'右'}];
 const TRI={plan:{me:null,ai:null},tgt:'me',dead:{me:false,ai:false},watch:false,
   gyro:{on:false,armed:false,base:null,t0:0,per:'idle'}};
@@ -15199,7 +15204,7 @@ function renderTriHud(){
   const aoeSel=!!(G.pl.sel&&MOVES[G.pl.sel]&&MOVES[G.pl.sel].aoe);
   if(qiEl)qiEl.innerHTML=pips(G.pl.qi);
   if(hpEl){
-    /* 五格排满：亮的是剩的，暗的是掉的；打到最后一眼也看得出上限是五 */
+    /* 只有一格：亮着人还在，暗了已出局 */
     const hp=Math.max(0,G.pl.hp|0),mx=Math.max(G.pl.hpMax||TRI_HP,hp);
     let s='';for(let i=0;i<mx;i++)s+='<i class="'+(i<hp?'':'lost')+'"></i>';
     hpEl.innerHTML=s;
@@ -15790,6 +15795,19 @@ async function triResolve(){
     floatWord((k==='pl'?'你':TRI_FOES[k==='me'?0:1].name.replace(/ /g,''))+' 挡 下 '+r.block[k]+' 格');
     await w(110);
     if(EPOCH!==ep)throw ABORT;
+  }
+  /* 不会同归于尽：这一合若在场的人都得倒，只放最重的那一记落地（并列则掷骰），其余作废 */
+  {
+    const HPK=k=>k==='pl'?G.pl.hp:G[k].hp;
+    const live=['pl','me','ai'].filter(k=>HPK(k)>0);
+    const fall=live.filter(k=>r.dmg[k]>0&&HPK(k)-r.dmg[k]<=0);
+    if(live.length>1&&fall.length===live.length){
+      const top=Math.max.apply(null,live.map(k=>r.dmg[k]));
+      const tied=live.filter(k=>r.dmg[k]===top);
+      const keep=tied[(Math.random()*tied.length)|0];
+      for(const k of live)if(k!==keep)r.dmg[k]=0;
+      try{floatWord('同 归 于 尽　不 成');}catch(e){}
+    }
   }
   /* 落血：先落最重的那一处 */
   for(const k of ['pl','me','ai'].filter(x=>r.dmg[x]>0).sort((x,y)=>r.dmg[y]-r.dmg[x])){
