@@ -188,6 +188,20 @@ body{
 .statRow b{font-weight:600;color:rgba(58,48,40,.92);}
 .statRow i{font-style:normal;opacity:.5;margin:0 1px;}
 .statRow .low b{color:var(--red);}
+/* 无限战争：血不写数，改由名字两侧的红星报——几颗星便是还剩几格，上限一概不写 */
+.hpStars{display:none;align-items:center;gap:2.5px;flex:0 0 auto;}
+body.infmode .hpStars{display:inline-flex;}
+.hpStars i{
+  width:8px;height:8px;background:var(--red);flex:0 0 auto;
+  clip-path:polygon(50% 0%,61.5% 34.5%,98% 35%,68% 57%,79% 92%,50% 70.5%,21% 92%,32% 57%,2% 35%,38.5% 34.5%);
+  box-shadow:0 0 3px rgba(170,40,41,.35);
+  animation:starIn .3s cubic-bezier(.2,1.6,.4,1);
+}
+@keyframes starIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@media (max-width:560px){
+  .hpStars{gap:2px;}
+  .hpStars i{width:7px;height:7px;}
+}
 /* 伤害 / 回复：贴着人物身体往上飘的一枚小字，红者失血，绿者得血 */
 .hpFloat{
   position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:6;
@@ -1083,6 +1097,16 @@ body.key-edit:not(.key-live) .fan .skill{pointer-events:none!important;cursor:de
 }
 .thText{margin:0;font-family:'Noto Serif SC',serif;font-size:14px;font-weight:700;line-height:2;letter-spacing:.06em;color:var(--ink);}
 .thSign{margin-top:16px;font-family:'Noto Serif SC',serif;font-size:11.5px;letter-spacing:.04em;color:var(--ink2);}
+/* 推荐页：同门之作，一张图 + 一句介绍 + 去处 */
+.rcWrap{display:flex;flex-direction:column;gap:7px;padding:0;}
+.rcHead{display:flex;align-items:center;gap:6px;font-family:'Noto Sans SC',sans-serif;font-size:8px;letter-spacing:.26em;color:var(--ink3);}
+.rcHead i{width:5px;height:5px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px rgba(170,40,41,.13);}
+.rcLead{margin:0;font-family:'Noto Sans SC',sans-serif;font-size:9.5px;font-weight:300;line-height:1.92;letter-spacing:.04em;color:var(--ink2);}
+.rcShot{display:block;position:relative;text-decoration:none;width:min(100%,348px);margin:0 auto;border:1px solid var(--hair);background:#fffdf6;box-shadow:0 8px 22px rgba(20,18,13,.14);}
+.rcShot img{display:block;width:100%;height:auto;}
+.rcShot:active{opacity:.92;}
+#paneReco .shLink{width:min(100%,348px);margin:0 auto;padding:7px 8px;font-size:10.5px;letter-spacing:.02em;}
+#paneReco .shTip{margin:0 auto;width:min(100%,348px);text-align:center;}
 /* 打开设置/日志/榜时让页面能纵向滚（body 默认 touch-action:none 会掐死子层滚动） */
 body.modal-scroll{touch-action:pan-y;}
 /* 编辑态：七键全显、可拖动 */
@@ -1157,7 +1181,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="hud">
       <div class="seal" id="sealMe">我</div>
       <div class="meta">
-        <div class="nameRow"><div class="name" id="nameMe">玩家</div><div class="sub" id="roundTag">第01遇</div></div>
+        <div class="nameRow"><span class="hpStars" id="starMeL"></span><div class="name" id="nameMe">玩家</div><span class="hpStars" id="starMeR"></span><div class="sub" id="roundTag">第01遇</div></div>
         <div class="statRow hide" id="statMe"></div>
         <div class="streak" id="streakMe">连胜 0 局</div>
         <div class="lifeRow">
@@ -1173,7 +1197,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="hud right">
       <div class="seal red" id="sealAi">敌</div>
       <div class="meta">
-        <div class="nameRow"><div class="name" id="nameAi">AI</div><div class="sub" id="aiStyle">随招</div></div>
+        <div class="nameRow"><span class="hpStars" id="starAiR"></span><div class="name" id="nameAi">AI</div><span class="hpStars" id="starAiL"></span><div class="sub" id="aiStyle">随招</div></div>
         <div class="statRow right hide" id="statAi"></div>
         <div class="streak" id="streakAi">连胜 0 局</div>
         <div class="lifeRow">
@@ -1259,6 +1283,17 @@ body.force-land .bootIn{transform:rotate(90deg);}
               <div class="thSign">————SHUN</div>
             </div>
           </section>
+          <section class="setpane" id="paneReco">
+            <div class="rcWrap">
+              <div class="rcHead"><i></i>同 门 之 作</div>
+              <p class="rcLead">《火柴人决斗》——同一支笔下的另一场架。一块屏，两个人，每局随机递来一把兵器；碰到就掉血，走位、起跳、掷物，一念之差便见胜负。与《吸气》一样，无一张贴图，骨与墨全是现画的。</p>
+              <a class="rcShot" href="https://66shun66.github.io/stickman-duel/" target="_blank" rel="noopener noreferrer">
+                <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZeKLbxKvxoepmHxfU6cc3R3in0c" alt="火柴人决斗">
+              </a>
+              <a class="shLink" href="https://66shun66.github.io/stickman-duel/" target="_blank" rel="noopener noreferrer">66shun66.github.io/stickman-duel</a>
+              <p class="shTip">点图或这行字都直接跳过去；一块屏两人同玩，竖屏请先横过来。</p>
+            </div>
+          </section>
         </div>
       </div>
       <div class="setdone"><button class="btn ghost" id="keyBack">返 回</button><button class="btn" id="setDone">完 成</button></div>
@@ -1328,7 +1363,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.7.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.8.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>无限战争：<b>回在先，轰在后</b>。对面只剩两格，挨一记 3 格之前先回满两格——补完还够不着，这一记便不算收人；补完仍然不足，才当场败下。</li>
+        <li>双方的血改由<b>名字两侧的红星</b>报：有几颗星，还剩几格。上限一概不写，血少了星星便少一枚。</li>
+        <li>设置左栏「客 服」之下添一页<b>推 荐</b>：同门之作《火柴人决斗》，附图一张，点开即往。</li>
+      </ul>
+      <div class="logrow"><b>v1.7.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>无限战争整局另起：<b>四个钮</b>——<b>安</b>（免这一记，还把对面这一手一并作废；开局一次）、<b>闪</b>（只避伤害，回血照旧；开局一次）、<b>轰</b>（3 格）、<b>回</b>（回 2 格，封在十格）。两边各 <b>十格血</b>，<b>气不竭</b>。</li>
         <li><b>每三合</b>双方各择一次强化：弹四张牌——安多一次 / 闪多一次 / 轰多一格 / 回多一格，各长各的，<b>没有上限</b>。局也不设合数上限，四十合判和那条收了。</li>
@@ -1751,6 +1792,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <button class="setTab" data-pane="share">分 享</button>
     <button class="setTab" data-pane="thanks">致 谢</button>
     <button class="setTab" data-pane="kefu">客 服</button>
+    <button class="setTab" data-pane="reco">推 荐</button>
   </nav>
 </div>
 </div>
@@ -2285,9 +2327,12 @@ function simInf(aId,bId){
   if(r.guardB||r.dodgeB)toB=0;
   if(r.guardA||r.dodgeA)toA=0;
   r.toA=toA;r.toB=toB;
-  r.deadA=toA>=G.me.hp;r.deadB=toB>=G.ai.hp;
   if(aId==='hui'&&!r.voidA)r.healA=G.me.huiHeal||INF_HEAL;
   if(bId==='hui'&&!r.voidB)r.healB=G.ai.huiHeal||INF_HEAL;
+  /* 回在先、轰在后：这一记先落在补过血的身子上。补到上限仍不足，才算死；
+     两格血挨三格、自己又回了两个，那是 2+2-3=1，站着 */
+  r.deadA=toA>0&&Math.min(G.me.hpMax,G.me.hp+r.healA)-toA<=0;
+  r.deadB=toB>0&&Math.min(G.ai.hpMax,G.ai.hp+r.healB)-toB<=0;
   return r;
 }
 function sim(aId,bId,fa,fb){
@@ -2805,7 +2850,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.7.0';
+const VERSION='1.8.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -2930,17 +2975,27 @@ function renderHud(){
     const row=(el,st)=>{
       if(!el)return;
       el.classList.remove('hide');
-      const low=st.hp<=Math.max(1,Math.floor(st.hpMax*.3));
-      el.innerHTML='<span'+(low?' class="low"':'')+'>血 <b>'+st.hp+'</b>/'+st.hpMax+'</span>'+
-        '<span>安 <b>'+(st.anLeft|0)+'</b></span><span>闪 <b>'+(st.shLeft|0)+'</b></span>'+
+      el.innerHTML='<span>安 <b>'+(st.anLeft|0)+'</b></span><span>闪 <b>'+(st.shLeft|0)+'</b></span>'+
         '<span>轰 <b>'+(st.hgDmg||INF_DMG)+'</b></span><span>回 <b>'+(st.huiHeal||INF_HEAL)+'</b></span>';
     };
     row(document.getElementById('statMe'),G.me);
     row(document.getElementById('statAi'),G.ai);
+    /* 血只以红星报数：名字左边多一颗、右边少一颗，几颗星即是几格，不报上限 */
+    const stars=n=>{let s='';for(let i=0;i<Math.max(0,n|0);i++)s+='<i></i>';return s;};
+    const paint=(st,idL,idR)=>{
+      const L=document.getElementById(idL),R=document.getElementById(idR);
+      if(L)L.innerHTML=stars(Math.ceil(st.hp/2));
+      if(R)R.innerHTML=stars(Math.floor(st.hp/2));
+    };
+    paint(G.me,'starMeL','starMeR');
+    paint(G.ai,'starAiL','starAiR');
   }else{
     const sm=document.getElementById('statMe'),sa=document.getElementById('statAi');
     if(sm)sm.classList.add('hide');
     if(sa)sa.classList.add('hide');
+    for(const id of ['starMeL','starMeR','starAiL','starAiR']){
+      const el=document.getElementById(id);if(el)el.innerHTML='';
+    }
     for(const id of ['sg','fy','at','dn','vi','hui']){
       const el=btnMe[id]&&btnMe[id].querySelector('.pw');
       if(el){el.textContent='';el.classList.remove('on');}
@@ -13394,13 +13449,26 @@ async function resolveRound(){
   if(a)fMe[a]=formFor('me',a);
   if(b)fAi[b]=formFor('ai',b);
   const r=sim(a,b,fMe[a],fAi[b]);
-  /* 终结回合：从双方亮招的那一帧起就压慢，整段出招都在子弹时间里 */
-  const lethal={me:r.toA>0&&G.me.hp-r.toA<=0,ai:r.toB>0&&G.ai.hp-r.toB<=0};
+  /* 终结回合：从双方亮招的那一帧起就压慢，整段出招都在子弹时间里。
+     无限局的回先落袋，生死也只按补完血的数目来算——否则会演成「人还站着却先倒了」 */
+  const hpA1=(MODE==='inf')?Math.min(G.me.hpMax,G.me.hp+(r.healA||0)):G.me.hp;
+  const hpB1=(MODE==='inf')?Math.min(G.ai.hpMax,G.ai.hp+(r.healB||0)):G.ai.hp;
+  const lethal={me:r.toA>0&&hpA1-r.toA<=0,ai:r.toB>0&&hpB1-r.toB<=0};
   const dragonKill=(a==='hg'&&(fMe.hg==='神龙天降'||fMe.hg==='鲲'))||(b==='hg'&&(fAi.hg==='神龙天降'||fAi.hg==='鲲'));
   if(lethal.me||lethal.ai){bulletOn(dragonKill?.32:.24,.028,.20);camPunch(1.021,4);}
   renderFans();showTag('me',a);showTag('ai',b);
   camPunch(lethal.me||lethal.ai?1.05:1.035,3);
   await w(130);
+
+  /* 无限局：回先落袋。血要赶在这一记砸下来之前补齐（封在十格），
+     否则「死」已经由 slay 把血压成零，再补两格就成了尸首自己站起来 */
+  if(MODE==='inf'){
+    if(r.healA>0){const before=G.me.hp;G.me.hp=Math.min(G.me.hpMax,G.me.hp+r.healA);
+      if(G.me.hp>before)floatHp('me',G.me.hp-before,'up');}
+    if(r.healB>0){const before=G.ai.hp;G.ai.hp=Math.min(G.ai.hpMax,G.ai.hp+r.healB);
+      if(G.ai.hp>before)floatHp('ai',G.ai.hp-before,'up');}
+    if(r.healA>0||r.healB>0){renderHud();await w(120);}
+  }
 
   /* 常驻物件先立起来：书 / 盾 / 门 */
   const holds={me:null,ai:null};
@@ -14311,17 +14379,12 @@ async function resolveRound(){
   if(b==='an')G.ai.anUsed=true;
   if(a==='sh')G.me.shUsed=true;
   if(b==='sh')G.ai.shUsed=true;
-  /* 无限战争：安与闪各记一次消耗，回把血补上来（封在十格），不出招的几手都在这儿收账 */
+  /* 无限战争：安与闪各记一次消耗，不出招的几手都在这儿收账（回血已在亮招之后先补过） */
   if(MODE==='inf'){
     if(a==='an')G.me.anLeft=Math.max(0,(G.me.anLeft|0)-1);
     if(b==='an')G.ai.anLeft=Math.max(0,(G.ai.anLeft|0)-1);
     if(a==='sh')G.me.shLeft=Math.max(0,(G.me.shLeft|0)-1);
     if(b==='sh')G.ai.shLeft=Math.max(0,(G.ai.shLeft|0)-1);
-    if(r.healA>0){const before=G.me.hp;G.me.hp=Math.min(G.me.hpMax,G.me.hp+r.healA);
-      if(G.me.hp>before)floatHp('me',G.me.hp-before,'up');}
-    if(r.healB>0){const before=G.ai.hp;G.ai.hp=Math.min(G.ai.hpMax,G.ai.hp+r.healB);
-      if(G.ai.hp>before)floatHp('ai',G.ai.hp-before,'up');}
-    if((r.healA>0&&G.me.hp>0)||(r.healB>0)){await w(120);}
     renderHud();
   }
 
@@ -15247,7 +15310,7 @@ if($('#boardDone'))$('#boardDone').addEventListener('click',closeBoard);
 if($('#boardScr'))$('#boardScr').addEventListener('click',e=>{if(e.target.id==='boardScr')closeBoard();});
 
 /* ---------------- 设置 · 左栏四页：按键 / 日志 / 分享 / 致谢 ---------------- */
-const SET_PANES=['keys','sound','log','share','thanks','kefu'];
+const SET_PANES=['keys','sound','log','share','thanks','kefu','reco'];
 function paneEl(k){return document.getElementById('pane'+k.charAt(0).toUpperCase()+k.slice(1));}
 let LOG_FILLED=false;
 function trimLog(n=2){
