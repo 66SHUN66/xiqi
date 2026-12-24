@@ -1551,7 +1551,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.6.7</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.6.8</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>无限战争：四钮一并不堪用（<b>皆被封</b>、或安与闪都用尽）时，这一合<b>什么都不做</b>，
+        空过；不再顶着被封的招硬发，也不再默认补血。</li>
+      </ul>
+      <div class="logrow"><b>v2.6.7</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>无限战争<b>血不设上限</b>：<b>回</b>补多少就落多少，不再封在十格。</li>
         <li>名字旁的红星<b>最多挂十颗</b>，血超过十格就在星后写<b>实数</b>（如十一格即写 11）。</li>
@@ -1655,7 +1660,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       </ul>
       <div class="logrow"><b>v1.7.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
-        <li>无限战争整局另起：<b>四个钮</b>——<b>安</b>（免这一记，还把对面这一手一并作废；开局一次）、<b>闪</b>（只避伤害，回血照旧；开局一次）、<b>轰</b>（3 格）、<b>回</b>（回 2 格，血没有上限，越回越多）。两边各起手 <b>十格血</b>，血<b>不设上限</b>；名字旁最多挂十颗红星，超出的实数写在星后。<b>气不竭</b>。</li>
+        <li>无限战争整局另起：<b>四个钮</b>——<b>安</b>（免这一记，还把对面这一手一并作废；开局一次）、<b>闪</b>（只避伤害，回血照旧；开局一次）、<b>轰</b>（3 格）、<b>回</b>（回 2 格，血没有上限，越回越多）。两边各起手 <b>十格血</b>，血<b>不设上限</b>；名字旁最多挂十颗红星，超出的实数写在星后。<b>气不竭</b>。四钮一并不堪用（皆被封、或安与闪都用尽）时，这一合<b>只能空过</b>。</li>
         <li><b>每三合</b>双方各择一次强化：弹四张牌——安多一次 / 闪多一次 / 轰多一格 / 回多一格，各长各的，<b>没有上限</b>。局也不设合数上限，四十合判和那条收了。</li>
         <li>名字底下添一行<b>属性栏</b>：血、安、闪、轰、回此刻各是几，一眼看得全；四枚钮上直接写着自家的格数与余次。</li>
         <li>掉血与回血各弹一枚小字，<b>红者失血、绿者得血</b>，不落在画面正中，只贴着人物的身子往上飘。</li>
@@ -2783,11 +2788,13 @@ const wpick=list=>{
 /* 无限战争：四钮、十格血、气不竭。暗影只看公开场面——
    自己还剩几格血、你上回合是按轰还是按回、你的轰此刻是几格。 */
 function aiChooseInf(){
+  /* 四钮一并不堪用（皆被封、或安与闪都用尽）：这一合干脆不按，空过 */
+  if(!infHands(G.ai).length)return null;
   const pick=_aiChooseInf();
   /* 被封住的那一手本局再也出不来：换个还能出的（闪不能封，回与轰可能都封了） */
   if(pick&&G.ai.banned.has(pick)){
     const rest=['hg','hui','an','sh'].filter(k=>!G.ai.banned.has(k)&&!(k==='an'&&(G.ai.anLeft|0)<=0)&&!(k==='sh'&&(G.ai.shLeft|0)<=0));
-    return rest.length?rest[0]:'sh';
+    return rest.length?rest[0]:null;
   }
   return pick;
 }
@@ -3289,7 +3296,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.6.7';
+const VERSION='2.6.8';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -14092,7 +14099,10 @@ function startRound(){
     setTimeout(()=>{if(EPOCH===ep0&&G.phase==='select')finishSelect();},1150);
     return;
   }
-  setPhase('遇 招');ringFg.style.strokeDashoffset='0';
+  setPhase('遇 招');
+  /* 四钮尽废：开局就把话说明白，免得空等这一合的环 */
+  if(MODE==='inf'&&!infHands(G.me).length)floatWord('你 · 无 招 可 出');
+  ringFg.style.strokeDashoffset='0';
   cdEl.classList.remove('off','hot');
   const _c=cdEl.parentNode;if(_c)_c.classList.remove('off');
   DUR=durOf(G.round);
@@ -14121,9 +14131,25 @@ function tick(t){
   if(left<=0){finishSelect();return;}
   G.rafId=requestAnimationFrame(tick);
 }
+/* 无限战争：四钮里此刻还按得动的那几手（未封、未用尽、气够）。
+   一手都没有，这一合就只能空过——不许顶一手被封的招硬发出来 */
+function infHands(st){
+  if(!st)return [];
+  const out=[];
+  for(const id of INF_ORDER){
+    const m=MOVES[id];if(!m)continue;
+    if(st.banned&&st.banned.has(id))continue;
+    if(spentOf(st,id))continue;
+    if((st.qi|0)<(m.cost||0))continue;
+    out.push(id);
+  }
+  return out;
+}
+const infFirst=st=>{const h=infHands(st);return h.length?h[0]:null;};
 function defaultMove(){
-  /* 无限局：环走满未按，默认按「回」——不伤人，也不白耗耐打的本钱 */
-  if(MODE==='inf')return spentOf(G.me,'hui')?null:'hui';
+  /* 无限局：环走满未按，默认按「回」（不伤人，也不白耗耐打的本钱）；
+     回若被封或用尽，就顺次取还按得动的；一手都没有，就空过这一合 */
+  if(MODE==='inf')return infFirst(G.me);
   const me=MODE==='tri'?G.pl:G.me;
   if(!me.banned.has('xi'))return'xi';
   if(!me.banned.has('fy'))return'fy';
@@ -14382,7 +14408,8 @@ async function resolveRound(){
   const legal=(st,id)=>!!(id&&MOVES[id]&&modelHas(id)&&!st.banned.has(id)&&!spentOf(st,id)&&st.qi>=MOVES[id].cost);
   let a=G.me.sel||defaultMove(),b=G.aiPlan;
   if(!legal(G.me,a))a=defaultMove();
-  if(!legal(G.ai,b))b=(MODE==='inf')?'hui':(G.ai.banned.has('xi')?(G.ai.banned.has('fy')?null:'fy'):'xi');
+  if(!legal(G.ai,b))b=(MODE==='inf')?infFirst(G.ai)
+    :(G.ai.banned.has('xi')?(G.ai.banned.has('fy')?null:'fy'):'xi');
   const fMe={},fAi={};
   if(a)fMe[a]=formFor('me',a);
   if(b)fAi[b]=formFor('ai',b);
@@ -14395,6 +14422,9 @@ async function resolveRound(){
   const dragonKill=(a==='hg'&&(fMe.hg==='神龙天降'||fMe.hg==='鲲'))||(b==='hg'&&(fAi.hg==='神龙天降'||fAi.hg==='鲲'));
   if(lethal.me||lethal.ai){bulletOn(dragonKill?.32:.24,.028,.20);camPunch(1.021,4);}
   renderFans();showTag('me',a);showTag('ai',b);
+  if(MODE==='inf'&&(!a||!b)){
+    floatWord(!a&&!b?'两 边 都 无 招 可 出':(!a?'你 · 无 招 可 出':'暗影 · 无 招 可 出'));
+  }
   camPunch(lethal.me||lethal.ai?1.05:1.035,3);
   await w(130);
 
