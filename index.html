@@ -2732,6 +2732,114 @@ function aiChoose(){
     }
   }
   const B=aiReadBoard();
+  if(MODE!=='q6'){
+  /* 铁律一（改）：气到 3 之后不再死轰，按「我剩几气 / 我还有没有闪」分档出招。
+     表里「闪」「安」只有 AI 自己还拿得出时才算，拿不出就把那一份按比例摊给其余招式。 */
+  if(G.ai.qi>=3&&!G.ai.banned.has('hg')){
+    const meSh=!G.me.shUsed&&!G.me.banned.has('sh');
+    const mq=G.me.qi;
+    let t;
+    if(mq<=0)      t=meSh?{hg:.5,xi:.5}:{hg:1};
+    else if(mq===1)t=meSh?{xi:.3,hg:.7}:{hg:1};
+    else if(mq===2)t=meSh?{fy:.1,an:.1,xi:.2,hg:.6}:{fy:.1,an:.1,xi:.1,hg:.7};
+    else           t=meSh?{sh:.2,an:.2,hg:.6}:{sh:.3,an:.1,hg:.6};
+    for(const k in t){
+      const bad=(k==='sh'&&(G.ai.shUsed||G.ai.banned.has('sh')))
+             ||(k==='an'&&(G.ai.anUsed||G.ai.banned.has('an')))
+             ||(k==='xi'&&G.ai.banned.has('xi'))
+             ||(k==='fy'&&G.ai.banned.has('fy'));
+      if(bad)delete t[k];
+    }
+    let sum=0;for(const k in t)sum+=t[k];
+    if(sum>0){
+      let r=Math.random()*sum;
+      for(const k in t){r-=t[k];if(r<=0)return k;}
+      return 'hg';
+    }
+  }
+  /* 铁律〇：对手这一轮根本打不出伤害 —— 空放防御/反弹毫无意义。
+     能一手收掉就收，收不掉就立刻养气，绝不在 1–2 气之间来回磨。 */
+  const foeHarmless=!B.foeCanHit;
+  if(foeHarmless){
+    const last=G.history[G.history.length-1];
+    /* 对手上一手不是防御、手里又正好有 1 气 → 普攻直接落在他身上 */
+    if(G.ai.qi>=1&&!G.ai.banned.has('sg')&&last!=='fy'&&Math.random()<.5)return 'sg';
+    if(!G.ai.banned.has('xi'))return 'xi';
+    if(!G.ai.banned.has('fy'))return 'fy';
+    if(G.ai.qi>=1&&!G.ai.banned.has('sg'))return 'sg';
+    return null;
+  }
+  /* 铁律二：你已经 3 气（随时能轰），AI 的闪还没用 → 十成里七成抢先闪避，
+     余下三成里防御一成、吸气一成，剩下一成匀给其余可出之招。3 气之前绝不用闪。 */
+  if(!G.ai.shUsed&&!G.ai.banned.has('sh')&&G.me.qi>=3&&Math.random()<.7)return 'sh';
+  const shGate=!G.ai.shUsed&&!G.ai.banned.has('sh')&&G.me.qi>=3;
+  let cands=B.myCands.slice();
+  /* 闪只在上面两条铁律里出，不参与常规概率 */
+  cands=cands.filter(id=>id!=='sh');
+  if(!cands.length)return null;
+
+  /* 1) 对手这轮打不出伤害（没气、攻击被封）→ 防御与反弹都是空放，直接剔除 */
+  if(!B.foeCanHit)cands=cands.filter(id=>id!=='fy'&&id!=='ft');
+  /* 1b) 对手连着两手都在吸气 → 他在蓄力，不是在打，防御同样是空放 */
+  const hEnd=G.history.slice(-2);
+  const foePassive=hEnd.length===2&&hEnd[0]==='xi'&&hEnd[1]==='xi';
+  if(B.foeCanHit&&foePassive)cands=cands.filter(id=>id!=='fy');
+  /* 2) 对手凑不出安（气不满 2 / 安已用 / 安被封）→ 横劈没有穿透目标，绝不出 */
+  if(!B.foeAnReady)cands=cands.filter(id=>id!=='hp');
+  if(!cands.length){
+    cands=B.myCands.filter(id=>id!=='sh');
+    if(!B.foeAnReady)cands=cands.filter(id=>id!=='hp');
+    if(!cands.length)return null;
+  }
+
+  /* 铁律二留下的三成：防御一成、吸气一成，其余可出之招共占一成 */
+  if(shGate){
+    const w2={};let used=0;
+    if(cands.indexOf('fy')>=0){w2.fy=.10;used+=.10;}
+    if(cands.indexOf('xi')>=0){w2.xi=.10;used+=.10;}
+    const rest=cands.filter(id=>id!=='fy'&&id!=='xi');
+    if(rest.length){const p=Math.max(0,.30-used)/rest.length;for(const id of rest)w2[id]=p;}
+    else if(used>0){for(const k in w2)w2[k]*=.30/used;}
+    let t2=0;for(const k in w2)t2+=w2[k];
+    if(t2>0){
+      let r2=Math.random()*t2;
+      for(const k in w2){r2-=w2[k];if(r2<=0)return k;}
+    }
+    return cands[cands.length-1];
+  }
+  /* 基础权重：防御 25 / 吸气 25 / 其余均分 50 */
+  const others=cands.filter(id=>id!=='fy'&&id!=='xi');
+  const w={};
+  if(cands.indexOf('fy')>=0)w.fy=.25;
+  if(cands.indexOf('xi')>=0)w.xi=.25;
+  if(others.length){
+    const share=.5/others.length;
+    for(const id of others)w[id]=share;
+  }
+  if(!Object.keys(w).length)for(const id of cands)w[id]=1/cands.length;
+
+  /* 3) 对手吸气被封、涨不了气：己方气不够时偏攒气，但不死等三气（原来 ×7 会让 AI 每回合必吸气） */
+  if(B.foeXiBanned&&!B.me.banned.has('hg')){
+    if(B.me.qi<3){
+      if(w.xi!==undefined){w.xi*=3.0;for(const k in w)if(k!=='xi')w[k]*=.8;}
+    }else if(w.hg!==undefined){
+      w.hg*=2.6;for(const k in w)if(k!=='hg')w[k]*=.65;
+    }
+  }
+  /* 4) 对手气够轰（2格，反弹无效）→ 反弹贬值，防御更实在 */
+  if(B.foeHgReady){
+    if(w.ft!==undefined)w.ft*=.45;
+    if(w.fy!==undefined)w.fy*=1.35;
+  }
+  /* 5) 自己气为 0 且对手也打不出伤害 → 直接攒气，别空放防御 */
+  if(B.me.qi===0&&!B.foeCanHit&&w.xi!==undefined){
+    w.xi*=3;for(const k in w)if(k!=='xi')w[k]*=.5;
+  }
+
+  let total=0;for(const k in w)total+=w[k];
+  let r=Math.random()*total;
+  for(const k in w){r-=w[k];if(r<=0)return k;}
+  }
   /* 五气对决是「一格血」的局：轰（2 格）是唯一打穿防御的刀，安是唯一能把对手的轰
      永久摘掉的牌，横劈（1 格）穿安、安封不住它，反弹会把一格刀原样送回去。
      因此整局的胜负手只有两件事——别把自己的轰喂给对手的安，别让对手的轰落在身上。
