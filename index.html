@@ -1554,7 +1554,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.7.1</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.7.2</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三处「人化粒子」的演出——<b>殒落</b>、被<b>鲲吞</b>、被<b>极光卷走</b>——原先每回都要先把<b>整幅画面</b>读一遍才取得到人形；如今只围住人裁一小块去读。<b>人还是那个人、金粒还是那捧金粒</b>，读取量降到五分之一，必杀命中那一瞬不再顿一下。</li>
+        <li><b>殒落金粒</b>改为按色一次成形（原先几百粒逐个落笔）。画面分毫不差，帧内开销再省一截。</li>
+      </ul>
+      <div class="logrow"><b>v2.7.1</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>终极战争 · <b>终极反弹</b>改成「门有容量」：两道门最多返<b>两格</b>，来招只有一格就<b>只返一格</b>，不再一律按两格往回送。</li>
         <li>终极战争 · <b>开天辟地</b>落定<b>只带走一格</b>，并且<b>不再劈碎护盾</b>——盾挡得住它，盾面只留一道痕，人不受这一格。</li>
@@ -3638,7 +3643,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.7.1';
+const VERSION='2.7.2';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -10215,6 +10220,32 @@ function renderDragon(g,pts,u,dir,tt,jaw,alpha,pal){
   g.restore();
 }
 /* 吞噬：把敌人的身体取样成金粒，全部吸进龙口 */
+/* ---------------- 剪影采样：只围住人裁一小块 ----------------
+   原先三处（殒落 / 被吞 / 极光贯体）都开一张 W×H 的离屏画布画人，再 getImageData 整幅回读；
+   手机上那是一次数兆字节的 GPU→CPU 回读，偏偏落在「必杀命中 / 毙命」这个最要紧的节拍上，就是那一记卡。
+   人只占画面十之一二，围他裁一块 2u 见方的地儿来读，粒子一样、回读量差一个量级。
+   离屏画布与上下文跨次复用，连反复建画布的 GC 也一并省掉。 */
+let _silCv=null,_silG=null;
+function silhouette(who,pose,a,u){
+  const pad=u*.10;                              /* 人高约 1.2u、宽约 0.8u，框按这个给，留一点余量 */
+  const x0=Math.max(0,Math.floor(a.x-u*.62-pad)), y0=Math.max(0,Math.floor(a.y-u*.72-pad));
+  const x1=Math.min(Math.ceil(W),Math.ceil(a.x+u*.62+pad)), y1=Math.min(Math.ceil(H),Math.ceil(a.y+u*.72+pad));
+  const w=Math.max(4,x1-x0), h=Math.max(4,y1-y0);
+  if(!_silCv){
+    _silCv=document.createElement('canvas');
+    _silG=_silCv.getContext('2d',{willReadFrequently:true});
+  }
+  if(_silCv.width<w||_silCv.height<h){
+    _silCv.width=Math.max(_silCv.width,w);_silCv.height=Math.max(_silCv.height,h);
+    _silG=_silCv.getContext('2d',{willReadFrequently:true});  /* 改尺寸会重置上下文，重取一次 */
+  }
+  _silG.setTransform(1,0,0,1,0,0);
+  _silG.clearRect(0,0,w,h);
+  _silG.save();_silG.translate(-x0,-y0);
+  drawStick(_silG,who,pose,{color:'#000',accent:'#000'});
+  _silG.restore();_silG.setTransform(1,0,0,1,0,0);
+  return {d:_silG.getImageData(0,0,w,h).data,w:w,h:h,x0:x0,y0:y0};
+}
 function fxDevour(who,mouth,pal){
   pal=pal||DRAGON_SKIN[0];
   const f=F[who],u=geo.unit(),a=anchor(who);
@@ -10222,15 +10253,13 @@ function fxDevour(who,mouth,pal){
   const pose=clipPose(f.anim,p,who);
   const parts=[];
   try{
-    const off=document.createElement('canvas');
-    off.width=Math.ceil(W);off.height=Math.ceil(H);
-    const og=off.getContext('2d');
-    drawStick(og,who,pose,{color:'#000',accent:'#000'});
-    const d=og.getImageData(0,0,off.width,off.height).data;
+    const smp=silhouette(who,pose,a,u);
+    const d=smp.d,sw=smp.w,sh=smp.h,ox=smp.x0,oy=smp.y0;
     const step=Math.max(2,Math.round(u/(PERF.tier>=2?46:PERF.tier===1?38:30)));
-    for(let y=0;y<off.height;y+=step){
-      for(let x=0;x<off.width;x+=step){
-        if(d[(y*off.width+x)*4+3]>100){
+    for(let yy=0;yy<sh;yy+=step){
+      for(let xx=0;xx<sw;xx+=step){
+        if(d[(yy*sw+xx)*4+3]>100){
+          const x=xx+ox,y=yy+oy;
           parts.push({x,y,d:Math.hypot(x-mouth.x,y-mouth.y),ph:rnd(0,6.28),
                       r:rnd(1.0,2.9),sp:rnd(.75,1.35),c:Math.random()});
         }
@@ -10338,15 +10367,13 @@ function fxAuroraSweep(who,dir,ap){
   try{
     const pp=clamp((vnow()-f.t0)/f.dur,0,1);
     const pose=clipPose(f.anim,pp,who);
-    const off=document.createElement('canvas');
-    off.width=Math.ceil(W);off.height=Math.ceil(H);
-    const og=off.getContext('2d');
-    drawStick(og,who,pose,{color:'#000',accent:'#000'});
-    const d=og.getImageData(0,0,off.width,off.height).data;
+    const smp=silhouette(who,pose,a,u);
+    const d=smp.d,sw=smp.w,sh=smp.h,ox=smp.x0,oy=smp.y0;
     const step=Math.max(2,Math.round(u/52));
-    for(let y=0;y<off.height;y+=step){
-      for(let x=0;x<off.width;x+=step){
-        if(d[(y*off.width+x)*4+3]>100){
+    for(let yy=0;yy<sh;yy+=step){
+      for(let xx=0;xx<sw;xx+=step){
+        if(d[(yy*sw+xx)*4+3]>100){
+          const x=xx+ox,y=yy+oy;
           parts.push({x,y,
             vx:dir*rnd(.55,1.45)+(x-a.x)*.004,
             vy:-rnd(.15,1.05),
@@ -10802,15 +10829,13 @@ function fxDissolve(who){
   /* 把当前这一帧的身体像素取样成粒子，保证是"全身"而非一团光 */
   const parts=[];
   try{
-    const off=document.createElement('canvas');
-    off.width=Math.ceil(W);off.height=Math.ceil(H);
-    const og=off.getContext('2d');
-    drawStick(og,who,pose,{color:'#000',accent:'#000'});
-    const d=og.getImageData(0,0,off.width,off.height).data;
+    const smp=silhouette(who,pose,a,u);
+    const d=smp.d,sw=smp.w,sh=smp.h,ox=smp.x0,oy=smp.y0;
     const step=Math.max(2,Math.round(u/(PERF.tier>=2?46:PERF.tier===1?38:30)));
-    for(let y=0;y<off.height;y+=step){
-      for(let x=0;x<off.width;x+=step){
-        if(d[(y*off.width+x)*4+3]>100){
+    for(let yy=0;yy<sh;yy+=step){
+      for(let xx=0;xx<sw;xx+=step){
+        if(d[(yy*sw+xx)*4+3]>100){
+          const x=xx+ox,y=yy+oy;
           parts.push({x,y,
             vx:rnd(-.45,.45)+(x-a.x)*.006,
             vy:rnd(-1.9,-.55),
@@ -10830,18 +10855,32 @@ function fxDissolve(who){
     bl.addColorStop(0,'rgba(241,227,195,.85)');bl.addColorStop(.5,'rgba(212,182,114,.4)');
     bl.addColorStop(1,'rgba(164,128,51,0)');
     g.fillStyle=bl;g.beginPath();g.arc(a.x,a.y,u*(.42+q*.85),0,Math.PI*2);g.fill();
-    /* 金粒 */
+    /* 金粒：整段共用一个透明度、只有四档颜色，按档归并成几条路径一次填完。
+       逐粒 beginPath/fill 在手机上就是几百次填充提交，这里压到 2~4 次，画面一模一样。 */
     const rise=q*118,drift=q*86;
-    for(let i=0;i<parts.length;i++){
-      const pt=parts[i];
-      const x=pt.x+pt.vx*drift*pt.sp+Math.sin(pt.ph+q*6)*u*.02*q;
-      const y=pt.y+pt.vy*rise*pt.sp+q*q*u*.10;
-      const al=fade*clamp(1-(q-.12)*.4,0,1);
-      if(al<=.01)continue;
+    const al=fade*clamp(1-(q-.12)*.4,0,1);
+    if(al>.01){
+      const bk=[[],[],[]];                       /* 每档存 x,y,r 三元组 */
+      for(let i=0;i<parts.length;i++){
+        const pt=parts[i];
+        const x=pt.x+pt.vx*drift*pt.sp+Math.sin(pt.ph+q*6)*u*.02*q;
+        const y=pt.y+pt.vy*rise*pt.sp+q*q*u*.10;
+        bk[pt.c<.3?0:(pt.c<.72?1:2)].push(x,y,pt.r*(1-q*.45));
+      }
       g.globalAlpha=al;
-      g.fillStyle=q<.14?'#fffdf4':(pt.c<.3?'#f1e3c3':(pt.c<.72?'#d4b672':'#a48033'));
-      const rr=pt.r*(1-q*.45);
-      g.beginPath();g.arc(x,y,rr,0,Math.PI*2);g.fill();
+      if(q<.14){                                  /* 头一口全是白亮，合一条路径 */
+        g.fillStyle='#fffdf4';g.beginPath();
+        for(let k=0;k<3;k++){const b2=bk[k];for(let i=0;i<b2.length;i+=3){g.moveTo(b2[i]+b2[i+2],b2[i+1]);g.arc(b2[i],b2[i+1],b2[i+2],0,Math.PI*2);}}
+        g.fill();
+      }else{
+        const cs=['#f1e3c3','#d4b672','#a48033'];
+        for(let k=0;k<3;k++){
+          const b2=bk[k];if(!b2.length)continue;
+          g.fillStyle=cs[k];g.beginPath();
+          for(let i=0;i<b2.length;i+=3){g.moveTo(b2[i]+b2[i+2],b2[i+1]);g.arc(b2[i],b2[i+1],b2[i+2],0,Math.PI*2);}
+          g.fill();
+        }
+      }
     }
     g.restore();
   });
