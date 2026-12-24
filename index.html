@@ -200,7 +200,7 @@ body{
 .statRow .low b{color:var(--red);}
 /* 无限战争：血不写数，改由名字两侧的红星报——几颗星便是还剩几格，上限一概不写 */
 .hpStars{display:none;align-items:center;gap:2.5px;flex:0 0 auto;}
-body.infmode .hpStars,body.trmode .hpStars{display:inline-flex;}
+body.infmode .hpStars,body.trmode .hpStars,body.ultmode .hpStars{display:inline-flex;}
 .hpStars em.ovf{
   font-style:normal;font-family:'Noto Sans SC',sans-serif;font-size:11.5px;font-weight:700;
   letter-spacing:.02em;color:rgba(150,46,38,.94);margin:0 1px 0 2px;
@@ -442,6 +442,9 @@ body.kb .skill .disc{transition:transform .16s ease;}
 }
 /* 每回只摊三张：按舞台宽再算一遍，三张平分，横竖握都不留半截空档 */
 .boostRow.n3 .boostCard{width:clamp(126px,calc((var(--sw)*.88 - var(--bgap)*2)/3),300px);}
+/* 终极战争只摊两张（择系那一次的三张仍走 n3）：两张各占一片，别挤在正中 */
+.boostRow.n2 .boostCard{width:clamp(126px,calc((var(--sw)*.62 - var(--bgap))/2),300px);}
+.boostRow.n1 .boostCard{width:clamp(126px,calc(var(--sw)*.40),300px);}
 /* 神珠：牌面压一层淡金，与「加一格」那几张分开 */
 .boostCard.zhu{border-color:rgba(150,104,36,.58);background:linear-gradient(180deg,#fffdf4,#f7ecd2);}
 .boostCard.zhu .bv em{color:#8a6a1e;}
@@ -1551,7 +1554,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.6.8</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.7.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>娱乐第四局 <b>终 极 战 争</b>：择局右下那格「敬请期待」换成它。开局各<b>一格血、一条命</b>，起手只有<b>普通防御 / 吸气 / 普攻</b>三枚钮；两边先各<b>择一系</b>（防御 · 特殊 · 攻击），此后<b>每满三合</b>只在自己那一系里挑一个<b>相邻</b>的节点养上去，<b>老招一枚不丢</b>。</li>
+        <li>三系各两层：防御系 <b>终极防御</b>（两层同料盾，共挡两格）→ <b>终极装甲</b>（两层盾挡下这一刀，反手补一记普攻），旁支 <b>普通反弹</b> → <b>终极反弹</b>（两道不同的门）；特殊系 <b>闪</b>只多一次机会、不另立钮，<b>锁</b>把人拎到半空、四肢一张，被安封住的招<b>当场全解</b>；攻击系 <b>轰</b> → <b>双杀技</b>（神龙吐焰三格），<b>横劈</b> → <b>开天辟地</b>（巨斧自天而降，先碾盾再落人）。</li>
+        <li>择局那格补上同款<b>新手教程</b>，八步把三系各走一遍；顶栏照旧只挂<b>一颗红星</b>，旁边写着「再几合养」。</li>
+      </ul>
+      <div class="logrow"><b>v2.6.8</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>无限战争：四钮一并不堪用（<b>皆被封</b>、或安与闪都用尽）时，这一合<b>什么都不做</b>，
         空过；不再顶着被封的招硬发，也不再默认补血。</li>
@@ -1984,7 +1993,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <button class="funTab on" data-fun="q6">五 气 对 决</button>
       <button class="funTab" data-fun="inf">无 限 战 争</button>
       <button class="funTab" data-fun="tri">三 足 鼎 立</button>
-      <button class="funTab soon" data-fun="wait">敬 请 期 待</button>
+      <button class="funTab" data-fun="ult">终 极 战 争</button>
     </nav>
     <div class="funWrap">
       <div class="funHead"><b>娱 乐</b><i>不 计 战 绩 · 不 上 排 行</i></div>
@@ -2022,13 +2031,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
           </div>
           </div>
         </div>
-        <div class="funCard soon" id="funCardWait">
-          <div class="funArt"><canvas id="artWait"></canvas></div>
+        <div class="funCard" id="funCardUlt">
+          <div class="funArt"><canvas id="artUlt"></canvas></div>
           <div class="funSide">
-          <div class="funName">敬 请 期 待</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">第四局还在纸外，先留着这一格。</p></div>
+          <div class="funName">终 极 战 争</div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">开局<b>三手</b>：普通防御 / 吸气 / 普攻，<b>一格血一条命</b>；先<b>择一系</b>（防御 · 特殊 · 攻击），此后<b>每三合</b>在该系里挑一个<b>相邻</b>的节点养上去，<b>老招不丢</b>。</p></div>
           <div class="funGoRow">
-            <button class="funGo off" id="funWait">敬 请 期 待</button>
+            <button class="funGo" id="funUlt">开 战</button>
+            <button class="funGo" id="tutUlt">新 手 教 程</button>
           </div>
           </div>
         </div>
@@ -2104,7 +2114,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各起手<b>十格血</b>、<b>血不设上限</b>（名字旁最多挂十颗红星，超出的实数写在星后）、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各<b>随机摊三张</b>强化（各抽各的，未必同一副），择一张——安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>（集齐三颗此局立胜）；<b>解封那张只解封，不再长格</b>；不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒）、<b>开局三人都是空手无气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格；<b>两记对着出手会相抵</b>——你打他、他也打你，两记对撞谁也不落，第三人若也朝你来，那一记照落；反弹只认<b>唯一的一击</b>，两人同打便不成立；每合<b>三秒</b>不削减；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>敬请期待</b>。前三局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各起手<b>十格血</b>、<b>血不设上限</b>（名字旁最多挂十颗红星，超出的实数写在星后）、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各<b>随机摊三张</b>强化（各抽各的，未必同一副），择一张——安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>（集齐三颗此局立胜）；<b>解封那张只解封，不再长格</b>；不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒）、<b>开局三人都是空手无气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格；<b>两记对着出手会相抵</b>——你打他、他也打你，两记对撞谁也不落，第三人若也朝你来，那一记照落；反弹只认<b>唯一的一击</b>，两人同打便不成立；每合<b>三秒</b>不削减；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>终极战争</b>（开局各<b>一格血、一条命</b>，起手只有<b>普通防御 / 吸气 / 普攻</b>三枚钮，先各<b>择一系</b>——防御 / 特殊 / 攻击；此后<b>每满三合</b>只在自己那一系里挑一个<b>相邻</b>的节点养上去，<b>老招一枚不丢</b>。防御系：<b>终极防御</b>（1 气 · 同一枚盾叠两层同料，共挡两格）→ <b>终极装甲</b>（2 气 · 两层盾挡下这一刀，反手再补一记普攻；盾被劈穿则反手不落），另起一支 <b>普通反弹</b> → <b>终极反弹</b>（2 气 · 两道不同的门并立，返两格）。特殊系只管<b>次数</b>与<b>封禁</b>：<b>闪</b>多一次机会、不另立钮，<b>安</b>免一记并永封对面一手，<b>锁</b>（0 气）把人拎到半空、四肢一张，<b>被封的招当场全解回来</b>。攻击系：<b>轰</b>（2 气 · 2 格）→ <b>双杀技</b>（4 气 · 3 格 · 神龙吐焰，冰天吐一片冰锥），<b>横劈</b> → <b>开天辟地</b>（2 气 · 巨斧自天而降，先碾盾再落人，穿安破反弹））。四局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -2143,7 +2153,17 @@ const MOVES = {
   hui:{name:'回',cost:0},
   /* 三足鼎立专属三招：aoe=一记打「另外两个人」；guard=本合挡几格；boom=核爆（双特效） */
   sd:{name:'双刀',cost:2,dmg:1,aoe:1},
-  df:{name:'大防',cost:1,guard:2}
+  df:{name:'大防',cost:1,guard:2},
+  /* 终极战争五枚上游：挡的格、反的格、伤的格都写在招上，一局之内不再变，
+     变的是「你手上到底有没有这一枚」——三系发育养上去才多一枚钮 */
+  fy2:{name:'终极防御',cost:1,block:2},
+  fy3:{name:'终极装甲',cost:2,block:1,counter:1},
+  ft1:{name:'普通反弹',cost:0,reflect:1},
+  ft2:{name:'终极反弹',cost:2,reflect:2},
+  hg1:{name:'轰',cost:2,dmg:2},
+  hg2:{name:'双杀技',cost:4,dmg:3},
+  hp2:{name:'开天辟地',cost:2,dmg:1,pierce:1,unban:1,breakRef:1,crush:1},
+  lk:{name:'锁',cost:0,unlock:1}
 };
 const FORMS = {
   sg:['火球','冰锥','手里剑','墨鸦','花镖'], xi:['莲华','圆辉','紫阵','星屑','篆轮'],
@@ -2288,6 +2308,11 @@ const isSov   =who=>STREAK[who]>=SOVEREIGN_AT;
 /* 0 寻常 / 1 大师（铜）/ 2 宗师（银）/ 3 至尊（金） */
 const rankOf=who=>isSov(who)?3:(isGrand(who)?2:(isMaster(who)?1:0));
 /* 大师阶段每招各多一种形态；只有这一方才进池 */
+/* 终极战争那几枚新钮不另画新形：挡住的两层盾走「盾」，双门走「传送门 / 太极」，
+   轰走神龙、开天走斧。先把池子挂齐，rollForms 每八合换形时才不会取到空 */
+FORMS.fy2=['盾'];FORMS.fy3=['盾'];
+FORMS.ft1=FORMS.ft.slice();FORMS.ft2=FORMS.ft.slice();
+FORMS.hg1=FORMS.hg.slice();FORMS.hg2=['神龙天降'];FORMS.hp2=['开天'];FORMS.lk=['锁'];
 function poolFor(who,id){
   const p=FORMS[id]||[],ex=MASTER_FORMS[id];
   return (ex&&isMaster(who))?p.concat([ex]):p;
@@ -2451,12 +2476,18 @@ const ORDER = ['fy','xi','sg','ft','an','sh','hp','hg'];
 const INF_ORDER = ['hui','an','hg','sh'];
 /* 三足鼎立十招：八招俱全，另添 双刀 / 大防 */
 const TRI_ORDER = ['fy','xi','sg','hg','hp','an','sh','ft','df','sd'];
-const ALLIDS = ORDER.concat(['hui','df','sd']);
+const ALLIDS = ORDER.concat(['hui','df','sd','fy2','fy3','ft1','ft2','hg1','hg2','hp2','lk']);
 /* 键位摆位面板：开着的时候，画面要按「正在摆的那一套」排，而不是按这一局的局制。
    出了面板就还给局制本身——摆位只是摆位，不碰正在打的那一局。 */
 let KEYEDIT=false,KEYMODEL='rank';
-const previewModel=()=>KEYEDIT?KEYMODEL:(MODE==='inf'?'inf':(MODE==='tri'?'tri':'rank'));
+const previewModel=()=>KEYEDIT?KEYMODEL:(MODE==='ult'?'ult':(MODE==='inf'?'inf':(MODE==='tri'?'tri':'rank')));
+/* 终极战争：手上有什么就挂什么，次序只管渲染（不出招的排在前面，出手的排后面） */
+const MODEL_ULT_ORDER=['xi','fy','ft1','ft2','fy2','fy3','lk','an','sh','sg','hg1','hg2','hp','hp2'];
 const modelOrder=()=>{const p=previewModel();
+  if(p==='ult'){
+    const own=ultOwned(G.me);
+    return MODEL_ULT_ORDER.filter(id=>own.indexOf(id)>=0);
+  }
   return p==='inf'?INF_ORDER:(p==='tri'?TRI_ORDER:ORDER);};
 const modelHas=id=>modelOrder().indexOf(id)>=0;
 /* 按键各在屏幕一侧：主键贴边，小键沿弧线紧贴主键（王者荣耀式） */
@@ -2479,9 +2510,23 @@ const CLUSTER_TRI = {
   right:{main:'xi',cy:.70,center:248,dir:-1,subs:['sg','hg','sd','hp']}
 };
 const modelCluster=()=>{const p=previewModel();
-  return p==='inf'?CLUSTER_INF:(p==='tri'?CLUSTER_TRI:CLUSTER);};
+  return p==='ult'?ultCluster():(p==='inf'?CLUSTER_INF:(p==='tri'?CLUSTER_TRI:CLUSTER));};
+/* 终极战争怎么排手：左手一律是「守」的一侧（防御 主 · 盾线 反弹线 往外排），
+   右手是「攻」的一侧（吸气 主 · 出手的几枚沿弧排）。守的往上养、攻的往上养，
+   键就一层层往外长，起手三枚时仍是两手各一枚主键加一枚小键，与常局顺手。 */
+function ultCluster(){
+  const own=ultOwned(G.me);
+  const has=id=>own.indexOf(id)>=0;
+  const left={main:'fy',cy:.64,center:-112,dir:1,subs:[]};
+  const right={main:'xi',cy:.64,center:248,dir:-1,subs:[]};
+  for(const id of ['fy2','fy3','ft1','ft2','sh','an','lk'])if(has(id))left.subs.push(id);
+  for(const id of ['sg','hg1','hg2','hp','hp2'])if(has(id))right.subs.push(id);
+  return {left,right};
+}
 const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
-  hui:1.16,df:.94,sd:.92};
+  hui:1.16,df:.94,sd:.92,
+  /* 终极战争多出来的几枚：主键不变，养上去的略小一号，一排两三枚才不叠盘 */
+  fy2:1.08,fy3:1.06,ft1:1.00,ft2:1.00,hg1:1.00,hg2:.96,hp2:.96,lk:1.00};
 const SCALE=Object.assign({},DEFAULT_SCALE);
 let DISC=52;   // 圆盘直径缓存，避免拖动时每帧强制重算样式
 /* 设置：音量 / 键位大小 / 键位位置（位置存归一化坐标，换机型不走样） */
@@ -2534,7 +2579,9 @@ const TIPS=[
   '同一招的双方形态必不相同——看形态就能猜到对方要出什么。',
   '同数值伤害互抵：普攻撞普攻、轰撞轰，谁都不掉血。',
   '双方吸气都被封、气数又都归零，船身自裂，同沉作和。',
-  '气没有上限：攒到三格，一记轰就是两格带走。'
+  '气没有上限：攒到三格，一记轰就是两格带走。',
+  '终极战争：一格血一条命，起手只有普通防御、吸气、普攻三枚钮，先择一系。',
+  '终极战争每满三合养一处：只挑本系里相邻的节点，养上去只是多一枚钮，老招一枚不丢。'
 ];
 
 /* 回合时限：首回合 2.0 秒，此后每回合少 0.1 秒，1.5 秒封底；
@@ -2673,6 +2720,287 @@ const BOOSTP={me:null,ai:null,pick:null};
 
 // #endregion
 
+
+// #region 终极战争
+/* ---------------- 终极战争：三系发育 ---------------- */
+/* 一手起家，每三合在自个儿这一系里往上养一个「相邻」的节点；养上去只是多一枚钮，老招一枚不丢。
+   三系各有两条支：主轴一路往下（终极防御 → 终极装甲），旁边另起一条（反弹 / 闪 / 横劈）；
+   两支之间还留一道横向的近路（终极装甲 ↔ 普通反弹），就是纸上那两道箭头画的「相邻」。 */
+const ULT_EVERY=3;
+const ULT_BASE=['fy','xi','sg'];
+const ULT_KEYS=['xi','fy','ft1','ft2','fy2','fy3','lk','an','sh','sg','hg1','hg2','hp','hp2'];
+const ULT_SYS={
+  def:{name:'防 御 系',mark:'御',tip:'盾一层层加厚<br>挡得住，反得回'},
+  spc:{name:'特 殊 系',mark:'奇',tip:'多一次闪，多一次免<br>被安封住的还能解回来'},
+  atk:{name:'攻 击 系',mark:'攻',tip:'一刀比一刀重<br>末了开天辟地'}
+};
+const ULT_TREE={
+  def:[{id:'fy', adj:['fy2','ft1']},
+       {id:'fy2',adj:['fy','fy3','ft1']},
+       {id:'fy3',adj:['fy2','ft1']},
+       {id:'ft1',adj:['fy','fy2','ft2']},
+       {id:'ft2',adj:['ft1']}],
+  spc:[{id:'xi', adj:['sh','an']},
+       {id:'sh', adj:['xi','shx','an']},
+       {id:'shx',adj:['an']},
+       {id:'an', adj:['xi','sh','lk']},
+       {id:'lk', adj:['an']}],
+  atk:[{id:'sg', adj:['hg1','hp']},
+       {id:'hg1',adj:['sg','hg2','hp']},
+       {id:'hg2',adj:['hg1','hp']},
+       {id:'hp', adj:['sg','hg1','hp2']},
+       {id:'hp2',adj:['hp']}]
+};
+/* 牌面上的字：from 是眼下那一格，v 是养上去那一格；锁与开天没有数，只写一个「解」 */
+const ULT_NODE={
+  fy2:{name:'终 极 防 御',from:1,v:2,u:'格',tip:'1 气 · 同一枚盾叠两层，共挡两格'},
+  fy3:{name:'终 极 装 甲',v:1,u:'格',tip:'2 气 · 挡住一刀，反手再补一刀'},
+  ft1:{name:'普 通 反 弹',v:1,u:'格',tip:'0 气 · 恰一格来招，原样送回'},
+  ft2:{name:'终 极 反 弹',from:1,v:2,u:'格',tip:'2 气 · 两道不同的门，返两格'},
+  sh: {name:'闪',from:0,v:1,u:'次',tip:'不耗气 · 多一次闪'},
+  shx:{name:'闪 · 再 刷',from:1,v:2,u:'次',tip:'不耗气 · 闪再多一次，不另立钮'},
+  an: {name:'安',from:0,v:1,u:'次',tip:'2 气 · 免这一记，并永封对面一手'},
+  lk: {name:'锁',v:'解',u:'',tip:'0 气 · 拎到半空，被封的招全解回来'},
+  hg1:{name:'轰',from:1,v:2,u:'格',tip:'2 气 · 两格伤害，神龙天降'},
+  hg2:{name:'双 杀 技',from:2,v:3,u:'格',tip:'4 气 · 神龙吐焰，三格伤害'},
+  hp: {name:'横 劈',v:1,u:'格',tip:'2 气 · 穿安，且不可被封'},
+  hp2:{name:'开 天 辟 地',v:1,u:'格',tip:'2 气 · 巨斧天降，穿安破反弹'}
+};
+const ULT_PICK={me:null,ai:null};
+const ULTUP={pick:null};
+const ultOwned=st=>(st&&st.own&&st.own.length)?st.own:ULT_BASE;
+/* 这一边此刻按得动的那几枚：有这枚钮、没被封、还留着次数、气够 */
+function ultHands(st){
+  const own=ultOwned(st),out=[];
+  for(const id of ULT_KEYS){
+    if(own.indexOf(id)<0)continue;
+    const m=MOVES[id];if(!m)continue;
+    if(st.banned.has(id))continue;
+    if(spentOf(st,id))continue;
+    if(st.qi<m.cost)continue;
+    out.push(id);
+  }
+  return out;
+}
+const ultFirst=st=>{const h=ultHands(st);return h.length?h[0]:null;};
+/* 够得着的节点：自己手上每一枚的邻居里、还没拿到的那几个 */
+function ultCandsFor(st,sys){
+  const own=ultOwned(st),tree=ULT_TREE[sys]||[],out=[];
+  for(const nd of tree){
+    if(own.indexOf(nd.id)>=0)continue;
+    if(nd.adj.some(j=>own.indexOf(j)>=0)&&out.indexOf(nd.id)<0)out.push(nd.id);
+  }
+  return out;
+}
+function ultGrant(st,id){
+  if(!id)return;
+  if(id==='shx'){st.shLeft=(st.shLeft|0)+1;return;}          /* 闪的「再刷」只是一次机会，不立新钮 */
+  st.own=ultOwned(st).slice();
+  if(st.own.indexOf(id)<0)st.own.push(id);
+  if(id==='sh')st.shLeft=(st.shLeft|0)+1;
+  else if(id==='an')st.anLeft=(st.anLeft|0)+1;
+  else if(id==='lk'){st.banned.clear();st.anUsed=false;st.shUsed=false;}
+}
+/* 锁解开：人被拎到半空、四肢一张，像一口气重新灌进身子里 */
+async function ultWake(who){
+  playAnim(who,'wake',780);
+  fxSpeedLines(who);
+  burstAt(anchor(who).x,anchor(who).y-geo.unit()*.24,C.gold,1);
+  await w(moveTo(who,0,-geo.unit()*.80,230));
+  burstAt(anchor(who).x,anchor(who).y,C.gold,2);
+  flash(who,90);camPunch(1.016,8);hitStop(80);SFX.guard();
+  const st=G[who];
+  st.banned.clear();st.anUsed=false;st.shUsed=false;
+  const tg=(who==='ai')?tagAi:tagMe;
+  if(tg)tg.classList.remove('sealed');
+  if(TAG&&TAG[who])TAG[who].sealed=false;
+  floatWord((who==='me'?'你':'AI')+' · 锁 解');
+  await w(200);
+  await w(moveTo(who,0,0,220));
+  playAnim(who,'idle',240);
+  renderHud();renderFans();
+}
+/* 一格血、一条命，招的格数全写在招上：盾挡几格就从来招里削几格（削穿的余数照落），
+   反弹只在来招「恰为 N 格」时成立；安免一切并永封对方这一手，横劈与开天穿得过去；
+   开天另破反弹。装甲挡下自己一格没落时才反手。对撞仍照常相抵。 */
+function simUlt(aId,bId){
+  const A=aId?MOVES[aId]:null, B=bId?MOVES[bId]:null;
+  const pierceA=!!(A&&A.pierce), pierceB=!!(B&&B.pierce);
+  const r={qiA:0,qiB:0,voidA:false,voidB:false,banA:null,banB:null,
+    guardA:false,guardB:false,blockA:0,blockB:0,refA:0,refB:0,
+    dodgeA:false,dodgeB:false,counterA:false,counterB:false,
+    toA:0,toB:0,deadA:false,deadB:false,notes:[]};
+  if(aId==='sh')r.dodgeA=true;
+  if(bId==='sh')r.dodgeB=true;
+  if(aId==='an'){r.guardA=true;if(bId&&bId!=='sh'&&!pierceB){r.voidB=true;r.banB=bId;}}
+  if(bId==='an'){r.guardB=true;if(aId&&aId!=='sh'&&!pierceA){r.voidA=true;r.banA=aId;}}
+  let toB=(A&&!r.voidA)?(A.dmg||0):0;
+  let toA=(B&&!r.voidB)?(B.dmg||0):0;
+  if(r.guardB&&!pierceA)toB=0;
+  if(r.guardA&&!pierceB)toA=0;
+  if(r.dodgeA)toA=0;
+  if(r.dodgeB)toB=0;
+  /* 盾护的是「自己这一侧」，所以 A 的盾削的是落到 A 身上的 toA，B 的盾削 toB */
+  const blkA=(A&&A.block)?A.block:0, blkB=(B&&B.block)?B.block:0;
+  if(blkA>0&&!(B&&B.crush)){const b0=toA;toA=Math.max(0,toA-blkA);r.blockA=b0-toA;}
+  if(blkB>0&&!(A&&A.crush)){const b0=toB;toB=Math.max(0,toB-blkB);r.blockB=b0-toB;}
+  let refToA=0,refToB=0;
+  const rfA=(A&&A.reflect)?A.reflect:0, rfB=(B&&B.reflect)?B.reflect:0;
+  if(rfA>0&&!pierceB&&!r.dodgeB&&toA>0&&toA===rfA){toA=0;refToB=rfA;r.refA=rfA;}
+  if(rfB>0&&!pierceA&&!r.dodgeA&&toB>0&&toB===rfB){toB=0;refToA=rfB;r.refB=rfB;}
+  const atkA=!!(A&&A.dmg), atkB=!!(B&&B.dmg);
+  if(aId==='fy3'&&atkB&&!r.voidB&&!r.dodgeA&&r.blockA>0&&toA===0){r.counterA=true;toB+=1;}
+  if(bId==='fy3'&&atkA&&!r.voidA&&!r.dodgeB&&r.blockB>0&&toB===0){r.counterB=true;toA+=1;}
+  r.qiA=(aId==='xi')?1:0;
+  r.qiB=(bId==='xi')?1:0;
+  let totA=toA+refToA,totB=toB+refToB;
+  if(totA===totB){if(totA>0)r.notes.push('damage-draw');totA=0;totB=0;}
+  else if(totA>totB){totA-=totB;totB=0;}
+  else{totB-=totA;totA=0;}
+  r.toA=totA;r.toB=totB;
+  r.deadA=totA>=1;r.deadB=totB>=1;
+  return r;
+}
+/* 暗影的择手：一格血里没有「再挨一刀」的余地，所以只有三件事——
+   他这一合收得了我，就先挡/先闪/先安；我这一合收得了他，就直接最重的一刀；都不成，先攒气。 */
+function aiChooseUlt(){
+  const hands=ultHands(G.ai);
+  if(!hands.length)return null;
+  const can=id=>hands.indexOf(id)>=0;
+  const qi=G.ai.qi|0, fq=G.me.qi|0, t=[];
+  if(qi===0&&can('xi'))return 'xi';                      /* 一分钱没有：先吸一口 */
+  const foeMayKill=fq>=1;                                /* 一格血：他有一气就能收人 */
+  /* 能一刀收人的重手 */
+  if(can('hg2')&&qi>=4)t.push(['hg2',3.2]);
+  if(can('hg1')&&qi>=2)t.push(['hg1',2.8]);
+  if(can('sg')&&qi>=1)t.push(['sg',1.6]);
+  if(can('hp')&&qi>=2)t.push(['hp',1.7]);
+  if(can('hp2')&&qi>=2)t.push(['hp2',1.9]);
+  /* 挡与闪：他这一合可能收我，先把这一记化掉 */
+  if(can('fy3')&&qi>=2&&foeMayKill)t.push(['fy3',3.0]);
+  if(can('fy2')&&qi>=1&&foeMayKill)t.push(['fy2',2.5]);
+  if(can('fy')&&foeMayKill)t.push(['fy',1.8]);
+  if(can('sh')&&(G.ai.shLeft|0)>0&&fq>=2)t.push(['sh',1.9]);
+  if(can('an')&&(G.ai.anLeft|0)>0&&qi>=2&&fq>=2)t.push(['an',2.2]);
+  /* 反弹只在猜得准「恰 N 格」时值钱：他攒到两气，多半是一记两格的轰 */
+  if(can('ft2')&&qi>=2&&fq>=2)t.push(['ft2',1.5]);
+  if(can('ft1')&&fq<=1)t.push(['ft1',1.0]);
+  /* 自己被封了才轮到锁 */
+  if(can('lk')&&G.ai.banned.size>=1)t.push(['lk',1.4]);
+  if(can('xi'))t.push(['xi',qi<2?3.2:1.1]);
+  const w2=t.filter(it=>it[1]>0);
+  if(!w2.length)return hands[0];
+  return wpick(w2);
+}
+/* 暗影也在每三合养一处：一格血里「挡得住」与「收得了」最值钱 */
+function aiUltUpgrade(){
+  const sys=(G.ult&&G.ult.ai)||'atk';
+  const c=ultCandsFor(G.ai,sys);
+  if(!c.length)return null;
+  const w=[],add=(id,v)=>{if(c.indexOf(id)>=0)w.push([id,v]);};
+  add('hg2',3.2);add('hg1',2.8);add('hp2',2.4);add('hp',1.9);
+  add('fy3',3.0);add('fy2',2.4);add('ft2',1.7);add('ft1',1.4);
+  add('an',2.2);add('sh',2.0);add('shx',1.4);add('lk',1.2);
+  return w.length?wpick(w):c[0];
+}
+/* 开局择系：三张牌摆在强化幕上，择定之后暗影也择自己那一系（多半不与你撞同一条） */
+function ultSysPick(){
+  return new Promise(resolve=>{
+    const scr=$('#boostScr'),row=$('#boostRow'),tip=$('#boostPick'),rb=$('#boostRound');
+    if(!scr||!row){ULT_PICK.me='def';ULT_PICK.ai='atk';resolve();return;}
+    const head=scr.querySelector('.boostHead b');
+    let done=false;
+    const finish=()=>{
+      if(done)return;done=true;ULTUP.pick=null;
+      scr.classList.add('off');if(tip){tip.classList.remove('on');tip.innerHTML='';}
+      resolve();
+    };
+    G.phase='pick';
+    row.innerHTML='';
+    row.className='boostRow n3';
+    const order=['def','spc','atk'];
+    order.forEach((sys,i)=>{
+      const S=ULT_SYS[sys];
+      const d=document.createElement('button');
+      d.className='boostCard';d.dataset.k=sys;
+      d.innerHTML='<i class="bk">其 '+'一二三'[i]+'</i>'+
+        '<b class="bn">'+S.name+'</b>'+
+        '<span class="bv"><em>'+S.mark+'</em></span>'+
+        '<span class="bt">'+S.tip+'</span>';
+      d.addEventListener('click',()=>{
+        if(done||ULT_PICK.me)return;
+        for(const el of row.children)el.classList.toggle('taken',el===d);
+        ULT_PICK.me=sys;
+        const rest=order.filter(s=>s!==sys);
+        ULT_PICK.ai=rest[Math.floor(Math.random()*rest.length)];
+        if(tip){tip.innerHTML='你择了<b>'+S.name+'</b>　暗影择了<b>'+ULT_SYS[ULT_PICK.ai].name+'</b>';
+          tip.classList.add('on');}
+        tone(300,.5,'sine',.04,120);
+        setTimeout(finish,1000);
+      });
+      row.appendChild(d);
+    });
+    if(head)head.textContent='择 一 系';
+    if(rb)rb.textContent='防 御 · 特 殊 · 攻 击';
+    scr.classList.remove('off');
+  });
+}
+/* 每三合养一处：同一张强化幕，牌只从「够得着的邻居」里摊 */
+function ultUpgrade(){
+  return new Promise(resolve=>{
+    const scr=$('#boostScr'),row=$('#boostRow'),tip=$('#boostPick'),rb=$('#boostRound');
+    const sys=(G.ult&&G.ult.me)||'def';
+    const cand=ultCandsFor(G.me,sys);
+    if(MODE!=='ult'||TUT.on||!scr||!row||!cand.length){
+      const ak=aiUltUpgrade();if(ak)ultGrant(G.ai,ak);
+      resolve();return;
+    }
+    let done=false,iv=0;
+    const finish=()=>{
+      if(done)return;done=true;ULTUP.pick=null;
+      if(iv)clearInterval(iv);
+      scr.classList.add('off');if(tip){tip.classList.remove('on');tip.innerHTML='';}
+      resolve();
+    };
+    G.phase='boost';
+    const ep=EPOCH;
+    iv=setInterval(()=>{if(ep!==EPOCH)finish();},200);
+    const head=scr.querySelector('.boostHead b');
+    if(head)head.textContent='三 合 一 择';
+    row.innerHTML='';
+    row.className='boostRow '+(cand.length<=1?'n1':(cand.length===2?'n2':'n3'));
+    cand.forEach((id,i)=>{
+      const N=ULT_NODE[id]||{name:id,v:'',u:'',tip:''};
+      const d=document.createElement('button');
+      d.className='boostCard';d.dataset.k=id;
+      d.innerHTML='<i class="bk">其 '+'一二三'[i]+'</i>'+
+        '<b class="bn">'+N.name+'</b>'+
+        '<span class="bv">'+(N.from!==undefined?'<s>'+N.from+'</s>':'')+
+          '<em>'+N.v+'</em>'+(N.u?'<u>'+N.u+'</u>':'')+'</span>'+
+        '<span class="bt">'+N.tip+'</span>';
+      d.addEventListener('click',()=>{if(ULTUP.pick)ULTUP.pick(id);});
+      row.appendChild(d);
+    });
+    if(rb)rb.textContent='第 '+String(G.round).padStart(2,'0')+' 合 · 养 一 处';
+    scr.classList.remove('off');
+    tone(300,.5,'sine',.03,120);
+    ULTUP.pick=id=>{
+      if(done)return;ULTUP.pick=null;
+      ultGrant(G.me,id);
+      const ak=aiUltUpgrade();if(ak)ultGrant(G.ai,ak);
+      for(const el of row.children)el.classList.toggle('taken',el.dataset.k===id);
+      if(tip){
+        tip.innerHTML='你养了<b>'+((ULT_NODE[id]||{}).name||id)+'</b>　暗影养了<b>'+
+          ((ULT_NODE[ak]||{}).name||'—')+'</b>';
+        tip.classList.add('on');
+      }
+      syncKeyNames();layoutFans();renderHud();renderFans();
+      setTimeout(()=>{hitStop(40);finish();},1150);
+    };
+  });
+}
+// #endregion
+
 // #region 结算内核
 /* ---------------- 结算内核 ---------------- */
 /* 无限战争：四钮自成一套。格数不写死在招里——
@@ -2705,6 +3033,7 @@ function simInf(aId,bId){
 }
 function sim(aId,bId,fa,fb){
   if(MODE==='inf')return simInf(aId,bId);
+  if(MODE==='ult')return simUlt(aId,bId);
   const A=aId?MOVES[aId]:null, B=bId?MOVES[bId]:null;
   const r={qiA:0,qiB:0,voidA:false,voidB:false,banA:null,banB:null,
     guardA:false,guardB:false,blockA:0,blockB:0,refA:0,refB:0,
@@ -2744,6 +3073,11 @@ function sim(aId,bId,fa,fb){
 /* ---------------- AI（玩家动手前独立定招） ---------------- */
 /* 一次性招式（安 / 闪）：排位记「用没用过」，无限局记「还剩几次」 */
 function spentOf(st,id){
+  if(MODE==='ult'){
+    if(id==='an')return (st.anLeft|0)<=0;
+    if(id==='sh')return (st.shLeft|0)<=0;
+    return false;
+  }
   if(MODE==='inf'){
     if(id==='an')return (st.anLeft|0)<=0;
     if(id==='sh')return (st.shLeft|0)<=0;
@@ -2846,6 +3180,7 @@ function aiBoostPick(pool){
 }
 function aiChoose(){
   if(MODE==='inf')return aiChooseInf();
+  if(MODE==='ult')return aiChooseUlt();
   /* 首回合：双方都从 0 气起步，AI必定先吸气 */
   if(G.round===1&&G.ai.qi===0&&!G.ai.banned.has('xi'))return 'xi';
   /* 铁律零·空手：AI 气见底，这一轮一发伤害也打不出（普攻/反弹 1、横劈 2、轰 3）。
@@ -3296,7 +3631,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.6.8';
+const VERSION='2.7.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3343,9 +3678,9 @@ function syncKeyNames(){
 const FAN_SECT={left:{from:-92,to:-16},right:{from:-164,to:-88}};
 /* 三足十一招挤在两扇里，扇面必须比常规局更宽，外环才不至于叠在一起 */
 const FAN_SECT_TRI={left:{from:-108,to:-10},right:{from:-170,to:-72}};
-const fanSect=()=>previewModel()==='tri'?FAN_SECT_TRI:FAN_SECT;
+const fanSect=()=>{const p=previewModel();return (p==='tri'||p==='ult')?FAN_SECT_TRI:FAN_SECT;};
 /* 三足的键整体缩一号：十一枚键在手机上按常规尺寸会盖住左右两位暗影 */
-const discNow=()=>(DISC||52)*(previewModel()==='tri'?.82:1);
+const discNow=()=>(DISC||52)*(previewModel()==='tri'?.82:(previewModel()==='ult'?.88:1));
 function applyDisc(){document.documentElement.style.setProperty('--disc',Math.round(discNow())+'px');}
 function layoutFans(){
   const r={width:fanMe.offsetWidth,height:fanMe.offsetHeight};
@@ -3357,7 +3692,7 @@ function layoutFans(){
   for(const key in CL){
     const c=CL[key];
     const mainR=disc*SCALE[c.main]/2;
-    const subR=disc*SCALE[c.subs[0]]/2;
+    const subR=disc*(SCALE[c.subs[0]]||1)/2;
     const n=c.subs.length;
     const sec=fanSect()[key];
     const span=sec.to-sec.from;
@@ -3380,8 +3715,8 @@ function layoutFans(){
       for(let i=0;i<m;i++)items.push({id:row[i],ang:a0+step*i,d});
     }
     const mx=key==='left'?pad+mainR:r.width-pad-mainR;
-    const up=Math.max(...items.map(o=>-Math.sin(o.ang*Math.PI/180)*o.d))+subR;
-    const dn=Math.max(...items.map(o=>Math.sin(o.ang*Math.PI/180)*o.d));
+    const up=Math.max(...items.map(o=>-Math.sin(o.ang*Math.PI/180)*o.d),0)+subR;
+    const dn=Math.max(...items.map(o=>Math.sin(o.ang*Math.PI/180)*o.d),0);
     const my=clamp(r.height*c.cy,pad+Math.max(mainR,up),
                    r.height-pad-mainR-dn-r.height*.035);
     putKey(c.main,mx,my,r);
@@ -3466,6 +3801,26 @@ function renderHud(){
     const put=(id,n)=>{const el=document.getElementById(id);if(el)el.innerHTML=stars(n);};
     put('starMeL',0);put('starAiR',0);
     put('starMeR',G.me.hp);put('starAiL',G.ai.hp);
+  }else if(MODE==='ult'){
+    /* 终极战争：一格血一条命，只挂一颗星；名字底下报「择的哪一系」与「再几合可养」 */
+    const star=(el,n)=>{const d=el?document.getElementById(el):null;if(!d)return;
+      d.innerHTML='';for(let i=0;i<Math.max(0,n|0);i++)d.appendChild(document.createElement('i'));};
+    const cap=(TUT.on&&MODE==='ult')?1:99;
+    star('starMeL',0);star('starMeR',Math.min(G.me.hp|0,cap));
+    star('starAiL',Math.min(G.ai.hp|0,cap));star('starAiR',0);
+    const nxt=ULT_EVERY-(((G.round||1)-1)%ULT_EVERY);
+    const row=(el,sys)=>{
+      if(!el)return;
+      el.classList.remove('hide');
+      el.innerHTML='<span>系 <b>'+((ULT_SYS[sys]||{}).mark||'—')+'</b></span>'+
+        '<span>再 <b>'+nxt+'</b><i>合养</i></span>';
+    };
+    row(document.getElementById('statMe'),G.ult&&G.ult.me);
+    row(document.getElementById('statAi'),G.ult&&G.ult.ai);
+    for(const id of ['sg','fy','at','dn','vi','hui','hg','sh','an','ft','hp']){
+      const el=btnMe[id]&&btnMe[id].querySelector('.pw');
+      if(el){el.textContent='';el.classList.remove('on');}
+    }
   }else if(MODE==='tri'){
     /* 三足：顶栏这两位就是左右两位暗影，星挂各自外侧；自己那副身子在船头，
        气、血与「此刻标的是谁」都写在屏幕底下那条横签上 */
@@ -3497,15 +3852,16 @@ function renderHud(){
   const bans=set=>[...set].map(k=>'<span class="ban">'+MOVES[k].name+'</span>').join('');
   $('#meBans').innerHTML=bans(G.me.banned);
   $('#aiBans').innerHTML=bans(G.ai.banned);
-  $('#roundTag').textContent=MODE==='tri'?('第'+String(G.round).padStart(2,'0')+'合'):('第'+String(G.round).padStart(2,'0')+'遇');
+  $('#roundTag').textContent=(MODE==='tri'||MODE==='ult')?('第'+String(G.round).padStart(2,'0')+'合'):('第'+String(G.round).padStart(2,'0')+'遇');
   const mt=document.getElementById('modeTag');
   if(mt){
-    mt.textContent=MODE==='q6'?'五 气':(MODE==='inf'?'无 尽':(MODE==='tri'?'三 足':''));
+    mt.textContent=MODE==='q6'?'五 气':(MODE==='inf'?'无 尽':(MODE==='tri'?'三 足':(MODE==='ult'?'终 极':'')));
     mt.classList.toggle('on',MODE!=='rank');
-    mt.classList.toggle('gold',MODE==='inf'||MODE==='tri');
+    mt.classList.toggle('gold',MODE==='inf'||MODE==='tri'||MODE==='ult');
   }
   /* 无限局四钮一概不吃气，钮底那几颗金点便不必挂，空着只会让人误以为是气耗 */
   document.body.classList.toggle('infmode',MODE==='inf');
+  document.body.classList.toggle('ultmode',MODE==='ult');
   document.body.classList.toggle('trmode',MODE==='tri');
 }
 function renderFans(){
@@ -3951,6 +4307,15 @@ function clipPose(name,p,who){
       stance();P.spine=.04+br*.016+sl*.005;P.head=br*.007;
       P.hL=[.26+sw*.006,-.04+br*.010];P.hR=[.10+sw*.005,.26+br*.009];
     }
+    return P;
+  }
+
+  if(name==='wake'){                 /* 锁解开：四肢向外一张，像一口气重新灌进身子里 */
+    const up=p<.42?snap(p/.42):(p<.80?1:1-settle((p-.80)/.20));
+    P.fL=[.14+.20*up,.31-.07*up];P.fR=[-.15-.16*up,.31-.09*up];
+    P.hL=[.26+.10*up,-.04-.30*up];P.hR=[.10-.30*up,.26-.52*up];
+    P.spine=-.17*up;P.head=-.24*up;P.crouch=-.02*up;
+    P.handL='palm';P.handR='palm';
     return P;
   }
 
@@ -6417,7 +6782,91 @@ function goldBody(who){
   const A0=anchor(who);burstAt(A0.x,A0.y,C.gold,1);
   return e;
 }
-function holdShield(who,form){
+/* 手上的一件常驻物再叠一层：同一个画法、错开一点位置，两件合成一件看待 */
+function holdAt(handle,dx,dy){
+  const d0=handle.draw;
+  handle.draw=g=>{g.save();g.translate(dx*geo.unit(),dy*geo.unit());try{d0(g);}finally{g.restore();}};
+  return handle;
+}
+/* 两件合成一件：任何一件碎、散、落地，另一件都跟着走；瞄准仍取前一件的盾心 */
+function holdTwin(A,B){
+  return {
+    get point(){return A.point;},
+    get dead(){return A.dead&&B.dead;},
+    get state(){return A.state;},
+    set state(v){A.state=v;B.state=v;},
+    set(st){A.set(st);B.set(st);},
+    land(a,b,ms){A.land(a,b,ms);B.land(a,b,ms);return A;},
+    get stay(){return A.stay;},
+    get atFoe(){return !!A.atFoe&&!!B.atFoe;},
+    age(){return A.age();},
+    kill(){A.kill();B.kill();}
+  };
+}
+/* 终极防御 / 终极装甲：同一枚盾叠两层——前排正对来招，后排往上错开半寸 */
+function holdTwinShield(who,form){
+  const d=(anchor(who).dir||1);
+  const mat=pickSkin(SHIELD_MAT);            /* 两层要同一块料，才看得出是「同一面盾叠了两层」 */
+  const A=holdShield(who,form,mat);
+  const B=holdAt(holdShield(who,form,mat),-d*.10,-.44);
+  return holdTwin(A,B);
+}
+/* 终极反弹：两道不同的门——前排正对来招，后排退到身后半步 */
+function holdTwinPortal(who,form){
+  const a=anchor(who),pool=FORMS.ft||[form];
+  const i=pool.indexOf(form);
+  const other=pool[(i+1)%pool.length]||form;
+  const A=holdPortal(who,form);
+  const B=holdAt(holdPortal(who,other),a.dir*.34,-.06);
+  return holdTwin(A,B);
+}
+/* 开天辟地的那柄巨斧：柄是墨、刃是金，落下来时越落越快 */
+function drawGreatAxe(g,cx,cy,u,k,rot,al,dir){
+  g.save();
+  g.globalAlpha=al;
+  g.translate(cx,cy);
+  g.rotate(rot);
+  g.scale((dir||1)*k,k);
+  const ink='rgba(24,19,13,.97)';
+  /* 柄：上短下长，柄头再出一截尖，像一杆长柄战斧 */
+  g.strokeStyle=ink;g.lineWidth=u*.070;g.lineCap='round';
+  g.beginPath();g.moveTo(0,-u*1.34);g.lineTo(0,u*.46);g.stroke();
+  g.fillStyle=ink;
+  g.beginPath();g.moveTo(0,-u*1.54);g.lineTo(u*.052,-u*1.30);g.lineTo(-u*.052,-u*1.30);g.closePath();g.fill();
+  /* 柄上缠朱绳 */
+  g.strokeStyle='rgba(150,44,36,.90)';g.lineWidth=u*.052;
+  for(let i=0;i<3;i++){
+    g.beginPath();g.moveTo(-u*.050,-u*(.02+i*.076));g.lineTo(u*.050,-u*(.058+i*.076));g.stroke();
+  }
+  /* 斧刃：一片厚背薄刃的月牙，右开，下缘带一道下颌 */
+  const grd=g.createLinearGradient(-u*.05,-u*1.22,u*.98,-u*.40);
+  grd.addColorStop(0,'rgba(178,140,74,.99)');
+  grd.addColorStop(.42,'rgba(238,208,142,.99)');
+  grd.addColorStop(1,'rgba(146,108,50,.99)');
+  g.beginPath();
+  g.moveTo(u*.02,-u*1.22);
+  g.bezierCurveTo(u*.52,-u*1.30,u*.96,-u*1.04,u*1.00,-u*.74);
+  g.bezierCurveTo(u*.92,-u*.42,u*.50,-u*.28,u*.04,-u*.42);
+  g.closePath();
+  g.fillStyle=grd;g.fill();
+  g.strokeStyle=ink;g.lineWidth=u*.026;g.stroke();
+  /* 刃口一线雪亮 */
+  g.strokeStyle='rgba(255,248,226,.95)';g.lineWidth=u*.022;
+  g.beginPath();
+  g.moveTo(u*.54,-u*1.21);
+  g.bezierCurveTo(u*.92,-u*1.05,u*1.01,-u*.88,u*.99,-u*.72);
+  g.stroke();
+  /* 柄上两道箍，把刃卡死在柄上 */
+  g.fillStyle=ink;
+  g.fillRect(-u*.078,-u*1.28,u*.156,u*.105);
+  g.fillRect(-u*.078,-u*.48,u*.156,u*.092);
+  /* 背侧一根倒须，旧兵器上常见 */
+  g.beginPath();
+  g.moveTo(-u*.02,-u*1.06);g.lineTo(-u*.32,-u*1.17);g.lineTo(-u*.05,-u*.90);
+  g.closePath();g.fill();
+  g.restore();
+}
+function holdShield(who,form,mat){
   const a=anchor(who),u=geo.unit(),gy=geo.ground();
   const cx=a.x+a.dir*u*.52;
   /* 盾是握在手里的小圆盾：盾心在胸前，弹丸要打在盾面上 */
@@ -6734,7 +7183,7 @@ function holdShield(who,form){
     /* 盾：一面握在手里的圆盾，料随每回现摸——银 / 铜 / 铁 / 玉 / 木，
        各料的纹、缘、碎法都不同，挡下就碎成几瓣 */
     if(form==='盾'){
-      const M=e.mat||(e.mat=pickSkin(SHIELD_MAT));    /* 这一面盾的料，定了就不再换 */
+      const M=e.mat||(e.mat=mat||pickSkin(SHIELD_MAT));   /* 这一面盾的料，定了就不再换 */
       const coll=brk?bt:0;
       /* 握在手里的圆盾：盾心压到胸前，半径收到一小面，盾顶刚好齐头顶（原先飘在头上） */
       const R=u*.235*grow, cy3=syc, cxc=sxc;
@@ -13795,6 +14244,24 @@ const TUT_STEPS={
   {pick:'hui',ai:'hui',me:99,aiQ:99,
    say:'<b>每三合</b>，各<b>随机摊三张</b>强化牌、择一张：安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>。<b>没有上限</b>，也没有合数上限——这一局可以长到很长，看谁先把对面板成窟窿。<br>被封的那手会变成「解封」：只把这一手放回来，<b>不再长格</b>。神珠集齐<b>三颗</b>，七色珠自天而降，此局当场收。'}
   ],
+  ult:[
+  {pick:'xi',ai:'xi',me:0,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg'],aiOwn:['fy','xi','sg'],
+   say:'终极战争：各 <b>一格血、一条命</b>，起手只有三个钮——<b>普通防御 / 吸气 / 普攻</b>。气从零起，先按 <b>吸气</b>：不耗气，气 +1。开局还要各 <b>择一系</b>（防御 · 特殊 · 攻击），此后只在自己那一系里往上养。' },
+  {pick:'sg',ai:'xi',me:1,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg'],aiOwn:['fy','xi','sg'],
+   say:'按 <b>普攻</b>：1 气打 1 格。<b>一格血就是一条命</b>，挨上就倒，所以这一局里没有「换血」这件事。' },
+  {pick:'fy2',ai:'sg',me:1,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','fy2'],aiOwn:['fy','xi','sg'],
+   say:'每满 <b>三合</b>，在自己那一系里挑一个<b>相邻</b>的节点养上去，<b>老招一枚不丢</b>。<b>终极防御</b>（1 气）：同一枚盾叠<b>两层同料</b>，共挡两格；普通防御也还在，想省气就按旧的那枚。' },
+  {pick:'fy3',ai:'sg',me:2,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','fy2','fy3'],aiOwn:['fy','xi','sg'],
+   say:'<b>终极装甲</b>（2 气）：两层盾挡下这一刀，再<b>反手补一记普攻</b>。盾若被对方一刀劈穿，反手就落不下去——挡得住，才反得回。' },
+  {pick:'ft2',ai:'sg',me:2,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','ft1','ft2'],aiOwn:['fy','xi','sg'],
+   say:'<b>终极反弹</b>（2 气）：<b>两道不同</b>的门并排立着，只认恰为 1 格的来招，吞进去原样送回。防与反弹是防御系的两条支，中间有近路，走哪条由你。' },
+  {pick:'lk',ai:'xi',me:2,aiQ:1,meSys:'spc',aiSys:'spc',meOwn:['fy','xi','sg','an','lk'],aiOwn:['fy','xi','sg'],meBan:['fy'],
+   say:'特殊系管的是<b>次数</b>与<b>封禁</b>：闪只是<b>多一次机会</b>，不另立钮；被安封掉的那一手会挂在顶栏朱记上。<br>按 <b>锁</b>（0 气）：人 <b>飞到半空、四肢一张</b>，被封的招<b>当场全解回来</b>。' },
+  {pick:'hg2',ai:'fy',me:4,aiQ:1,meSys:'atk',aiSys:'def',meOwn:['fy','xi','sg','hg1','hg2'],aiOwn:['fy','xi','sg'],
+   say:'攻击系一路加重：<b>轰</b>两格，<b>双杀技</b>（4 气）三格。<br>按双杀技：<b>神龙吐焰</b>（冰天时吐的是<b>一片冰锥</b>）砸向对手，三格血一并抹掉。' },
+  {pick:'hp2',ai:'fy2',me:2,aiQ:1,meSys:'atk',aiSys:'def',meOwn:['fy','xi','sg','hp','hp2'],aiOwn:['fy','xi','sg','fy2'],
+   say:'<b>开天辟地</b>（2 气）：一柄<b>巨斧自天而降</b>，先碾碎对面的盾，再落到人身上——<b>穿安、破反弹</b>，防御系再多层也拦不住它。' }
+  ],
   tri:[
   {pick:'sg',ai:'xi',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
    say:'三足鼎立：你站在<b>石板广场</b>上，左手边 <b>大师没吃药</b>，右手边 <b>金色年华</b>，各 <b>一格血</b>，一击即倒；同一合不会同归于尽，都将倒时只放最重的那一记。<b>每合三人同时出手</b>，你只打<b>被标中的那一位</b>——他头顶那枚朱环就是「标」。<br>换靶：<b>转手机</b>，或按 <b>‹ ›</b> 两枚箭头；默认先标血最少的那位。<br>先按 <b>普攻</b>：1 气打 1 格。'},
@@ -13840,6 +14307,17 @@ function tutApply(){
     TRI.tgt=s.tgt||'me';
     renderTriHud();
   }
+  /* 终极战争：三键起家、一格血一条命，手上那副与封禁都由脚本点名 */
+  if(MODE==='ult'){
+    G.ult.me=s.meSys||'def';G.ult.ai=s.aiSys||'def';
+    G.me.own=(s.meOwn||ULT_BASE).slice();
+    G.ai.own=(s.aiOwn||ULT_BASE).slice();
+    G.me.banned=new Set(s.meBan||[]);G.ai.banned=new Set();
+    /* 课上不判死：血放宽到六格，顶栏照旧只挂一格星 */
+    G.me.hp=6;G.ai.hp=6;
+    for(const k of ['me','ai']){G[k].anLeft=1;G[k].shLeft=1;G[k].anUsed=false;G[k].shUsed=false;}
+    layoutFans();renderFans();renderHud();
+  }
   document.body.classList.add('tutmode');
   $('#tutStep').textContent='第 '+(TUT.step+1)+' / '+TUT.steps.length+' 步';
   $('#tutSay').innerHTML=s.say;
@@ -13883,6 +14361,7 @@ function tutFinish(){
   if(sub)sub.textContent=TUT.mode==='q6'?'五 口 气 已 识 · 一 命 见 生 死'
     :TUT.mode==='inf'?'四 钮 已 识 · 去 会 一 会 暗 影'
     :TUT.mode==='tri'?'三 足 已 识 · 转 手 机 换 靶'
+    :TUT.mode==='ult'?'三 系 已 识 · 每 三 合 养 一 处'
     :'七 招 已 识 · 调 顺 了 再 上 江';
   /* 课后两张卡本是排位的（调键、看榜）；娱乐局不上榜，只留调键，课堂号改成第六课 */
   $('#tutTune').classList.toggle('one',!rank);
@@ -14054,6 +14533,13 @@ function resetMatch(){
     TRI.watch=false;TRI.winner='';
     document.body.classList.remove('triout');
     const ask=document.getElementById('triAsk');if(ask)ask.classList.add('off');
+  }else if(MODE==='ult'){
+    /* 终极战争：一格血一条命、起手三枚键（防御 / 吸气 / 普攻）、气从 0 起。
+       闪与安一开始都没有次数，只能靠自己这一系养出来 */
+    G.me.own=ULT_BASE.slice();G.ai.own=ULT_BASE.slice();
+    G.me.anLeft=0;G.me.shLeft=0;G.ai.anLeft=0;G.ai.shLeft=0;
+    G.me.qi=0;G.ai.qi=0;
+    G.ult={me:ULT_PICK.me||'def',ai:ULT_PICK.ai||'atk'};
   }
   BOOSTP.me=null;BOOSTP.ai=null;BOOSTP.pick=null;
   SHADOW.on=false;SHADOW.k=0;SHADOW.flash=0;SHADOW.done=false;
@@ -14150,6 +14636,7 @@ function defaultMove(){
   /* 无限局：环走满未按，默认按「回」（不伤人，也不白耗耐打的本钱）；
      回若被封或用尽，就顺次取还按得动的；一手都没有，就空过这一合 */
   if(MODE==='inf')return infFirst(G.me);
+  if(MODE==='ult')return ultFirst(G.me);
   const me=MODE==='tri'?G.pl:G.me;
   if(!me.banned.has('xi'))return'xi';
   if(!me.banned.has('fy'))return'fy';
@@ -14405,11 +14892,13 @@ async function resolveRound(){
   if(TUT.on)$('#tutPanel').classList.remove('on');
   cdEl.classList.add('off');setPhase('定 招');
   {const _c=cdEl.parentNode;if(_c)_c.classList.add('off');}
-  const legal=(st,id)=>!!(id&&MOVES[id]&&modelHas(id)&&!st.banned.has(id)&&!spentOf(st,id)&&st.qi>=MOVES[id].cost);
+  const handHas=(st,id)=>MODE==='ult'?(ultOwned(st).indexOf(id)>=0):modelHas(id);
+  const legal=(st,id)=>!!(id&&MOVES[id]&&handHas(st,id)&&!st.banned.has(id)&&!spentOf(st,id)&&st.qi>=MOVES[id].cost);
   let a=G.me.sel||defaultMove(),b=G.aiPlan;
   if(!legal(G.me,a))a=defaultMove();
   if(!legal(G.ai,b))b=(MODE==='inf')?infFirst(G.ai)
-    :(G.ai.banned.has('xi')?(G.ai.banned.has('fy')?null:'fy'):'xi');
+    :(MODE==='ult'?ultFirst(G.ai)
+      :(G.ai.banned.has('xi')?(G.ai.banned.has('fy')?null:'fy'):'xi'));
   const fMe={},fAi={};
   if(a)fMe[a]=formFor('me',a);
   if(b)fAi[b]=formFor('ai',b);
@@ -14497,6 +14986,9 @@ async function resolveRound(){
   if(b==='dn'){playAnim('ai','block',760);fxDust(anchor('ai').x,-anchor('ai').dir,7);}
   if(a==='at'){playAnim('me','gather',760);}
   if(b==='at'){playAnim('ai','gather',760);}
+  /* 锁：人被拎到半空、四肢一张，被封住的招全解回来（被安免掉时锁发不出来） */
+  if(a==='lk'&&!r.voidA)await ultWake('me');
+  if(b==='lk'&&!r.voidB)await ultWake('ai');
   /* 防御 / 反弹：物件常驻，等弹道来撞 */
   /* 防御各形自有其手：火墙吐火、土盾插地、水盾翻水、风障推风、金钟罩接钟、盾提盾 */
   const defAnim=f=>f==='火墙'?'breath':(f==='土盾'?'cast':(f==='水盾'?'waterUp'
@@ -14514,6 +15006,13 @@ async function resolveRound(){
                  :(f==='回旋踢'?'block':'portal')));
   if(a==='ft'){playAnim('me',ftAnim(fMe.ft),950);holds.me=holdPortal('me',fMe.ft);}
   if(b==='ft'){playAnim('ai',ftAnim(fAi.ft),950);holds.ai=holdPortal('ai',fAi.ft);}
+  /* 终极防御 / 终极装甲：同一枚盾叠两层；终极反弹：两道不同的门 */
+  if(a==='fy2'||a==='fy3'){playAnim('me',defAnim(fMe[a]),900);holds.me=holdTwinShield('me',fMe[a]);}
+  if(b==='fy2'||b==='fy3'){playAnim('ai',defAnim(fAi[b]),900);holds.ai=holdTwinShield('ai',fAi[b]);}
+  if(a==='ft1'){playAnim('me',ftAnim(fMe.ft1),950);holds.me=holdPortal('me',fMe.ft1);}
+  if(b==='ft1'){playAnim('ai',ftAnim(fAi.ft1),950);holds.ai=holdPortal('ai',fAi.ft1);}
+  if(a==='ft2'){playAnim('me',ftAnim(fMe.ft2),950);holds.me=holdTwinPortal('me',fMe.ft2);}
+  if(b==='ft2'){playAnim('ai',ftAnim(fAi.ft2),950);holds.ai=holdTwinPortal('ai',fAi.ft2);}
   /* 回：一手沉住气，把血补回来。它不出招、不挡招，只是当回合的调息 */
   if(a==='hui'&&!r.voidA){playAnim('me','gather',760);fxPetal('me',fMe.hui);}
   if(b==='hui'&&!r.voidB){playAnim('ai','gather',760);fxPetal('ai',fAi.hui);}
@@ -14530,6 +15029,8 @@ async function resolveRound(){
     floatWord('你 这 一 手 · 免 掉');await w(210);
   }
   const support=(a==='xi'||a==='fy'||a==='ft'||b==='xi'||b==='fy'||b==='ft'
+                 ||a==='fy2'||a==='fy3'||a==='ft1'||a==='ft2'||a==='lk'
+                 ||b==='fy2'||b==='fy3'||b==='ft1'||b==='ft2'||b==='lk'
                  ||(a==='hui'&&!r.voidA)||(b==='hui'&&!r.voidB));
   if(support)await w(190);
 
@@ -14554,7 +15055,7 @@ async function resolveRound(){
   }
 
   /* ---------- 对位判定：这一发到底打在什么上 ---------- */
-  const isAtk=id=>id==='sg'||id==='hp'||id==='hg';
+  const isAtk=id=>id==='sg'||id==='hp'||id==='hg'||id==='hg1'||id==='hg2'||id==='hp2';
   const atkA=isAtk(a)&&!r.voidA, atkB=isAtk(b)&&!r.voidB;
   const bothAtk=atkA&&atkB;
   function planFor(myId,foeId,foeHold,foeWho){
@@ -14565,14 +15066,18 @@ async function resolveRound(){
       const fd=MOVES[foeId].dmg||0;
       return {stop:'mid',win:dmg>fd,draw:dmg===fd};
     }
-    if(foeId==='fy'&&foeHold){
-      return dmg<=1?{stop:'shield',mode:'block'}:{stop:'shield',mode:'break'};
+    if((foeId==='fy'||foeId==='fy2'||foeId==='fy3')&&foeHold){
+      const bk=(MOVES[foeId]&&MOVES[foeId].block)||1;
+      if(MOVES[myId]&&MOVES[myId].crush)return {stop:'shield',mode:'break'};  /* 开天辟地：盾挡不住，碾碎再落人 */
+      return dmg<=bk?{stop:'shield',mode:'block'}:{stop:'shield',mode:'break'};
     }
-    if(foeId==='ft'&&foeHold){
-      return dmg===1?{stop:'portal',mode:'absorb'}:{stop:'portal',mode:'break'};
+    if((foeId==='ft'||foeId==='ft1'||foeId==='ft2')&&foeHold){
+      const rf=(MOVES[foeId]&&MOVES[foeId].reflect)||1;
+      const breakIt=!!(MOVES[myId]&&MOVES[myId].breakRef);   /* 开天辟地：门挡不住 */
+      return (dmg===rf&&!breakIt)?{stop:'portal',mode:'absorb'}:{stop:'portal',mode:'break'};
     }
     if(foeId==='an'&&foeHold){
-      return myId==='hp'?{stop:'book',mode:'pierce'}:{stop:'book',mode:'null'};
+      return (myId==='hp'||myId==='hp2')?{stop:'book',mode:'pierce'}:{stop:'book',mode:'null'};
     }
     return {stop:'body'};
   }
@@ -14614,18 +15119,20 @@ async function resolveRound(){
     const killFoe=()=>{ if(lethal[foe])slay(foe,look==='fission'?'fission':(LOOKBEAM?'aurora':false),DK_OF[look]||'fall'); };
     const me=anchor(who),fo=anchor(foe),u=geo.unit();
     const plan=planFor(id,who==='me'?b:a,holds[foe],foe);
-    const look=id==='sg'?(form==='掌气'?'palm':(form==='火球'?'fire':(form==='冰锥'?'ice':(form==='墨鸦'?'crow':(form==='花镖'?'petal':'bullet')))))
+    const look=id==='hp2'?'axe'
+             :(id==='sg'?(form==='掌气'?'palm':(form==='火球'?'fire':(form==='冰锥'?'ice':(form==='墨鸦'?'crow':(form==='花镖'?'petal':'bullet')))))
              :(id==='hp'?(form==='闪电'?'bolt':(form==='月牙'?'crescent':(form==='尚方剑'?'sword':(form==='飞盾'?'shieldthrow':(form==='居合斩'?'iaido':'wave')))))
-             :(form==='金光'?'fission':(form==='神龙天降'?'dragon':(form==='鲲'?'fish':(form==='天降踢'?'kick':(form==='暗影分身'?'shadow':'beam'))))));
+             :(form==='金光'?'fission':(form==='神龙天降'?'dragon':(form==='鲲'?'fish':(form==='天降踢'?'kick':(form==='暗影分身'?'shadow':'beam')))))));
     LOOKBEAM=(look==='beam');
     /* 起手动作 */
     /* 起手动作按特效本身写：手里剑取镖、冰锥点指、墨鸦拂袖、火球托焰平掷；
        闪电举手引雷、尚方剑横剑平甩、飞盾侧掷、居合拔刀；
        神龙托举引龙、鲲探水下托、暗影合掌撕裂、极光双掌前推、天降踢屈膝起跳 */
-    const anim=id==='sg'?((look==='bullet'||look==='petal')?'draw':(look==='ice'?'point':(look==='crow'?'sleeve':(look==='palm'?'beam':'throw'))))
+    const anim=id==='hp2'?'cast'
+             :(id==='sg'?((look==='bullet'||look==='petal')?'draw':(look==='ice'?'point':(look==='crow'?'sleeve':(look==='palm'?'beam':'throw'))))
              :(id==='hp'?(look==='bolt'?'boltCall':(look==='iaido'?'iai':(look==='shieldthrow'?'throw':(look==='sword'?'hurl':'slash'))))
              :(look==='dragon'?'dragonCall':(look==='fish'?'kunsuck':(look==='shadow'?'split'
-               :(look==='kick'?'gather':'beam')))));
+               :(look==='kick'?'gather':'beam'))))));
     /* 时序耦合：手势在「脱手相位」恰好收完，随后定格收势，一直撑到弹丸命中之后才松。
        之前这里是写死的 900，而全局节奏 TEMPO 提速后 900 被缩短成 900*TEMPO，
        脱手却仍按 900*rel 计时——等于每一招都在手势走完 3/4 时才离手。 */
@@ -14664,6 +15171,79 @@ async function resolveRound(){
     else to={x:fo.x,y:fo.y-u*.30};
     if(look==='bolt'&&plan.stop!=='body'&&plan.stop!=='mid')to={x:to.x,y:fo.y};
 
+    /* ===== 开天辟地：一柄巨斧自天而降，砸穿一切 ===== */
+    if(look==='axe'){
+      const foeHold=holds[foe];
+      const mvH=MV[who];
+      const home=()=>{mvH.x=mvH.y=mvH.fx=mvH.fy=mvH.tx=mvH.ty=0;mvH.t0=0;mvH.dur=1;};
+      await w(Math.max(0,POSE_REL*.84));
+      camPunch(1.018,7);fxSpeedLines(who);
+      const ax=fo.x,ay=fo.y,uu=geo.unit();
+      /* 云里先裂一道口，斧自裂口里落出来，越落越快 */
+      burstAt(ax,ay-uu*1.95,C.gold,1);
+      const fallMs=520, life=fallMs+700, FALLP=fallMs/life;
+      addFx('axe',life,(g,t,e)=>{
+        /* t 是这一记特效的进度（0→1），不是毫秒 */
+        const q=clamp(t/FALLP,0,1);
+        const ez=q*q*(3-2*q)*.30+q*q*.70;          /* 先缓后急：越落越快 */
+        const au=uu*.52;                       /* 斧头按人高的一半，太大就砸满整幅 */
+        const y1=ay-uu*.10, y0=y1-uu*1.55;     /* 落定时刃口正咬在对手头上，柄尾垂到胸口 */
+        const y=y0+(y1-y0)*ez;
+        /* 落定之后先在原地钉住一瞬，让人看清这柄斧，再慢慢淡掉 */
+        const HOLD=170/life, H1=FALLP+HOLD;
+        const al=t<H1?1:Math.max(0,1-(t-H1)/(1-H1));
+        if(al<=0){e.kill();return;}
+        drawGreatAxe(g,ax+(who==='me'?1:-1)*uu*.16,y,au,1,(-.30)*(1-ez),al,who==='me'?-1:1);
+      });
+      await w(fallMs);
+      const absorbed=(plan.stop==='portal'&&plan.mode==='absorb');
+      const blocked=(plan.stop==='shield'&&plan.mode==='block');
+      const dodged2=(plan.stop==='dodge');
+      if(foeHold&&!dodged2){
+        /* 门：整柄斧被吞进去，原样送回一格 */
+        if(absorbed){
+          foeHold.set('swallow');
+          burstAt(foeHold.point.x,foeHold.point.y,C.gold,2);
+          camPunch(1.02,10);hitStop(110);SFX.guard();
+          floatWord('开 天 · 被 返 回');
+          await w(240);
+          home();playAnim(who,'idle',240);return;
+        }
+        /* 盾：先碾碎，再落人 */
+        foeHold.set('crack');
+        burstAt(foeHold.point.x,foeHold.point.y,C.gold,1);
+        camPunch(1.016,7);hitStop(70);SFX.guard();
+        await w(120);
+        foeHold.set('shatter');
+        burstAt(foeHold.point.x,foeHold.point.y,C.gold,2);
+        waterHit(foeHold.point.x,'water',1.3);deckSplash(foeHold.point.x,1.1);
+        camPunch(1.022,12);hitStop(95);SFX.guard();boatKick(.8);
+        await w(130);
+        if(blocked){
+          floatWord((foe==='me'?'你':'AI')+' 挡住了');
+          await w(180);
+          home();playAnim(who,'idle',240);return;
+        }
+      }
+      if(dodged2){
+        fxGhostBreak(to.x,to.y,foe);
+        fxSpeedLines(foe);
+        floatWord((foe==='me'?'你':'AI')+' 闪 避');
+        camPunch(1.014,7);hitStop(80);
+        await w(220);
+        home();playAnim(who,'idle',240);return;
+      }
+      burstAt(ax,ay,C.gold,2);
+      fxImpact(ax,ay,2);
+      flash(foe,100);hitStop(190);camPunch(1.12,16);
+      addStain(ax,2);
+      waterHit(ax,'water',1.5);deckSplash(ax,1.3);boatKick(1.15);
+      floatWord('開 天 辟 地');
+      killFoe();
+      await w(320);
+      home();playAnim(who,'idle',240);
+      return;
+    }
     /* ===== 神龙天降：一条龙自天而降，沿途碾碎一切，最后吞人 ===== */
     if(look==='dragon'){
       const foeHold=holds[foe];
@@ -15350,8 +15930,8 @@ async function resolveRound(){
   for(const H of FX){if(H.kind==='hold'&&!H.dead&&H.state!=='shatter'&&H.state!=='fade')H.set('fade');}
   await w(80);
 
-  if(r.refA)floatWord('你 反弹 1 格');
-  if(r.refB)floatWord('AI 反弹 1 格');
+  if(r.refA)floatWord('你 反弹 '+r.refA+' 格');
+  if(r.refB)floatWord('AI 反弹 '+r.refB+' 格');
   if(r.refA||r.refB)await w(90);
 
   /* 无限战争：气不竭 —— 出招不收气，吸气也无从再加 */
@@ -15372,19 +15952,49 @@ async function resolveRound(){
     if(b==='sh')G.ai.shLeft=Math.max(0,(G.ai.shLeft|0)-1);
     renderHud();
   }
+  /* 终极战争：安与闪也记次数，气照常收（吸气涨的那口在上面已经加过） */
+  if(MODE==='ult'){
+    if(a==='an')G.me.anLeft=Math.max(0,(G.me.anLeft|0)-1);
+    if(b==='an')G.ai.anLeft=Math.max(0,(G.ai.anLeft|0)-1);
+    if(a==='sh')G.me.shLeft=Math.max(0,(G.me.shLeft|0)-1);
+    if(b==='sh')G.ai.shLeft=Math.max(0,(G.ai.shLeft|0)-1);
+    renderHud();
+  }
 
+  /* 终极装甲：挡下那一记、自己一格没落，反手就补他一刀 */
+  if((r.counterA||r.counterB)&&!slain.me&&!slain.ai){
+    const ultCounter=async(who,foeLethal)=>{
+      const foe=who==='me'?'ai':'me';
+      const myB=baseAnchor(who),u3=geo.unit();
+      fxSpeedLines(who);fxDust(myB.x,myB.dir,7);
+      playAnim(who,'slash',520);
+      await w(moveTo(who,myB.dir*u3*.34,0,140));
+      const fo2=anchor(foe);
+      burstAt(fo2.x,fo2.y,C.gold,1);
+      fxImpact(fo2.x,fo2.y,1);
+      flash(foe,85);hitStop(120);camPunch(1.06,11);SFX.hit();
+      addStain(fo2.x,1);
+      floatWord('装 甲 · 反 手');
+      if(foeLethal)slay(foe,false,'cut');
+      await w(280);
+      if(!slain[who]&&!foeLethal)await w(moveTo(who,0,0,170));
+    };
+    if(r.counterA)await ultCounter('me',lethal.ai);
+    if(r.counterB)await ultCounter('ai',lethal.me);
+  }
   if(r.toA>0&&!slain.me){
-    if(b!=='hg'){fxRedFlash();fxInkBurst('me');}   /* 必杀技不打红杠，交给它自身的收人特效 */
-    playAnim('me','hurt',420);
-    SFX.hit();G.me.hp=Math.max(0,G.me.hp-r.toA);
+    /* 必杀技不打红杠，交给它自身的收人特效；装甲反手那一下也自己演过了 */
+    if(b!=='hg'&&b!=='hg2'&&b!=='hp2'&&!r.counterA){fxRedFlash();fxInkBurst('me');}
+    if(!r.counterA)playAnim('me','hurt',420);
+    SFX.hit();G.me.hp=Math.max((TUT.on&&MODE==='ult')?1:0,G.me.hp-r.toA);
     floatHp('me',r.toA,'down');
     camPunch(1.017,10);
     await w(165);
   }
   if(r.toB>0&&!slain.ai){
-    if(a!=='hg'){fxRedFlash();fxInkBurst('ai');}
-    playAnim('ai','hurt',420);
-    SFX.hit();G.ai.hp=Math.max(0,G.ai.hp-r.toB);
+    if(a!=='hg'&&a!=='hg2'&&a!=='hp2'&&!r.counterB){fxRedFlash();fxInkBurst('ai');}
+    if(!r.counterB)playAnim('ai','hurt',420);
+    SFX.hit();G.ai.hp=Math.max((TUT.on&&MODE==='ult')?1:0,G.ai.hp-r.toB);
     floatHp('ai',r.toB,'down');
     camPunch(1.017,10);
     await w(165);
@@ -15393,6 +16003,9 @@ async function resolveRound(){
   if(r.toA===0&&r.toB===0){
     if(dodged.me||dodged.ai){/* 闪避已在对位处表现，不再报未能破防 */}
     else if(r.notes.indexOf('damage-draw')>=0){/* 已在对撞处表现 */}
+    else if(r.blockA>0||r.blockB>0||r.refA>0||r.refB>0||r.counterA||r.counterB){
+      /* 盾 / 门 / 反手都已各自报过话，这里不再补字，免得两行压在一处 */
+    }
     else if(!a&&!b)floatWord('双 方 未 出 招');
     else if(!atkA&&!atkB){/* 双方各自养气，不出浮字 */}
     else floatWord('未 能 破 防');
@@ -15425,6 +16038,11 @@ async function resolveRound(){
     endGame('even');return;
   }
   G.round++;await w(70);
+  /* 终极战争：每满三合，双方各往自己那一系里养一处相邻的节点 */
+  if(MODE==='ult'&&!TUT.on&&(G.round-1)%ULT_EVERY===0){
+    await ultUpgrade();
+    layoutFans();renderFans();renderHud();
+  }
   /* 无限战争：每满三合，双方各择一张强化牌，择完才起下一合 */
   if(MODE==='inf'&&(G.round-1)%BOOST_EVERY===0){
     await boostPick();
@@ -16943,7 +17561,8 @@ function endGame(res){
   $('#endAlmanac').textContent=!ranked
     ?(MODE==='q6'?'五 氣 對 決 · 不 計 戰 績'
       :(MODE==='tri'?(TRI.winner?(TRI.winner+' 獨 立 場 中'):'三 足 鼎 立 · 不 計 戰 績')
-                     :'無 限 戰 爭 · 不 計 戰 績'))
+        :(MODE==='ult'?'終 極 戰 爭 · 不 計 戰 績'
+                     :'無 限 戰 爭 · 不 計 戰 績')))
     :(res==='win'&&isGrand('me'))?'六 連 勝 · 稱 宗 師'
     :(res==='lose'&&isGrand('ai'))?'對 手 六 連 勝 · 稱 宗 師'
     :(res==='win'&&isMaster('me'))?'三 連 勝 · 稱 大 師'
@@ -17322,6 +17941,16 @@ function openFun(){
 }
 function closeFun(){const sc=$('#funScr');if(sc)sc.classList.add('off');}
 function startFun(kind){
+  /* 终极战争先择一系：择完才落子，别的一概照旧 */
+  if(kind==='ult'){
+    MODE='ult';
+    if(!PROF.cur)PROF.cur='无名客';
+    ULT_PICK.me=null;ULT_PICK.ai=null;
+    renderName();
+    closeFun();
+    ultSysPick().then(()=>{startGame();});
+    return;
+  }
   MODE=(kind==='inf')?'inf':((kind==='tri')?'tri':'q6');
   if(!PROF.cur)PROF.cur='无名客';        /* 娱乐不记名，只借一个称呼占位 */
   if(MODE==='tri')triGyroArm();          /* iOS 只在人手这一下里准问传感器，得当场问 */
@@ -17333,7 +17962,7 @@ if($('#funBtn'))$('#funBtn').addEventListener('click',openFun);
 if($('#funBack'))$('#funBack').addEventListener('click',()=>{if(window.SFX&&SFX.tap)SFX.tap();closeFun();});
 if($('#funScr'))$('#funScr').addEventListener('click',e=>{if(e.target.id==='funScr')closeFun();});
 /* 娱乐局签：左点右换，主图随之重绘（画布要等露出后才量得出尺寸） */
-const FUN_CARD={q6:'funCardQ6',inf:'funCardInf',tri:'funCardTri',wait:'funCardWait'};
+const FUN_CARD={q6:'funCardQ6',inf:'funCardInf',tri:'funCardTri',ult:'funCardUlt'};
 function funTabTo(k){
   if(!FUN_CARD[k])return;
   for(const b of document.querySelectorAll('#funNav .funTab'))
@@ -17350,7 +17979,7 @@ for(const b of document.querySelectorAll('#funNav .funTab')){
   });
 }
 for(const [id,kind] of [['funCardQ6','q6'],['funQ6','q6'],['funCardInf','inf'],['funInf','inf'],
-                        ['funCardTri','tri'],['funTri','tri']]){
+                        ['funCardTri','tri'],['funTri','tri'],['funCardUlt','ult'],['funUlt','ult']]){
   const el=document.getElementById(id);
   if(el)el.addEventListener('click',e=>{e.stopPropagation();startFun(kind);});
 }
@@ -17576,6 +18205,54 @@ function funArtTri(g,w,h){
   g.restore();
   funSeal(g,w,h,'三');
 }
+/* 终极战争：同一条船、两个人，船心立一株三叉的「发育」——三条芽各挂三枚节点，
+   芽往上收细、节点往上发亮，像三条路都还开着，只看你先摸哪一条 */
+function funArtUlt(g,w,h){
+  const gy=funScene(g,w,h);
+  const hh=h*.42;
+  inkFigure(g,w*.225,gy,hh,1,'rgba(26,22,16,.94)');
+  inkFigure(g,w*.775,gy,hh,-1,'rgba(32,27,20,.90)');
+  const cx=w*.5, base=gy-h*.02, top=h*.16;
+  g.save();
+  g.lineCap='round';g.lineJoin='round';
+  /* 主干：一根墨柱，自甲板立到胸口 */
+  g.strokeStyle='rgba(26,22,16,.92)';g.lineWidth=Math.max(2,h*.020);
+  g.beginPath();g.moveTo(cx,base);g.lineTo(cx,base-h*.24);g.stroke();
+  /* 自甲板立到分叉口，再由分叉口分三根枝往上挑：中间一枝直上，两侧往外斜。
+     三枝都从同一个叉口起，一起往上走，才是一棵「养上去」的树，不再是垂到水里的一口吊床 */
+  const fy0=base-h*.24, DH=fy0-top;
+  const br=[[0,-1],[.42,-.78],[-.42,-.78]];
+  br.forEach(([dx,dy],i)=>{
+    const ex=cx+dx*w*.30, ey=fy0+DH*dy;            /* dy 为负 → 梢头往上 */
+    const c1x=cx+dx*w*.16, c1y=fy0-DH*.52;
+    g.strokeStyle='rgba(34,29,20,.86)';
+    g.lineWidth=Math.max(1.4,h*.012);
+    g.beginPath();
+    g.moveTo(cx,fy0);
+    g.quadraticCurveTo(c1x,c1y,ex,ey);
+    g.stroke();
+    /* 枝上的三枚节点按二次贝塞尔现算，才落在枝上而不是落成一条直线 */
+    const at=t=>{
+      const m=1-t;
+      return [m*m*cx+2*m*t*c1x+t*t*ex, m*m*fy0+2*m*t*c1y+t*t*ey];
+    };
+    for(let k=1;k<=3;k++){
+      const [px,py]=at(.34+(k-1)*.28);
+      const r=h*(.020-.003*k);
+      g.globalAlpha=.90-k*.06;
+      g.fillStyle='rgba(28,24,17,1)';
+      g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fill();
+      if(k===3){
+        g.globalAlpha=.92;
+        g.strokeStyle='rgba(206,166,84,1)';g.lineWidth=Math.max(1,h*.008);
+        g.beginPath();g.arc(px,py,r*1.75,0,Math.PI*2);g.stroke();
+      }
+    }
+    g.globalAlpha=1;
+  });
+  g.restore();
+  funSeal(g,w,h,'終');
+}
 /* 敬请期待：同一片江、同一条船，只是还没人上船 */
 function funArtWait(g,w,h){
   const gy=funScene(g,w,h);
@@ -17756,10 +18433,10 @@ function drawFunArt(){
     funSeal(g,w,h,kind==='inf'?'无':'五');
   }
   /* 后两格不走场上取景：三足与未开的那一局都是笔画现画的 */
-  for(const [id,kind] of [['artTri','tri'],['artWait','wait']]){
+  for(const [id,kind] of [['artTri','tri'],['artUlt','ult']]){
     const cv=document.getElementById(id);if(!cv)continue;
     const {g,w,h}=funCv(cv);
-    if(kind==='tri')funArtTri(g,w,h);else funArtWait(g,w,h);
+    if(kind==='tri')funArtTri(g,w,h);else funArtUlt(g,w,h);
   }
 }
 let FUN_ART_TIMER=0;
@@ -18036,7 +18713,7 @@ $('#tutPlay').addEventListener('click',()=>{
   MODE=m;syncKeyNames();TUT.on=false;tutClear();$('#tutEnd').classList.add('off');startGame();
 });
 /* 择局图底下那几枚「新手教程」：只教本局，别落在卡片那一下上 */
-for(const [id,kind] of [['tutQ6','q6'],['tutInf','inf'],['tutTri','tri']]){
+for(const [id,kind] of [['tutQ6','q6'],['tutInf','inf'],['tutTri','tri'],['tutUlt','ult']]){
   const el=document.getElementById(id);
   if(el)el.addEventListener('click',e=>{e.stopPropagation();
     if(window.SFX&&SFX.tap)SFX.tap();
