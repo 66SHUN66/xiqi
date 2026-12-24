@@ -177,16 +177,26 @@ body{
   position:relative;overflow:hidden;opacity:.9;
 }
 .ban::after{content:"";position:absolute;left:-8%;top:50%;width:116%;height:1px;background:var(--red);transform:translateY(-50%) rotate(-4deg);}
-/* 属性栏：无限战争专用，名字底下一行小字，报血与四钮此刻的格数 */
+/* 属性栏：无限战争专用，名字底下那一排——四钮此刻的格数与神珠进度。
+   一格一签摊开，签面与字号都比原先大一号，隔着半条船也数得清 */
 .statRow{
-  display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;
-  font-family:'Noto Sans SC',sans-serif;font-size:8.5px;letter-spacing:.04em;
-  color:rgba(74,62,52,.72);line-height:1;
+  display:flex;gap:7px;flex-wrap:wrap;margin-top:6px;
+  font-family:'Noto Sans SC',sans-serif;font-size:12.5px;letter-spacing:.05em;
+  color:rgba(70,58,48,.84);line-height:1;
+}
+.statRow span{
+  display:inline-flex;align-items:baseline;gap:4px;
+  padding:3px 7px 4px;border:1px solid rgba(58,48,40,.22);border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,253,246,.62),rgba(246,240,228,.46));
+  box-shadow:0 .6px 0 rgba(255,255,255,.72) inset;
 }
 .statRow.right{justify-content:flex-end;}
 .statRow.hide{display:none;}
-.statRow b{font-weight:600;color:rgba(58,48,40,.92);}
-.statRow i{font-style:normal;opacity:.5;margin:0 1px;}
+.statRow b{font-weight:700;font-size:14px;color:rgba(44,36,28,.96);}
+.statRow i{font-style:normal;opacity:.42;margin:0 1px;}
+.statRow span.zhu{color:rgba(146,108,32,.96);border-color:rgba(178,138,58,.50);
+  background:linear-gradient(180deg,rgba(255,250,232,.74),rgba(246,234,206,.52));}
+.statRow span.zhu b{color:rgba(110,78,16,.98);}
 .statRow .low b{color:var(--red);}
 /* 无限战争：血不写数，改由名字两侧的红星报——几颗星便是还剩几格，上限一概不写 */
 .hpStars{display:none;align-items:center;gap:2.5px;flex:0 0 auto;}
@@ -1536,7 +1546,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.6.5</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.6.6</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三足鼎立：盾、门、书<b>这一合用完就散</b>，不再带进下一合横在中线上。</li>
+        <li>神珠抽到手后<b>绕身打转</b>：有几颗便绕几颗，转到人前更大更亮。</li>
+        <li>无限战争名字底下那排<b>放大一号</b>：安／闪／轰／回 各成一签，末尾一签报神珠几颗。</li>
+      </ul>
+      <div class="logrow"><b>v2.6.5</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li><b>神珠</b>入池：集齐<b>三颗</b>此局立胜——七色珠自天而降，一颗一颗砸在对面身上，七珠落尽整身碎成金光。</li>
         <li><b>解封</b>那张只把被封的一手放回来，<b>不再顺带长一格</b>（原先连加强一起给，等于白拿两样）。</li>
@@ -3261,7 +3277,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.6.5';
+const VERSION='2.6.6';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3413,7 +3429,8 @@ function renderHud(){
       if(!el)return;
       el.classList.remove('hide');
       el.innerHTML='<span>安 <b>'+(st.anLeft|0)+'</b></span><span>闪 <b>'+(st.shLeft|0)+'</b></span>'+
-        '<span>轰 <b>'+(st.hgDmg||INF_DMG)+'</b></span><span>回 <b>'+(st.huiHeal||INF_HEAL)+'</b></span>';
+        '<span>轰 <b>'+(st.hgDmg||INF_DMG)+'</b></span><span>回 <b>'+(st.huiHeal||INF_HEAL)+'</b></span>'+
+        '<span class="zhu">珠 <b>'+(st.zhu|0)+'</b><i>/</i>'+ZHU_NEED+'</span>';
     };
     row(document.getElementById('statMe'),G.me);
     row(document.getElementById('statAi'),G.ai);
@@ -13603,6 +13620,8 @@ function loop(){
     figureWeather(ctx,who,pose);
     if(f.anim!=='idle'&&f.anim!=='dead'&&p>=1)playAnim(who,'idle',1);
   }
+  /* 神珠：抽到手的那几颗不靠字去数，绕着人身上打转 */
+  if(MODE==='inf'){try{drawZhuOrbit(ctx,t);}catch(err){}}
   /* 贴地特效先画，再压近舷——人、阵、盾都在船里 */
   for(let i=FX.length-1;i>=0;i--){
     const e=FX[i];
@@ -16175,6 +16194,13 @@ async function triResolve(){
     floatWord('你的「'+MOVES[id].name+'」被封');
     await w(220);
   }
+  /* 物件退场：盾、门、书的封印物都在这一合末散掉，绝不带进下一合。
+     两条命的常规局有这一扫，三足原先漏了——那面水盾就一直挂在人身上不消 */
+  try{
+    for(const H of FX){
+      if(H.kind==='hold'&&!H.dead&&H.state!=='shatter'&&H.state!=='fade')H.set('fade');
+    }
+  }catch(e){}
   /* 气与一次性消耗：免掉的那一手也照扣，招已经出手 */
   for(const k of ['pl','me','ai']){
     const st=k==='pl'?G.pl:G[k];
@@ -16250,6 +16276,61 @@ async function triResolve(){
   startRound();
 }
 /* ---------- 画面：信标与自己的两只手 ---------- */
+/* 神珠绕身：抽到几颗就绕几颗，走一条压扁的椭圆轨道——转到人前时更大更亮，
+   转到人后便淡下去，看着像珠子贴着人身上一圈圈打转，不必另写字报数 */
+function drawZhuOrbit(g,t){
+  for(const who of ['me','ai']){
+    const st=G[who];if(!st)continue;
+    const n=Math.min(ZHU_NEED,(st.zhu|0)||0);
+    if(n<=0)continue;
+    const fi=F[who];
+    if(fi&&(fi.hidden||fi.anim==='dead'))continue;
+    const a=anchor(who),u=geo.unit();
+    /* 绕的是整副身子：胸口为心，横里张得开、竖里压得扁，
+       珠子转到人前落在胸腹前，转到人后便从肩头掠过 */
+    const cx=a.x,cy=a.y+u*.250;
+    const RX=u*.300,RY=u*.175;
+    const dirS=(who==='ai'?-1:1);
+    const spin=t*.00092*dirS+(who==='ai'?1.9:0);
+    for(let i=0;i<n;i++){
+      const th=spin+i*(TAU/Math.max(3,n));
+      const x=cx+Math.cos(th)*RX;
+      const y=cy+Math.sin(th)*RY;
+      const near=.5+.5*Math.sin(th);          /* 落到人前就亮，转到人后便隐 */
+      const r=u*(.040+.020*near);
+      const col=ZHU_PAL[(i*2+(who==='ai'?3:0))%7];
+      g.save();
+      /* 珠子外一圈淡光，落在宣纸上才不像一颗死点 */
+      const halo=g.createRadialGradient(x,y,0,x,y,r*3.2);
+      halo.addColorStop(0,col+((.40+.34*near)*255|0).toString(16).padStart(2,'0'));
+      halo.addColorStop(1,col+'00');
+      g.fillStyle=halo;
+      g.beginPath();g.arc(x,y,r*3.4,0,TAU);g.fill();
+      /* 尾巴：沿轨道拖出一小截同色余迹，看过去才像是在绕 */
+      g.globalAlpha=.26+.26*near;
+      g.strokeStyle=col;
+      g.lineWidth=r*.80;
+      g.lineCap='round';
+      g.beginPath();
+      g.ellipse(cx,cy,RX,RY,0,th-dirS*.50,th,dirS<0);
+      g.stroke();
+      /* 珠身：左上一点高光，右下压深，像一颗真的琉璃珠 */
+      const rg=g.createRadialGradient(x-r*.34,y-r*.38,r*.10,x,y,r*1.02);
+      rg.addColorStop(0,'rgba(255,255,255,1)');
+      rg.addColorStop(.30,col);
+      rg.addColorStop(.82,col);
+      rg.addColorStop(1,'rgba(38,30,22,.80)');
+      g.globalAlpha=.94;
+      g.fillStyle=rg;
+      g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+      g.globalAlpha=.42+.28*near;
+      g.strokeStyle='rgba(255,252,242,.9)';
+      g.lineWidth=Math.max(.6,r*.16);
+      g.beginPath();g.arc(x,y,r*.92,-2.5,-1.25);g.stroke();
+      g.restore();
+    }
+  }
+}
 function drawBeacon(g,t){
   if(MODE!=='tri')return;
   if(G.pl&&G.pl.hp<=0)return;      /* 已出局：信标撤了，只剩两位暗影各打各的 */
