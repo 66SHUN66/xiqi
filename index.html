@@ -1513,7 +1513,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.6.2</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.6.3</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>留名提示<b>回来了</b>：占位的「无名客」不再写回首屏那个框，<b>「留下你的名字」</b>照常淡在那里。</li>
+        <li>回首页<b>重新请留姓名</b>：排位回来自不必说，从娱乐局回来时若还没真正留过名，也会弹一次「少侠请留姓名」；留过名的就不打扰。</li>
+      </ul>
+      <div class="logrow"><b>v2.6.2</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>三足主图<b>重画竹林</b>：竹竿一节一节连着，节上有横箍、半腰挂叶，左右各两竿把广场框住；标靶的<b>朱环收小</b>，落在头顶不压人。</li>
         <li>无限战争主图那位<b>暗影对手</b>补上了头、颈、袍角与两只脚，不再是一枚糊到地上的黑块；朱红眼照旧。</li>
@@ -2186,9 +2191,12 @@ function nameCheck(raw){
   if(nameTooLong(raw))return NAME_LONG;
   return '';
 }
+const hasRealName=()=>!!PROF.cur&&PROF.cur!=='无名客';
 function saveNameToInputs(){
-  if($('#nameIn'))$('#nameIn').value=PROF.cur||'';
-  if($('#nameIn2'))$('#nameIn2').value=PROF.cur||'';
+  /* 无名客只是占位的称呼：不写回输入框，首屏那句「留下你的名字」才不会消失 */
+  const v=hasRealName()?PROF.cur:'';
+  if($('#nameIn'))$('#nameIn').value=v;
+  if($('#nameIn2'))$('#nameIn2').value=v;
 }
 function enterPlayer(raw,pass){
   let n=String(raw==null?'':raw).replace(/\s+/g,'');
@@ -3191,7 +3199,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.6.2';
+const VERSION='2.6.3';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16722,8 +16730,8 @@ function backHome(){
   $('#startScr').classList.remove('off','leaving');
   if(!SKIP.cap)SKIP.cap=30;                  /* 回首页又没人操作，帧拍收回来 */
   SKIP.at=0;
-  /* 从娱乐局回首页就不再拦着留名：娱乐本来不记账 */
-  if(IS_RANK())askName();
+  /* 排位回首页照旧请留名；从娱乐回来若还没留过名（还是无名客），也问一次 */
+  if(IS_RANK()||!hasRealName())askName();
 }
 /* 回首页先请留姓名：留空 / 佚名 / 关窗都算无名客 */
 function askName(){
