@@ -148,6 +148,8 @@ body{
   background:none;opacity:.8;
   box-shadow:inset 0 0 0 1.3px rgba(150,52,46,.62);
 }
+/* 吸血涨出的命数超过九格：只报余数 */
+.lives .ovf{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em;color:rgba(150,46,38,.9);}
 .qi b{
   position:relative;width:16px;height:16px;border-radius:50%;flex:0 0 auto;
   background:radial-gradient(circle at 32% 26%,
@@ -279,6 +281,12 @@ body.kb .skill .disc{transition:transform .16s ease;}
   border:1px solid rgba(155,123,52,.30);pointer-events:none;
 }
 .skill .nm{font-size:calc(var(--s)*.29);font-weight:700;letter-spacing:.06em;line-height:1;margin-top:-1px;}
+/* 四字钮（防御加强 / 攻击加强）：字缩一档、断成两行等长，才不会胀出圆盘 */
+.skill.k4 .nm{font-size:calc(var(--s)*.215);line-height:1.12;letter-spacing:0;width:2.2em;word-break:break-all;}
+/* 无限战争：攻/防当前格数、两个加强攒着的格数 */
+.skill .pw{display:none;position:absolute;top:15%;font-size:calc(var(--s)*.21);font-weight:700;
+  letter-spacing:.02em;color:#9c2f26;line-height:1;text-shadow:0 0 6px rgba(200,150,70,.35);}
+.skill .pw.on{display:block;}
 .skill .cost{position:absolute;bottom:13%;display:flex;gap:2.5px;}
 .skill .cost i{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.85;}
 .skill:active .disc{transform:scale(.93);}
@@ -431,6 +439,8 @@ body.kb .skill .disc{transition:transform .16s ease;}
 .tut p b{color:var(--ink);font-weight:700;}
 .tut p.shake{animation:tutShake .34s ease;}
 body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
+/* 教程收束页：棋盘与顶栏退干净，只留一张纸 */
+body.tutend .center,body.tutend .hud,body.tutend .modeChip,body.tutend #pauseBtn{opacity:0 !important;pointer-events:none;transition:opacity .32s ease;}
 .tut-foot{margin-top:5px;text-align:right;font-family:'Noto Sans SC',sans-serif;
   font-size:9.5px;letter-spacing:.24em;color:var(--ink3);opacity:.85;}
 /* 时限条：写清逐回合收紧的时限，教程里常驻，不再被错过 */
@@ -443,6 +453,8 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 .skill.tutHot .disc{animation:tutPulse 1.5s ease-in-out infinite;}
 .skill.tutDim{opacity:.26;filter:grayscale(.45);}
 .skill.tutDim .disc{animation:none;}
+/* 教程只留本局那几枚：别的局的钮连影子都不露 */
+body.tutmode .skill.hidden{opacity:0 !important;visibility:hidden;}
 @keyframes tutPulse{
   0%,100%{box-shadow:0 0 0 2px rgba(201,168,97,.95),0 0 9px rgba(201,168,97,.28);}
   50%{box-shadow:0 0 0 3px rgba(201,168,97,1),0 0 20px rgba(201,168,97,.60);}
@@ -457,6 +469,7 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
 .end-sub{margin-top:12px;font-family:'Noto Sans SC',sans-serif;font-size:10px;letter-spacing:.28em;color:var(--ink3);}
 /* 教程结束幕：第八课 · 调键 */
 .end-tune{margin-top:12px;width:min(94%,660px);display:grid;grid-template-columns:1fr 1fr;gap:11px;text-align:left;}
+.end-tune.one{width:min(94%,470px);grid-template-columns:1fr;}
 .tuneCard{
   padding:9px 13px 10px;border:1px solid var(--hair);display:flex;flex-direction:column;
   background:linear-gradient(180deg,rgba(253,250,242,.96),rgba(245,238,224,.96));
@@ -528,6 +541,29 @@ body.tutmode .center{opacity:.20;transition:opacity .35s ease;}
   letter-spacing:.02em;color:var(--ink2);
 }
 .funRule b{color:var(--gold);font-weight:700;}
+/* 局制方框：大图底下那一口「规矩」，细墨边圈住，左上角压一枚小签 */
+.funBox{
+  position:relative;flex:1 1 auto;display:flex;
+  margin:clamp(7px,calc(var(--sh) * .016),12px) clamp(9px,calc(var(--sw) * .017),16px) 0;
+  padding:calc(var(--sh) * .020) clamp(9px,calc(var(--sw) * .015),14px) calc(var(--sh) * .016);
+  border:1px solid rgba(38,34,26,.32);border-radius:2px;
+  background:linear-gradient(180deg,rgba(253,249,240,.90) 0%,rgba(244,237,220,.70) 100%);
+  box-shadow:inset 0 0 16px rgba(96,74,36,.055),0 1px 0 rgba(255,255,255,.6);
+}
+.funBox::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,168,97,.30);pointer-events:none;filter:url(#rough2);}
+.funBox .ftag{
+  position:absolute;left:calc(var(--sw) * .012 + 3px);
+  top:-.56em;padding:0 .46em;background:#faf5e7;
+  font-family:'Noto Sans SC',sans-serif;font-style:normal;font-weight:400;
+  font-size:clamp(8px,calc(var(--sh) * .0155),9.5px);line-height:1.15;
+  letter-spacing:.30em;text-indent:.30em;color:#a8874a;
+}
+.funBox .funRule{margin:0;position:relative;z-index:1;}
+.funGoRow{
+  display:flex;align-items:center;gap:clamp(6px,calc(var(--sw) * .013),11px);
+  margin:clamp(7px,calc(var(--sh) * .017),11px) clamp(9px,calc(var(--sw) * .017),16px) 0;
+}
+.funGoRow .funGo{margin:0;align-self:auto;}
 .funGo{
   margin:clamp(7px,calc(var(--sh) * .017),11px) clamp(9px,calc(var(--sw) * .017),16px) 0;align-self:flex-start;
   font-family:'Noto Serif SC',serif;font-size:clamp(9px,calc(var(--sh) * .0205),10.5px);
@@ -1193,7 +1229,23 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v1.4.0</b><i>2026.12.23</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v1.6.0</b><i>2026.12.24</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>娱乐两张大图底下各圈一道<b>「局 制」</b>方框，把这一局的规矩压在大图底下；「开 战」右边再添一枚同款<b>「新 手 教 程」</b>，按在哪局底下就只教哪一局。</li>
+        <li><b>五气对决五步</b>：普攻一格一条命 → 防御抵一格 → 吸气封顶五口 → 安只免不封 → 轰两格收人。</li>
+        <li><b>无限战争七步</b>，一钮一步：攻击 → 防御 → 攻击加强 → 防御加强 → 吸血 → 安 → 闪。钮上直接写着攻防当下的格数。</li>
+        <li>教学结束幕：副题与主钮都随局制改写，课后只留「调键」一张（娱乐不上榜），「返回」回的是择局那一屏；收束时棋盘顶栏一并退净，只留一张纸。</li>
+      </ul>
+      <div class="logrow"><b>v1.5.0</b><i>2026.12.23</i></div>
+      <ul class="loglist">
+        <li>无限战争整局重做：不再是八招随手放，换成<b>七个钮</b>——安、吸血、闪、防御、防御加强、攻击、攻击加强。每回合只按一个，两边同一套。</li>
+        <li><b>安</b>耗两气、一局一次，那一记全免；<b>闪</b>一局一次，本回合一切来招落空；<b>防御</b>挡一格；<b>攻击</b>打一格。</li>
+        <li><b>吸血</b>：命的上限永久加一格，同时把这一格补上——一条命起步，越吸越经打，没有上限。</li>
+        <li><b>防御加强 / 攻击加强</b>：每按一次攒一格，下一回防御／攻击就多挡或多打一格；那一记使出去之后，立刻归回一格，再攒再涨。攒多少格由你自己掌握，也没有上限。</li>
+        <li>钮上直接写着攻、防当下的格数，两个加强钮写着还攒着几格；顶栏命格跟着吸血一段段长出来，超出九格只报余数。</li>
+        <li>择局幕的规矩行、规则书「局制」一段随之改写。</li>
+      </ul>
+      <div class="logrow"><b>v1.4.0</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>六气对决改作<b>五气对决</b>：双方各起手<b>五口气</b>，吸气照常、以五口为限，用掉再吸回来。择局图上的题眼从六点金气改为五点，局印写「五 气」。</li>
         <li>三格命撤了，回到<b>一条命</b>：一击定生死。先前那版三格命把局拖成十三到三十回合，谁都在原地磨，索性连命格一并收回，顶栏那三点朱砂也就隐了。</li>
@@ -1442,7 +1494,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
   <div class="tut" id="tutPanel">
     <div class="tut-head"><b id="tutStep">第 1 / 7 步</b><button id="tutQuit">退 出 教 学</button></div>
     <p id="tutSay"></p>
-    <div class="tut-time">时 限　首 回 合 <i>2.0 秒</i>　每 回 合 减 <i>0.1 秒</i>　至 <i>1.5 秒</i> 为 底　未 按 则 默 认 <b>吸 气</b></div>
+    <div class="tut-time" id="tutTime">时 限　首 回 合 <i>2.0 秒</i>　每 回 合 减 <i>0.1 秒</i>　至 <i>1.5 秒</i> 为 底　未 按 则 默 认 <b>吸 气</b></div>
     <div class="tut-foot">只 按 高 亮 的 那 一 键</div>
   </div>
 
@@ -1452,15 +1504,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="end-title">教 程 已 毕</div>
       <div class="end-seal">通</div>
     </div>
-    <div class="end-sub">七 招 已 识 · 调 顺 了 再 上 江</div>
-    <div class="end-tune">
-      <div class="tuneCard">
-        <h4>第 八 课 · 调 键</h4>
-        <p>默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。</p>
-        <p>诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。</p>
+    <div class="end-sub" id="tutSub">七 招 已 识 · 调 顺 了 再 上 江</div>
+    <div class="end-tune" id="tutTune">
+      <div class="tuneCard" id="tutCardKeys">
+        <h4 id="tutKeysNo">第 八 课 · 调 键</h4>
+        <p id="tutKeysPos">默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。</p>
+        <p id="tutKeysTip">诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。</p>
         <div class="tb"><button class="btn ghost" id="tutKeys">去 调 键</button></div>
       </div>
-      <div class="tuneCard">
+      <div class="tuneCard" id="tutCardBoard">
         <h4>第 九 课 · 看 榜</h4>
         <p>首屏点 <b>排 行 榜</b>：谁连胜最长、谁赢了几场，一目了然；你自己那一行是<b>朱色底</b>。</p>
         <p>每打完一局自动记账，断网也先存着，连上再补；连胜三 / 六 / 九局，名号依次转<b>铜、银、鎏金</b>。</p>
@@ -1482,14 +1534,20 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="funCard" id="funCardQ6">
           <div class="funArt"><canvas id="artSix"></canvas></div>
           <div class="funName">五 气 对 决</div>
-          <p class="funRule">双方各起手 <b>五口气</b>、只 <b>一条命</b>：吸气照常，以五口为限，用掉再吸回来。此局<b>一概不封招</b>——安只免那一记，不落封条。一击定生死，对撞势均则各自收招。</p>
-          <button class="funGo" id="funQ6">开 战</button>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">双方各起手 <b>五口气</b>、只 <b>一条命</b>：吸气照常，以五口为限，用掉再吸回来。此局<b>一概不封招</b>——安只免那一记，不落封条。一击定生死，对撞势均则各自收招。</p></div>
+          <div class="funGoRow">
+            <button class="funGo" id="funQ6">开 战</button>
+            <button class="funGo" id="tutQ6">新 手 教 程</button>
+          </div>
         </div>
         <div class="funCard" id="funCardInf">
           <div class="funArt"><canvas id="artInf"></canvas></div>
           <div class="funName">无 限 战 争</div>
-          <p class="funRule">气 <b>无竭</b>——想放就放，八招随手。对面的不是同行的人，是江心洇出来的<b>暗影</b>：通身是墨、无面，只两点朱红眼。</p>
-          <button class="funGo" id="funInf">开 战</button>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">只 <b>七个钮</b>、<b>一条命</b>，每回合按其一：<b>安</b>（两气·一局一次，那一记全免）／<b>吸血</b>（命的上限永久 +1）／<b>闪</b>（一局一次）／<b>防御</b>（挡 1 格）／<b>防御加强</b>（下一记防御多挡 1 格，用过归 1）／<b>攻击</b>（1 格）／<b>攻击加强</b>（下一记攻击多打 1 格，用过归 1）。增益<b>没有上限</b>，两边一同长。对面的不是同行的人，是江心洇出来的<b>暗影</b>。</p></div>
+          <div class="funGoRow">
+            <button class="funGo" id="funInf">开 战</button>
+            <button class="funGo" id="tutInf">新 手 教 程</button>
+          </div>
         </div>
       </div>
       <button class="btn ghost funBack" id="funBack">返 回</button>
@@ -1552,7 +1610,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，另有<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常但以五口为限；此局一概不封招，安只免那一记，不落封条；一击定生死，对撞势均则各自收招）与<b>无限战争</b>（气不竭，随放随有，一击定生死；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼，八招照用，其余照常）。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，另有<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常但以五口为限；此局一概不封招，安只免那一记，不落封条；一击定生死，对撞势均则各自收招）与<b>无限战争</b>（只七钮、一条命，每回合按其一：安 / 吸血 / 闪 / 防御 / 防御加强 / 攻击 / 攻击加强；攻防的底各一格，加强攒多少格就打多少格，出手即归底，增益不设上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -1583,13 +1641,19 @@ const MOVES = {
   hp:{name:'横劈',cost:2,dmg:1,pierce:1,unban:1},
   hg:{name:'轰',cost:3,dmg:2},
   /* 闪：不耗气、不伤人，只是身法避开本回合一切来招。全局限一次，且不算「招」，安封不到它 */
-  sh:{name:'闪',cost:0,evade:1,once:1,unban:1}
+  sh:{name:'闪',cost:0,evade:1,once:1,unban:1},
+  /* 无限战争七钮：吸血 / 防御加强 / 攻击加强。都是不伤人的「养」，增益无上限、
+     各按自己那条线算——防御与攻击的底都是一格，加强用掉即归底 */
+  vi:{name:'吸血',cost:0,grow:1},
+  dn:{name:'防御加强',cost:0,charge:'def'},
+  at:{name:'攻击加强',cost:0,charge:'atk'}
 };
 const FORMS = {
   sg:['火球','冰锥','手里剑','墨鸦','花镖'], xi:['莲华','圆辉','紫阵','星屑','篆轮'],
   fy:['土盾','水盾','火墙','风障','金钟罩','盾'],
   hg:['极光','神龙天降','鲲','天降踢','暗影分身'], ft:['传送门','太极','镜','回旋踢','葫芦'], hp:['气波','闪电','月牙','尚方剑','飞盾','居合斩'],
-  an:['书','符','水草','竹简','账册','蛛网','官印'], sh:['残影','纸人','入水','惊鹭','沉雾','红剪纸']
+  an:['书','符','水草','竹简','账册','蛛网','官印'], sh:['残影','纸人','入水','惊鹭','沉雾','红剪纸'],
+  vi:['血莲','朱华','赤纹','血轮','朱篆'], dn:['抱甲','沉桩','按盾','敛势','固垒'], at:['蓄锋','藏刃','提气','磨锋','聚芒']
 };
 /* ---------------- 大师 / 宗师 / 至尊：三把铜 · 六把银 · 九把金，输或和即断 ---------------- */
 const MASTER_AT=3, GRAND_AT=6, SOVEREIGN_AT=9;
@@ -1881,6 +1945,11 @@ const formFor=(who,id)=>{
   return pool.indexOf(v)>=0?v:(pool[0]||v);
 };
 const ORDER = ['fy','xi','sg','ft','an','sh','hp','hg'];
+/* 无限战争的七钮：安 / 吸血 / 闪 / 防御 / 防御加强 / 攻击 / 攻击加强 */
+const INF_ORDER = ['fy','dn','sg','at','an','sh','vi'];
+const ALLIDS = ORDER.concat(['vi','dn','at']);
+const modelOrder=()=>MODE==='inf'?INF_ORDER:ORDER;
+const modelHas=id=>modelOrder().indexOf(id)>=0;
 /* 按键各在屏幕一侧：主键贴边，小键沿弧线紧贴主键（王者荣耀式） */
 /* 拇指自然扫掠是「向上向内」，所以小键一律排在主键上方或平齐，绝不落到主键下方。
    最常用的贴着平齐方向，最少用的放在弧顶，够远才不误触。 */
@@ -1888,7 +1957,14 @@ const CLUSTER = {
   left:{main:'fy',cy:.60,center:-90,dir:1,subs:['an','ft','sh']},
   right:{main:'xi',cy:.66,center:228,dir:-1,subs:['hg','hp','sg']}
 };
-const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86};
+/* 无限战争：左手 防 / 安 / 防强 / 闪，右手 攻 / 攻强 / 吸血 */
+const CLUSTER_INF = {
+  left:{main:'fy',cy:.60,center:-90,dir:1,subs:['an','dn','sh']},
+  right:{main:'sg',cy:.66,center:228,dir:-1,subs:['at','vi']}
+};
+const modelCluster=()=>MODE==='inf'?CLUSTER_INF:CLUSTER;
+const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
+  vi:.92,dn:.90,at:.90};
 const SCALE=Object.assign({},DEFAULT_SCALE);
 let DISC=52;   // 圆盘直径缓存，避免拖动时每帧强制重算样式
 /* 设置：音量 / 键位大小 / 键位位置（位置存归一化坐标，换机型不走样） */
@@ -2022,8 +2098,8 @@ const settle=t=>1-Math.pow(1-clamp(t,0,1),2.2);// 收势：先快后稳
 /* ---------------- 状态 ---------------- */
 const G = {
   phase:'idle', round:1, hpMax:1,
-  me:{qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false,sel:null},
-  ai:{qi:0,hp:1,banned:new Set(),anUsed:false,shUsed:false},
+  me:{qi:0,hp:1,hpMax:1,atkUp:0,defUp:0,banned:new Set(),anUsed:false,shUsed:false,sel:null},
+  ai:{qi:0,hp:1,hpMax:1,atkUp:0,defUp:0,banned:new Set(),anUsed:false,shUsed:false},
   aiPlan:null, history:[],
   score:{w:0,l:0}, rafId:0, t0:0
 };
@@ -2040,7 +2116,36 @@ const NO_SEAL=()=>MODE==='q6';
 
 // #region 结算内核
 /* ---------------- 结算内核 ---------------- */
+/* 无限战争：七钮自成一套。攻击与防御的格数是活的——底各一格，
+   每用一次「攻击加强 / 防御加强」各自加一格，用掉那一记后归底。
+   安依旧免掉一切来招，闪依旧全避，两者都只一次。 */
+function simInf(aId,bId){
+  const r={qiA:0,qiB:0,voidA:false,voidB:false,banA:null,banB:null,
+    guardA:false,guardB:false,blockA:0,blockB:0,refA:0,refB:0,
+    dodgeA:false,dodgeB:false,
+    toA:0,toB:0,deadA:false,deadB:false,notes:[]};
+  if(aId==='sh')r.dodgeA=true;
+  if(bId==='sh')r.dodgeB=true;
+  if(aId==='an')r.guardA=true;
+  if(bId==='an')r.guardB=true;
+  let toB=(aId==='sg')?1+(G.me.atkUp||0):0;      /* 我这一记落在 AI 身上 */
+  let toA=(bId==='sg')?1+(G.ai.atkUp||0):0;      /* AI 这一记落在我身上 */
+  if(r.guardB)toB=0;
+  if(r.guardA)toA=0;
+  if(r.dodgeA)toA=0;
+  if(r.dodgeB)toB=0;
+  if(bId==='fy'){const b0=toB;toB=Math.max(0,toB-(1+(G.ai.defUp||0)));r.blockB=b0-toB;}
+  if(aId==='fy'){const b0=toA;toA=Math.max(0,toA-(1+(G.me.defUp||0)));r.blockA=b0-toA;}
+  let totA=toA,totB=toB;
+  if(totA===totB){if(totA>0)r.notes.push('damage-draw');totA=0;totB=0;}
+  else if(totA>totB){totA-=totB;totB=0;}
+  else{totB-=totA;totA=0;}
+  r.toA=totA;r.toB=totB;
+  r.deadA=totA>=1;r.deadB=totB>=1;
+  return r;
+}
 function sim(aId,bId,fa,fb){
+  if(MODE==='inf')return simInf(aId,bId);
   const A=aId?MOVES[aId]:null, B=bId?MOVES[bId]:null;
   const r={qiA:0,qiB:0,voidA:false,voidB:false,banA:null,banB:null,
     guardA:false,guardB:false,blockA:0,blockB:0,refA:0,refB:0,
@@ -2110,7 +2215,45 @@ function aiReadBoard(){
     foeHgReady:foeCands.indexOf('hg')>=0
   };
 }
+const wpick=list=>{
+  let tot=0;for(const it of list)tot+=Math.max(0,it[1]);
+  let r=Math.random()*tot;
+  for(const it of list){r-=Math.max(0,it[1]);if(r<=0)return it[0];}
+  return list.length?list[list.length-1][0]:'fy';
+};
+/* 无限战争：七钮、一条命、攻防各自养。AI 只看公开场面——
+   他攒了几格锋、起了几层墙、上回合是不是真出了一刀。 */
+function aiChooseInf(){
+  const me=G.me,ai=G.ai;
+  const myAtk=1+(ai.atkUp||0), myDef=1+(ai.defUp||0);
+  const foeAtk=1+(me.atkUp||0), foeDef=1+(me.defUp||0);
+  const canAn=!ai.anUsed, canSh=!ai.shUsed;
+  const hEnd=G.history[G.history.length-1];
+  const foeLoaded=(me.atkUp||0)>0||hEnd==='sg';       /* 他手上真有刀 */
+  const canWall=myDef>=foeAtk;                        /* 我这面墙挡得住 */
+  const net=myAtk-foeAtk;                             /* 两刀相撞后还能落在他身上的 */
+  /* 一、他这一记收得掉我：挡得住就挡，挡不住就闪 / 安，或抢在前头先收他 */
+  if(foeLoaded&&foeAtk>=ai.hp){
+    if(canWall&&Math.random()<.85)return 'fy';
+    if(net>=me.hp&&Math.random()<.4)return 'sg';
+    if(canSh)return wpick([['sh',.75],['an',.25]]);
+    if(canAn)return 'an';
+    if(canWall)return 'fy';
+    return 'vi';
+  }
+  /* 二、这一刀就够收他，不必再攒 */
+  if(foeLoaded&&net>=me.hp)return 'sg';
+  /* 三、刀比他的墙厚，便劈一刀试试 */
+  if(myAtk>foeDef&&Math.random()<.62)return 'sg';
+  /* 四、一条命太薄，先吸一口把底垫起来（上限不长到离谱：不做只会涨命的活靶） */
+  if(ai.hp<=1&&ai.hpMax<6&&Math.random()<.55)return 'vi';
+  if(ai.hpMax<6&&ai.hp<=Math.min(3,ai.hpMax)&&Math.random()<.28)return 'vi';
+  /* 五、平常：蓄锋为主，偶尔固垒，血线低就吸 */
+  return wpick([['at',3.0],['dn',1.4+foeAtk*.9],['vi',ai.hpMax<6?1.3:.7],
+                ['sg',.7],['fy',.6]]);
+}
 function aiChoose(){
+  if(MODE==='inf')return aiChooseInf();
   /* 首回合：双方都从 0 气起步，AI必定先吸气 */
   if(G.round===1&&G.ai.qi===0&&!G.ai.banned.has('xi'))return 'xi';
   /* 铁律零·空手：AI 气见底，这一轮一发伤害也打不出（普攻/反弹 1、横劈 2、轰 3）。
@@ -2511,7 +2654,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='1.4.0';
+const VERSION='1.6.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -2520,15 +2663,16 @@ const tagAi=$('#tagAi'),tagMe=$('#tagMe'),fanMe=$('#fanMe');
 const btnMe={};
 const cv=$('#cv'),ctx=cv.getContext('2d');
 
-const KEYMAP={fy:'A',xi:'S',sg:'D',ft:'F',an:'G',hp:'H',hg:'J',sh:'K'};
+const KEYMAP={fy:'A',xi:'S',sg:'D',ft:'F',an:'G',hp:'H',hg:'J',sh:'K',vi:'S',dn:'F',at:'H'};
 function buildFans(){
-  for(const id of ORDER){
+  for(const id of ALLIDS){
     const m=MOVES[id];
     const b=document.createElement('button');
     b.className='skill hidden';
     b.dataset.id=id;
     b.style.setProperty('--s','calc(var(--disc) * '+SCALE[id]+')');
     b.innerHTML='<div class="disc"><span class="nm">'+m.name+'</span>'+
+                '<span class="pw"></span>'+
                 '<span class="cost">'+'<i></i>'.repeat(m.cost)+'</span>'+
                 '<span class="keycap">'+(KEYMAP[id]||'')+'</span></div>';
     b.addEventListener('pointerdown',e=>{
@@ -2540,14 +2684,26 @@ function buildFans(){
   layoutFans();
 }
 /* 以主键圆心为原点，小键沿指定角度紧贴排布 */
+/* 键面随局制换名：无限局那枚写「攻击」，常局仍写「普攻」 */
+function syncKeyNames(){
+  const inf=MODE==='inf';
+  for(const id of ALLIDS){
+    const b=btnMe[id];if(!b)continue;
+    const el=b.querySelector('.nm');if(!el)continue;
+    const nm=(inf&&id==='sg')?'攻击':MOVES[id].name;
+    el.textContent=nm;
+    b.classList.toggle('k4',nm.length>=4);
+  }
+}
 function layoutFans(){
   const r={width:fanMe.offsetWidth,height:fanMe.offsetHeight};
   if(!r.width)return;
   const disc=DISC||52;
   const pad=Math.max(8,r.width*.012);
   const gap=Math.max(5,disc*.10);
-  for(const key in CLUSTER){
-    const c=CLUSTER[key];
+  const CL=modelCluster();
+  for(const key in CL){
+    const c=CL[key];
     const mainR=disc*SCALE[c.main]/2;
     const subR=disc*SCALE[c.subs[0]]/2;
     const d=mainR+subR+gap;
@@ -2595,15 +2751,32 @@ function pips(n){
 function renderHud(){
   $('#meQi').innerHTML=pips(G.me.qi);
   $('#aiQi').innerHTML=pips(G.ai.qi);
-  /* 命：多命局才显示，破一格褪成空环 */
+  /* 命：多命局才显示，破一格褪成空环；吸血涨上去的命数超出九格只报余数 */
   for(const [id,st] of [['meHp',G.me],['aiHp',G.ai]]){
     const el=document.getElementById(id);if(!el)continue;
-    const max=G.hpMax||1;
+    const max=(st.hpMax||1);
     if(max<=1){el.classList.add('hide');el.innerHTML='';continue;}
     el.classList.remove('hide');
+    const shown=Math.min(max,9);
     let s='';
-    for(let i=0;i<max;i++)s+='<i class="'+(i<st.hp?'':'gone')+'"></i>';
+    for(let i=0;i<shown;i++)s+='<i class="'+(i<st.hp?'':'gone')+'"></i>';
+    if(max>9)s+='<b class="ovf">+'+(max-9)+'</b>';
     el.innerHTML=s;
+  }
+  /* 无限战争：攻 / 防 的实际格数，以及两个加强还攒着几格 */
+  if(MODE==='inf'){
+    const set=(id,txt)=>{const el=btnMe[id]&&btnMe[id].querySelector('.pw');
+      if(el){el.textContent=txt;el.classList.toggle('on',!!txt);}};
+    set('sg',String(1+(G.me.atkUp||0)));
+    set('fy',String(1+(G.me.defUp||0)));
+    set('at',G.me.atkUp?'+'+G.me.atkUp:'');
+    set('dn',G.me.defUp?'+'+G.me.defUp:'');
+    set('vi',G.me.hpMax>1?'×'+G.me.hpMax:'');
+  }else{
+    for(const id of ['sg','fy','at','dn','vi']){
+      const el=btnMe[id]&&btnMe[id].querySelector('.pw');
+      if(el){el.textContent='';el.classList.remove('on');}
+    }
   }
   const bans=set=>[...set].map(k=>'<span class="ban">'+MOVES[k].name+'</span>').join('');
   $('#meBans').innerHTML=bans(G.me.banned);
@@ -2617,7 +2790,14 @@ function renderHud(){
   }
 }
 function renderFans(){
-  for(const id of ORDER){
+  const ord=modelOrder();
+  /* 别的局型的键先收起，只留本局那七枚 / 八枚 */
+  for(const id of ALLIDS){
+    if(ord.indexOf(id)>=0)continue;
+    const b=btnMe[id];if(!b)continue;
+    b.classList.add('hidden');b.classList.remove('sel','sealed','pop');
+  }
+  for(const id of ord){
     const m=MOVES[id],b=btnMe[id];
     const sealed=G.me.banned.has(id)||spentOf(G.me,id);
     const afford=G.me.qi>=m.cost;
@@ -2638,8 +2818,8 @@ function renderFans(){
 function setPhase(t){/* 相位小字已删，留空实现免改调用点 */}
 function relightKeys(){
   /* 左右两簇各自由主键向外扩散，错开 60ms，像灯一盏盏亮起来 */
-  const RD={fy:0,xi:0,an:66,hg:66,ft:126,hp:126,sh:186,sg:186};
-  for(const id of ORDER){
+  const RD={fy:0,xi:0,an:66,hg:66,ft:126,hp:126,sh:186,sg:186,dn:66,at:66,vi:126};
+  for(const id of modelOrder()){
     const b=btnMe[id];if(!b)continue;
     if(b.classList.contains('hidden'))continue;   // 气不足没露面的键不必点
     b.classList.remove('relit','pop');
@@ -12537,9 +12717,10 @@ function loop(){
 
 // #endregion
 
-// #region 新手教程：七步脚本化引导
-/* ---------------- 新手教程：七步脚本化引导 ---------------- */
-const TUT={on:false,step:0,steps:[
+// #region 新手教程：分模式脚本化引导
+/* ---------------- 新手教程：三套脚本，一套机制 ---------------- */
+const TUT_STEPS={
+  rank:[
   {pick:'xi',ai:'xi',me:0,aiQ:0,
    say:'先按 <b>吸气</b>。不耗气，气 +1，也不伤人——这是本局唯一的气路，其余七招全吃气。<br>记牢时限：首回合 <b>2.0 秒</b>，此后每回合少 <b>0.1 秒</b>，到 <b>1.5 秒</b> 封底；环走满还没按，就默认替你出吸气。'},
   {pick:'sg',ai:'xi',me:1,aiQ:0,
@@ -12554,33 +12735,70 @@ const TUT={on:false,step:0,steps:[
    say:'对手也会用安。这时按 <b>横劈</b>：2 气打 1 格，穿透安的免伤，且不可被封——安只惧此招。'},
   {pick:'hg',ai:'fy',me:3,aiQ:0,
    say:'最后 <b>轰</b>：3 气打 2 格，不可反弹。它先碾碎对手的防御再落到人身上，防御只能削掉 1 格。'}
-]};
+  ],
+  q6:[
+  {pick:'sg',ai:'xi',me:5,aiQ:5,
+   say:'五气对决：两边各起手 <b>五口气</b>，只 <b>一条命</b>。先按 <b>普攻</b>——1 气打 1 格，命中就是一条命，最便宜，也最好挡。'},
+  {pick:'fy',ai:'sg',me:4,aiQ:4,
+   say:'对面普攻来了。按 <b>防御</b>：不耗气，刚好抵掉 1 格。此局没有第二格命，挡不下的那一格，不会再有下一回合补回来。'},
+  {pick:'xi',ai:'fy',me:3,aiQ:5,
+   say:'气花掉了就按 <b>吸气</b>。此局吸气以 <b>五口</b> 为限：吸满五口为止，再吸也不涨——所以每一口都要算着用。'},
+  {pick:'an',ai:'hg',me:5,aiQ:5,
+   say:'<b>安</b>：2 气、一局一次，这一记的伤害与效果一概免掉。但此局 <b>一概不封招</b>——它只免，不往对手身上按朱记，暗招照旧随他放。'},
+  {pick:'hg',ai:'fy',me:5,aiQ:0,
+   say:'收人用 <b>轰</b>：3 气打 2 格，不可反弹；对面防御只削得掉一格，剩下一格照落。五口气刚够放它一次，别早放空了。'}
+  ],
+  inf:[
+  {pick:'sg',ai:'at',me:9,aiQ:9,
+   say:'无限战争：只 <b>一条命</b>、<b>七个钮</b>，每回合只按一个，对面板上没有一个「躲」。先按 <b>攻击</b>：1 格伤害，命中就是一条命——最便宜，也最好挡。'},
+  {pick:'fy',ai:'sg',me:9,aiQ:9,
+   say:'暗影这一刀来了。按 <b>防御</b>：不耗气，挡 1 格。一条命的局，墙差一格就是命差一条，所以墙要一层层往上起。'},
+  {pick:'at',ai:'dn',me:9,aiQ:9,
+   say:'光挡不成。按 <b>攻击加强</b>：这一手不出招，只攒一格锋（钮上写着格数）；下一记攻击就多打一格。那一刀使完，锋归回一格，再攒再涨——<b>没有上限</b>。'},
+  {pick:'dn',ai:'at',me:9,aiQ:9,
+   say:'同理 <b>防御加强</b>：攒一层墙，下一记防御就多挡一格；那一记用掉，墙归回一格。你的命有多硬，全看这面墙起得多高。'},
+  {pick:'vi',ai:'sg',me:9,aiQ:9,
+   say:'一条命总归太薄。<b>吸血</b>：命的上限永久加一格，同时把这一格补上，越吸越经打，也无上限。只是一味涨命不出刀，才是真把自己养成一面墙。'},
+  {pick:'an',ai:'sg',me:9,aiQ:9,
+   say:'对面要收你了，按 <b>安</b>：两气、一局一次，这一记全免，并把它那一招 <b>封死</b>（看顶栏朱记）。此局气不竭，那两气等于白送。'},
+  {pick:'sh',ai:'at',me:9,aiQ:9,
+   say:'最后一手 <b>闪</b>：不耗气，一局<b>只此一次</b>，整回合的来招全落空。留住它——安用掉、墙没起来时，就靠这一下保命。'}
+  ]
+};
+const TUT={on:false,step:0,mode:'rank',from:'start',steps:TUT_STEPS.rank};
 function tutApply(){
   const s=TUT.steps[Math.min(TUT.step,TUT.steps.length-1)];
   /* 每一步都重设气与封禁，免得上一步安的封禁污染教学 */
   G.me.qi=s.me;G.ai.qi=s.aiQ;
   G.me.banned=new Set();G.ai.banned=new Set();
   G.me.anUsed=false;G.ai.anUsed=false;G.me.shUsed=false;G.ai.shUsed=false;
+  /* 上一课攒的锋、起的墙不能带进这一课，否则一刀叠三层伤害 */
+  G.me.atkUp=0;G.me.defUp=0;G.ai.atkUp=0;G.ai.defUp=0;
   /* 教学局不判死：血量放宽，靠招式本身说话 */
-  G.me.hp=9;G.ai.hp=9;
+  G.me.hp=Math.max(9,G.me.hpMax+6);G.ai.hp=G.me.hp;
   G.aiPlan=s.ai;
   document.body.classList.add('tutmode');
   $('#tutStep').textContent='第 '+(TUT.step+1)+' / '+TUT.steps.length+' 步';
   $('#tutSay').innerHTML=s.say;
+  /* 时限行随局制换口径：无限局不看气，只看手上快慢 */
+  const tt=$('#tutTime');
+  if(tt)tt.innerHTML=TUT.mode==='inf'
+    ? '时 限　首 回 合 <i>2.0 秒</i>　每 回 合 减 <i>0.1 秒</i>　至 <i>1.5 秒</i> 为 底　气 不 竭，只 争 手 快'
+    : '时 限　首 回 合 <i>2.0 秒</i>　每 回 合 减 <i>0.1 秒</i>　至 <i>1.5 秒</i> 为 底　未 按 则 默 认 <b>吸 气</b>';
   $('#tutPanel').classList.add('on');
 }
 function tutMark(){
   if(!TUT.on)return;
   const s=TUT.steps[TUT.step];
-  for(const id of ORDER){
+  for(const id of ALLIDS){
     const b=btnMe[id];if(!b)continue;
     b.classList.toggle('tutHot',!!s&&id===s.pick);
     b.classList.toggle('tutDim',!!s&&id!==s.pick);
   }
 }
 function tutClear(){
-  document.body.classList.remove('tutmode');
-  for(const id of ORDER){const b=btnMe[id];if(b)b.classList.remove('tutHot','tutDim','nudge');}
+  document.body.classList.remove('tutmode','tutend');
+  for(const id of ALLIDS){const b=btnMe[id];if(b)b.classList.remove('tutHot','tutDim','nudge');}
   $('#tutPanel').classList.remove('on');
   const p=$('#tutSay');if(p)p.classList.remove('shake');
 }
@@ -12595,22 +12813,63 @@ function tutFinish(){
   TUT.on=false;G.phase='idle';
   tutClear();hideTags();
   $('#pauseBtn').classList.add('off');
+  const rank=TUT.mode==='rank';
+  const sub=$('#tutSub');
+  if(sub)sub.textContent=TUT.mode==='q6'?'五 口 气 已 识 · 一 命 见 生 死'
+    :TUT.mode==='inf'?'七 钮 已 识 · 去 会 一 会 暗 影'
+    :'七 招 已 识 · 调 顺 了 再 上 江';
+  /* 课后两张卡本是排位的（调键、看榜）；娱乐局不上榜，只留调键，课堂号改成第六课 */
+  $('#tutTune').classList.toggle('one',!rank);
+  $('#tutCardBoard').style.display=rank?'':'none';
+  $('#tutKeysNo').textContent=rank?'第 八 课 · 调 键':'第 六 课 · 调 键';
+  /* 调键那段随局制换口：无限局只有七颗，也没有吸气可放 */
+  const kpos=$('#tutKeysPos'),ktip=$('#tutKeysTip');
+  if(kpos)kpos.innerHTML=TUT.mode==='inf'
+    ? '默认 <b class="keys">A S D F G H</b> 七颗，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。'
+    : '默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。';
+  if(ktip)ktip.innerHTML=TUT.mode==='inf'
+    ? '诀窍：<b>攻击、防御</b> 放拇指放松时的落点，<b>安、闪、吸血</b> 可稍远；两颗加强钮别与主键挤在一处。'
+    : '诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。';
+  $('#tutBack').textContent=TUT.from==='fun'?'返 回 择 局':'返 回 首 屏';
+  $('#tutPlay').textContent=TUT.mode==='q6'?'开 始 五 气 对 决'
+    :TUT.mode==='inf'?'开 始 无 限 战 争':'开 始 对 战';
+  document.body.classList.add('tutend');
   $('#tutEnd').classList.remove('off');
 }
 function tutExit(){
+  document.body.classList.remove('tutend');
   TUT.on=false;G.phase='idle';G.me.sel=null;
   EPOCH++;   /* 正在演的对招整段中止，不在首屏后暗跑 */
   tutClear();hideTags();
   $('#pauseBtn').classList.add('off');
   $('#tutEnd').classList.add('off');
-  $('#startScr').classList.remove('off','leaving');
+  /* 从哪张择局图进来的，就退回哪一屏 */
+  MODE='rank';syncKeyNames();
+  if(TUT.from==='fun'){closeFunStart();}
+  else{$('#startScr').classList.remove('off','leaving');}
 }
-function startTutorial(tries){
+/* 教学从娱乐择局进来的，退出时把择局幕重新摆出来 */
+function closeFunStart(){
+  const sc=$('#funScr');
+  $('#startScr').classList.add('off','leaving');
+  if(sc){sc.classList.remove('off');drawFunArt();}
+}
+function startTutorial(mode,from,tries){
+  /* 首屏那枚「新手教程」直接当点击回调传进来，参数是事件对象 */
+  if(typeof mode!=='string'){mode='rank';from='start';tries=0;}
+  if(!TUT_STEPS[mode])mode='rank';
   /* 开局动画还没走完时再等一拍，别把教程丢掉 */
-  if(G.busy){if((tries|0)<24)setTimeout(()=>startTutorial((tries|0)+1),90);return;}
+  if(G.busy){if((tries|0)<24)setTimeout(()=>startTutorial(mode,from,(tries|0)+1),90);return;}
+  MODE=mode;syncKeyNames();
+  TUT.mode=mode;TUT.from=(from==='fun')?'fun':'start';TUT.steps=TUT_STEPS[mode];
   TUT.on=true;TUT.step=0;
   $('#tutEnd').classList.add('off');
   sheet.classList.remove('on');
+  if(TUT.from==='fun'){
+    if(!PROF.cur)PROF.cur='无名客';
+    renderName();
+  }
+  $('#funScr').classList.add('off');
   startGame();
 }
 
@@ -12632,7 +12891,7 @@ async function startGameInner(){
   PFR.n=0;PFR.acc=0;PFR.last=0;              /* 量帧从开局重新算 */
   /* 任何入口进新局，都先把暂停态彻底摘掉 */
   PAUSED=false;EDIT=false;DRAG=null;
-  document.body.classList.remove('paused','editing');
+  document.body.classList.remove('paused','editing','tutend');
   fanMe.classList.remove('editing');
   for(const id of ORDER){btnMe[id].classList.remove('picked','dragging');}
   $('#setScr').classList.add('off');
@@ -12678,8 +12937,8 @@ function resetMatch(){
   G.round=1;
   const hpMax=(MODE==='q6')?Q6_HP:1;
   G.hpMax=hpMax;
-  G.me={qi:0,hp:hpMax,banned:new Set(),anUsed:false,shUsed:false,sel:null};
-  G.ai={qi:0,hp:hpMax,banned:new Set(),anUsed:false,shUsed:false};
+  G.me={qi:0,hp:hpMax,hpMax:hpMax,atkUp:0,defUp:0,banned:new Set(),anUsed:false,shUsed:false,sel:null};
+  G.ai={qi:0,hp:hpMax,hpMax:hpMax,atkUp:0,defUp:0,banned:new Set(),anUsed:false,shUsed:false};
   /* 娱乐局：五气各起手五口气、吸气照常（但封顶五口）；无限局气不竭，靠每回合补满 */
   if(MODE==='q6'){
     G.me.qi=Q6_START;G.ai.qi=Q6_START;
@@ -12696,7 +12955,7 @@ function resetMatch(){
   F.me.trail.length=0;F.ai.trail.length=0;
   GOLDBODY.me=0;GOLDBODY.ai=0;
   playAnim('me','idle',1);playAnim('ai','idle',1);
-  renderHud();renderFans();
+  syncKeyNames();layoutFans();renderHud();renderFans();
 }
 function startRound(){
   /* 每过八回合，八招形态整套换新 */
@@ -12750,12 +13009,15 @@ function tick(t){
   G.rafId=requestAnimationFrame(tick);
 }
 function defaultMove(){
+  if(MODE==='inf')return'fy';
   if(!G.me.banned.has('xi'))return'xi';
   if(!G.me.banned.has('fy'))return'fy';
   return null;
 }
 function pick(id){
   if(PAUSED||EDIT)return;
+  /* 本局没有这一钮（无限战争的七钮与排位的八招不是同一套） */
+  if(id&&!modelHas(id))return;
   /* 开局墨帘还没收完（init，约一秒）时拍的键先记着，等本回合开选再兑现；
      急性子的第一拍不该掉在地上 */
   if(G.phase==='init'){PREPICK=id;return;}
@@ -12855,10 +13117,10 @@ async function resolveRound(){
   if(TUT.on)$('#tutPanel').classList.remove('on');
   cdEl.classList.add('off');setPhase('定 招');
   {const _c=cdEl.parentNode;if(_c)_c.classList.add('off');}
-  const legal=(st,id)=>!!(id&&MOVES[id]&&!st.banned.has(id)&&!spentOf(st,id)&&st.qi>=MOVES[id].cost);
+  const legal=(st,id)=>!!(id&&MOVES[id]&&modelHas(id)&&!st.banned.has(id)&&!spentOf(st,id)&&st.qi>=MOVES[id].cost);
   let a=G.me.sel||defaultMove(),b=G.aiPlan;
   if(!legal(G.me,a))a=defaultMove();
-  if(!legal(G.ai,b))b=G.ai.banned.has('xi')?(G.ai.banned.has('fy')?null:'fy'):'xi';
+  if(!legal(G.ai,b))b=(MODE==='inf')?'fy':(G.ai.banned.has('xi')?(G.ai.banned.has('fy')?null:'fy'):'xi');
   const fMe={},fAi={};
   if(a)fMe[a]=formFor('me',a);
   if(b)fAi[b]=formFor('ai',b);
@@ -12906,6 +13168,13 @@ async function resolveRound(){
   /* 吸气：光起，不参与碰撞。被安免掉时这口气照得，动作也照做，只是往后封住 */
   if(a==='xi'){playAnim('me','gather',820);fxPetal('me',fMe.xi);}
   if(b==='xi'){playAnim('ai','gather',820);fxPetal('ai',fAi.xi);}
+  /* 无限战争的三记「养」：吸血、防御加强、攻击加强，都不出招，只是当回合沉住气 */
+  if(a==='vi'){playAnim('me','gather',820);fxPetal('me',fMe.vi);}
+  if(b==='vi'){playAnim('ai','gather',820);fxPetal('ai',fAi.vi);}
+  if(a==='dn'){playAnim('me','block',760);fxDust(anchor('me').x,-anchor('me').dir,7);}
+  if(b==='dn'){playAnim('ai','block',760);fxDust(anchor('ai').x,-anchor('ai').dir,7);}
+  if(a==='at'){playAnim('me','gather',760);}
+  if(b==='at'){playAnim('ai','gather',760);}
   /* 防御 / 反弹：物件常驻，等弹道来撞 */
   /* 防御各形自有其手：火墙吐火、土盾插地、水盾翻水、风障推风、金钟罩接钟、盾提盾 */
   const defAnim=f=>f==='火墙'?'breath':(f==='土盾'?'cast':(f==='水盾'?'waterUp'
@@ -12923,7 +13192,8 @@ async function resolveRound(){
                  :(f==='回旋踢'?'block':'portal')));
   if(a==='ft'){playAnim('me',ftAnim(fMe.ft),950);holds.me=holdPortal('me',fMe.ft);}
   if(b==='ft'){playAnim('ai',ftAnim(fAi.ft),950);holds.ai=holdPortal('ai',fAi.ft);}
-  const support=(a==='xi'||a==='fy'||a==='ft'||b==='xi'||b==='fy'||b==='ft');
+  const INFUTIL=id=>id==='vi'||id==='dn'||id==='at';
+  const support=(a==='xi'||a==='fy'||a==='ft'||b==='xi'||b==='fy'||b==='ft'||INFUTIL(a)||INFUTIL(b));
   if(support)await w(190);
 
   /* ---------- 闪：身法先动。人退半步，原地留一道墨形 ---------- */
@@ -13758,6 +14028,20 @@ async function resolveRound(){
   if(b==='an')G.ai.anUsed=true;
   if(a==='sh')G.me.shUsed=true;
   if(b==='sh')G.ai.shUsed=true;
+  /* 无限战争：吸血涨命、两记加强攒格；攻击/防御一旦出手，各自归回一格 */
+  if(MODE==='inf'){
+    if(a==='vi'){G.me.hpMax+=1;G.me.hp=Math.min(G.me.hpMax,G.me.hp+1);floatWord('吸 血 · 命 '+G.me.hpMax);}
+    if(b==='vi'){G.ai.hpMax+=1;G.ai.hp=Math.min(G.ai.hpMax,G.ai.hp+1);floatWord('暗 影 吸 血');}
+    if(a==='at'){G.me.atkUp+=1;floatWord('蓄 锋 · '+G.me.atkUp);}
+    if(b==='at'){G.ai.atkUp+=1;floatWord('暗 影 蓄 锋');}
+    if(a==='dn'){G.me.defUp+=1;floatWord('固 垒 · '+G.me.defUp);}
+    if(b==='dn'){G.ai.defUp+=1;floatWord('暗 影 固 垒');}
+    if(a==='sg'&&G.me.atkUp)G.me.atkUp=0;
+    if(b==='sg'&&G.ai.atkUp)G.ai.atkUp=0;
+    if(a==='fy'&&G.me.defUp)G.me.defUp=0;
+    if(b==='fy'&&G.ai.defUp)G.ai.defUp=0;
+    renderHud();
+  }
 
   if(r.toA>0&&!slain.me){
     if(b!=='hg'){fxRedFlash();fxInkBurst('me');}   /* 必杀技不打红杠，交给它自身的收人特效 */
@@ -13801,6 +14085,11 @@ async function resolveRound(){
   if(TUT.on){
     TUT.step++;
     if(TUT.step>=TUT.steps.length){await w(140);tutFinish();return;}
+  }
+  /* 无限战争：局总有尽时。四十合两不相犯，江心便把两边一并收去，判和 */
+  if(MODE==='inf'&&G.round>=40){
+    G.phase='over';floatWord('四 十 合 不 決 · 江 心 收 場');await w(760);
+    endGame('even');return;
   }
   G.round++;await w(70);startRound();
 }
@@ -14079,7 +14368,7 @@ window.addEventListener('pagehide',()=>{autoPauseIfPlaying();});
 function backHome(){
   EPOCH++;
   PAUSED=false;EDIT=false;DRAG=null;TUT.on=false;G.phase='idle';PREPICK=null;
-  document.body.classList.remove('paused','editing');
+  document.body.classList.remove('paused','editing','tutend');
   fanMe.classList.remove('editing');
   cancelAnimationFrame(G.rafId);
   $('#pauseScr').classList.add('off');
@@ -14869,9 +15158,19 @@ $('#logDone').addEventListener('click',()=>{$('#logScr').classList.add('off');})
 $('#logScr').addEventListener('click',e=>{if(e.target.id==='logScr')$('#logScr').classList.add('off');});
 $('#rulesBtn1').addEventListener('click',openSheet);
 /* 新手教程 */
-$('#tutBtn').addEventListener('click',startTutorial);
+$('#tutBtn').addEventListener('click',()=>startTutorial('rank','start'));
 $('#tutQuit').addEventListener('click',tutExit);
-$('#tutPlay').addEventListener('click',()=>{MODE='rank';TUT.on=false;tutClear();startGame();});
+$('#tutPlay').addEventListener('click',()=>{
+  const m=TUT.mode||'rank';
+  MODE=m;syncKeyNames();TUT.on=false;tutClear();$('#tutEnd').classList.add('off');startGame();
+});
+/* 择局图底下那两枚「新手教程」：只教本局，别落在卡片那一下上 */
+for(const [id,kind] of [['tutQ6','q6'],['tutInf','inf']]){
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('click',e=>{e.stopPropagation();
+    if(window.SFX&&SFX.tap)SFX.tap();
+    startTutorial(kind,'fun');});
+}
 /* 第八课「去调键」：从教程结束幕直接进设置，改完退回这一屏，别把人丢在首页 */
 if($('#tutKeys'))$('#tutKeys').addEventListener('click',()=>{
   $('#tutEnd').classList.add('off');
@@ -14904,6 +15203,8 @@ window.addEventListener('keydown',e=>{
   const tg=e.target;
   if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
   const map={a:'fy',s:'xi',d:'sg',f:'ft',g:'an',h:'hp',j:'hg',k:'sh'};
+  /* 无限战争：S 吸血 / F 防强 / H 攻强 顶上原本那三枚的位置 */
+  if(MODE==='inf'){map.s='vi';map.f='dn';map.h='at';map.j='';}
   const id=map[e.key.toLowerCase()];
   if(id)pick(id);
 });
