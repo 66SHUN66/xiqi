@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.26</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.27</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三足鼎立教程第五张卡（反弹那张）换成一句话：如果<b>两个人都打你</b>的话，那很可惜，<b>反弹不会生效</b>。规则一行没动，演示照旧两人一起打你。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.26</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>三足鼎立教程第四张卡换成一句话：当你在打一个人的时候，小心<b>另一个人偷袭你</b>，<b>普攻只能照顾一个人</b>哦！而且<b>不能转向</b>，所以请<b>锁定好你的敌人</b>！同时这一步的演示改成<b>两人一起冲你来</b>（原先第二位的刀是打同伙的），课上才看得见偷袭。规则、结算、AI 一行没动。</li>
       </ul>
@@ -4775,7 +4779,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.26';
+const VERSION='2.12.27';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16809,7 +16813,7 @@ const TUT_STEPS={
   {pick:'sg',ai:'xi',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
    say:'当你在打一个人的时候，小心<b>另一个人偷袭你</b>，<b>普攻只能照顾一个人</b>哦！而且<b>不能转向</b>，所以请<b>锁定好你的敌人</b>！'},
   {pick:'ft',ai:'hg',meAi:'sg',me:1,aiQ:3,tgt:'me',f1t:'pl',f2t:'pl',
-   say:'这一合两人都打你（1 格 + 2 格）。你按 <b>反弹</b>——<b>反弹不成立</b>：它只认<b>唯一的一击</b>，两个人同时打过来时，反弹不生效，<b>3 格照落</b>。<br>只有一个人打你时，那一记才原样送回他脸上。'},
+   say:'如果<b>两个人都打你</b>的话，那很可惜，<b>反弹不会生效</b>，别问我为什么......'},
   {pick:'an',ai:'hg',meAi:'sd',me:2,aiQ:5,tgt:'me',f1t:'pl',f2t:'pl',
    say:'用 <b>安</b>（2 气）：这一合来招<b>尽免</b>，而且<b>谁打你就封谁的招</b>——两记都撞在安上，两家的那一手一起作废（看顶栏朱记）。<br>你倒下了还能选 <b>继续观战</b>，把两位暗影的结局看完。'}
   ]
