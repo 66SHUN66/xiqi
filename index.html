@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.9.5</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.9.6</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>「游戏规则」里那两段改成白话：<b>操作说明</b>——每回合你有 2 秒的时间出招，按下即可（合数多了会收紧到 1.5 秒；三足鼎立固定 5 秒）；<b>生命与气</b>——排位模式下，默认初始 1 格生命、0 口气；命中即死，气无上限、不可透支。</li>
+      </ul>
+      <div class="logrow"><b>v2.9.5</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>「推荐」那一页的小题由「同门之作」改成<b>佳作推荐</b>，底下那段小传收成一句：<b>《火柴人决斗》————让你回到2018年的夏天</b>。图与入口照旧。</li>
       </ul>
@@ -2207,8 +2211,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
 
   <div class="sheet" id="sheet">
     <h3>底层规则 <span>点此收起</span></h3>
-    <p><b>操作</b>　按下即出招，不必等窗口走完。时限逐回合收紧：首回合 2.0 秒，此后每回合少 0.1 秒，到 1.5 秒封底；环走满未按默认「吸气」（吸气被封则退「防御」）。顶栏墨钮「‖」暂停，Esc 同效。</p>
-    <p><b>生命与气</b>　各 1 格生命，命中即死；初始 0 气，气无上限、不可透支。</p>
+    <p><b>操作说明</b>　每回合你有 2 秒的时间出招，按下即可（合数多了会收紧到 1.5 秒；三足鼎立固定 5 秒）。</p>
+    <p><b>生命与气</b>　排位模式下，默认初始 1 格生命、0 口气；命中即死，气无上限、不可透支。</p>
     <p class="keyCap">键样　圆内为招名，圆底金点即气耗（0 气无点）。</p>
     <div class="mvNote"><span class="mk"><b>吸气</b></span><p>0 气 · 气 +1，无伤害。形：莲华 / 圆辉 / 紫阵 / 星屑 / 篆轮。</p></div>
     <div class="mvNote"><span class="mk"><b>普攻</b><i><s></s></i></span><p>1 气 · 1 格伤害。形：火球 / 冰锥 / 手里剑 / 墨鸦 / 花镖。</p></div>
@@ -3793,7 +3797,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.9.5';
+const VERSION='2.9.6';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
