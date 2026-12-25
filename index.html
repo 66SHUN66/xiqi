@@ -1569,7 +1569,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.9.9</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.10.0</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>教程末尾「调键」那张卡改成一句：<b>点击按钮去调节成自己喜欢的键位吧！</b></li>
+        <li>原来那段「默认 A S D F G H J K 排成两排……大小用滑杆调」与底下「诀窍：吸气、防御、普攻 放拇指放松时的落点……」一并撤下；「去 调 键」那颗钮照旧。</li>
+      </ul>
+      <div class="logrow"><b>v2.9.9</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>排位新手教程第二步（普攻）换成白话：<b>当你有大于等于 1 格气的时候，你就可以使用普攻啦。消耗一口气，打出一格伤害。是最便宜的攻击哦！</b></li>
       </ul>
@@ -2108,8 +2113,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="end-tune" id="tutTune">
       <div class="tuneCard" id="tutCardKeys">
         <h4 id="tutKeysNo">第 八 课 · 调 键</h4>
-        <p id="tutKeysPos">默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。</p>
-        <p id="tutKeysTip">诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。</p>
+        <p id="tutKeysPos">点击按钮去调节成自己喜欢的键位吧！</p>
         <div class="tb"><button class="btn ghost" id="tutKeys">去 调 键</button></div>
       </div>
       <div class="tuneCard" id="tutCardBoard">
@@ -3806,7 +3810,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.9.9';
+const VERSION='2.10.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -14924,17 +14928,9 @@ function tutFinish(){
   $('#tutCardBoard').style.display=rank?'':'none';
   $('#tutKeysNo').textContent=rank?'第 八 课 · 调 键':'第 六 课 · 调 键';
   /* 调键那段随局制换口：无限局只有七颗，也没有吸气可放 */
-  const kpos=$('#tutKeysPos'),ktip=$('#tutKeysTip');
-  if(kpos)kpos.innerHTML=TUT.mode==='inf'
-    ? '默认 <b class="keys">A S D F G H</b> 七颗，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。'
-    : (TUT.mode==='tri'
-      ? '默认 <b class="keys">A S D F G H J K</b> 八颗，另添 <b class="keys">Q E</b> 两颗（大防 / 双刀）。未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。'
-      : '默认 <b class="keys">A S D F G H J K</b> 排成两排，未必合你的手。进 <b>设置 → 按 键</b>，点中一键直接拖到顺手处，<b>大小</b> 用滑杆调。');
-  if(ktip)ktip.innerHTML=TUT.mode==='inf'
-    ? '诀窍：<b>攻击、防御</b> 放拇指放松时的落点，<b>安、闪、吸血</b> 可稍远；两颗加强钮别与主键挤在一处。'
-    : (TUT.mode==='tri'
-      ? '诀窍：<b>吸气、普攻、大防</b> 放拇指放松时的落点，<b>双刀</b> 可稍远；右手主攻、左手主守最快。'
-      : '诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。');
+  /* 调键卡只留一句：点下面那颗钮自己去摆 */
+  const kpos=$('#tutKeysPos');
+  if(kpos)kpos.textContent='点击按钮去调节成自己喜欢的键位吧！';
   $('#tutBack').textContent=TUT.from==='fun'?'返 回 择 局':'返 回 首 屏';
   $('#tutPlay').textContent=TUT.mode==='q6'?'开 始 五 气 对 决'
     :TUT.mode==='inf'?'开 始 无 限 乱 斗'
