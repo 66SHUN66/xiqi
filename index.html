@@ -1569,7 +1569,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.7</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.8</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>五气对决 · 无限乱斗 · 三足鼎立各有一张自己的表</b>：不再共用一套脾气，每局只算本局的事——五气看气与安，无限看还剩几刀、他这一刀收不收得掉我，三足看另外两个人这一合各自劈不劈得过来。</li>
+        <li>每一手先算清<b>你这一合真按得出什么</b>：气够不够、封了哪几手、安与闪还剩几次、发育到哪一格。你劈不出来，盾、门、闪、安、大防<b>一概不进表</b>——连「失手随手抽一张」也抽不到防守，不再白立一面墙给你看。</li>
+        <li>反过来也算：你这一记收得掉我，它就先把安与闪压上去；收不掉，它就去抢刀、攒珠、养气。</li>
+        <li><b>绝不看你这回合按了什么</b>：定招在双方按键之前就做完了。同一局面、同一串随机数下，把你的出手换成任何一招，它的分布逐项一模一样（已逐项核对）。</li>
+        <li>排位与正常对战的表与判定<b>一行未动</b>（同一串随机数下新旧逐项相同）；结算、气、次数与时长也未改。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.7</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>把画面里几处<b>会忽然发白的地方</b>一起压暗：受击那一下的白叠层、收招的白盘、入体的金光、光矛的芯、神珠的高光，全按「浅纸上不许压白」重新定档；整屏红闪也压了一档、缩到三成秒。</li>
         <li><b>三足鼎立</b>的竹林广场原来比别局亮一档，切进去像忽然见白：天光、三道竹隙光柱、石板底色与石缝受光一起降下来，石头仍是一块块分得开。</li>
@@ -3835,6 +3843,37 @@ const wpick=list=>{
    现在只剩一处用处：stale 那一栏的失手率，暗影偶尔按错一手，
    把它的胜率压在五五之间。
    ============================================================ */
+/* ---------------- 这一合「对面真拿得出什么」 ----------------
+   只看公开信息：气、封禁、安与闪还剩几次、发育到哪一格。
+   绝不读对手这一回合按了什么——本函数在双方都定招之前跑，读不到也不该读。 */
+function reachSet(st,mode){
+  if(!st)return [];
+  if(mode==='inf')return infHands(st);
+  if(mode==='ult')return ultHands(st);
+  if(mode==='tri'){
+    return ['xi','fy','sg','ft','an','sh','hp','hg','sd','df'].filter(id=>{
+      const m=MOVES[id];
+      if(!m)return false;
+      if(st.banned&&st.banned.has(id))return false;
+      if(id==='an'&&st.anUsed)return false;
+      if(id==='sh'&&st.shUsed)return false;
+      return (st.qi|0)>=(m.cost||0);
+    });
+  }
+  return legalOf(st);
+}
+function reachInfo(st,mode,myHp){
+  const ids=reachSet(st,mode),M=id=>MOVES[id]||{};
+  const atk=ids.filter(id=>(M(id).dmg||0)>0);
+  let mx=0,pi=false,br=false,ao=false;
+  for(const id of atk){const m=M(id);mx=Math.max(mx,m.dmg||0);if(m.pierce)pi=true;if(m.breakRef)br=true;if(m.aoe)ao=true;}
+  let shield=0;
+  for(const id of ids)shield=Math.max(shield,M(id).block||0);
+  return {ids,qi:(st.qi|0),atk:atk.length>0,atkIds:atk,max:mx,pierce:pi,breakRef:br,aoe:ao,
+    shield,an:ids.indexOf('an')>=0,sh:ids.indexOf('sh')>=0,
+    ref:ids.some(id=>M(id).reflect),canXi:ids.indexOf('xi')>=0,
+    canKill:(myHp|0)>0&&mx>=(myHp|0)};
+}
 const AIP={slip:{q6:.18,inf:.34,tri:.20,ult:.20},
   flat:{q6:1.0,inf:0.55,tri:1.0,ult:1.0}};
 function aiTbl(list,mode){
@@ -3854,37 +3893,68 @@ function aiTbl(list,mode){
    别把自己的轰喂给对手的安，别让对手的轰落在身上。这四件事编成一张表。 */
 function aiChooseQ6(){
   const A=G.ai,B=aiReadBoard();
-  const mq=B.me.qi|0,q=A.qi|0;
+  const q=A.qi|0;
   if(G.round===1&&q===0&&!A.banned.has('xi'))return 'xi';   /* 第一步：先吸一口，这一手不定骰子 */
   const can=id=>B.myCands.indexOf(id)>=0;
+  const F=reachInfo(G.me,'q6',A.hp);                      /* 他这一合真按得出什么 */
   const t=[],put=(id,v)=>{if(can(id)&&v>0)t.push([id,v]);};
-  put('an',(B.foeHgReady?2.9:1.1)*(G.round===1?1.5:1));   /* 他随时能轰：先把那把两格刀摘了 */
-  put('hg',B.foeAnReady?.9:(mq>=1?2.6:1.6));              /* 他捏着安：这一刀送过去是白送 */
-  put('sh',B.foeHgReady?2.4:.55);                         /* 闪：他要轰了才值钱 */
-  put('fy',1.3+(B.foeHgReady?1.5:0)+(mq>=2?.4:0));        /* 立墙：他越能打，墙越实在 */
-  put('hp',B.foeAnReady?1.7:.5);                          /* 横劈专穿安 */
-  put('ft',B.foeHgReady?.9:.25);                          /* 他不轰时反弹是空放 */
-  put('sg',B.foeCanHit?1.0:.5);
-  put('xi',q<2?2.2:(q<3?1.0:.45));
+  if(!F.atk){
+    /* 他这一合一发伤害也打不出（气不够、刀自己用光或被封）：盾、闪、安全是空放。
+       这一手只做两件事——攒气，把刀架到他脖子上。 */
+    put('xi',q<3?3.6:1.2);
+    put('hg',F.an?.9:(q>=3?2.8:0));                       /* 他捏着安：这一刀等摘了安再落 */
+    put('hp',F.an?2.2:1.3);                               /* 横劈专穿安 */
+    put('sg',1.2);
+    put('an',F.qi>=2?1.0:0);                              /* 他气还在涨：先把最贵的那把刀摘下来 */
+    return aiTbl(t,'q6')||(B.myCands[0]||null);
+  }
+  /* 他能出刀：一格血的局，这一刀落到身上就完事，所以挡、闪、安这一手都值钱 */
+  const big=F.max>=2;                                     /* 他手上最重那把是两格的轰 */
+  put('an',F.pierce?1.6:2.8);                             /* 免这一记，还把那把刀永封 */
+  put('sh',2.6);                                          /* 闪：不论他几格，这一合一概落空 */
+  put('fy',big?1.6:2.4);                                  /* 一层墙就挡住一格刀；两格的挡不住 */
+  put('ft',(big||F.pierce)?.15:1.3);                      /* 他只一格刀时才反得回去 */
+  put('hg',F.an?.7:(q>=3?2.4:0));                         /* 他捏着安：这一刀送过去是白送 */
+  put('hp',F.an?1.9:1.2);
+  put('sg',1.0);
+  put('xi',q<2?1.5:.7);                                   /* 快没气了：这一手也补一口气 */
   return aiTbl(t,'q6')||(B.myCands[0]||null);
 }
 /* 无限乱斗：这一局说到底是一道除法——我还差几刀收他、他还差几刀收我。 */
 function aiChooseInf(){
   const A=G.ai,M=G.me;
   if(!infHands(A).length)return null;                       /* 四钮一并都拿不出：空过 */
-  const myDmg=A.hgDmg||INF_DMG, foeDmg=M.hgDmg||INF_DMG, heal=A.huiHeal||INF_HEAL;
-  const myHits=Math.ceil((M.hp||1)/Math.max(1,myDmg));
-  const foeHits=Math.ceil((A.hp||1)/Math.max(1,foeDmg));
   const canAn=!A.banned.has('an')&&(A.anLeft|0)>0;
   const canSh=!A.banned.has('sh')&&(A.shLeft|0)>0;
   const canHeal=!A.banned.has('hui')&&(A.huiHeal|0)>0;
+  const myDmg=A.hgDmg||INF_DMG, foeDmg=M.hgDmg||INF_DMG, heal=A.huiHeal||INF_HEAL;
+  const myHits=Math.ceil((M.hp||1)/Math.max(1,myDmg));       /* 我还差几刀收他 */
+  const foeHits=Math.ceil((A.hp||1)/Math.max(1,foeDmg));     /* 他还差几刀收我 */
+  /* 他这一合按得动什么：四钮里轰还在不在、安与闪还剩没剩 */
+  const F=reachInfo(M,'inf',A.hp);
+  const lethal=F.atk&&foeDmg>=(A.hp|0);                      /* 他这一记就能把我收掉 */
   const hh=G.history.slice(-3);let nHui=0;for(const k of hh)if(k==='hui')nHui++;
   const nearZhu=((A.zhu|0)-(M.zhu|0))>=ZHU_LEAD-1;           /* 再一颗就成事：这一颗之前不能倒 */
   const t=[],put=(k,v)=>{if(v>0)t.push([k,v]);};
-  put('hg',(myHits<=1?2.2:1.0)*(myHits<foeHits?1.35:1)*(foeHits<=1?.4:1));
-  put('hui',canHeal?(.45+(heal<foeDmg?.9:0)+(foeHits<=2?.6:0)+(nearZhu?.5:0)):0);
-  put('an',canAn?((foeHits<=1?1.8:.5)+(nHui>=2?1.1:0)+(nearZhu?.3:0)):0);
-  put('sh',canSh?((foeHits<=1?1.7:.45)+(nearZhu?.25:0)):0);
+  if(!F.atk){
+    /* 他的轰被封着：这一合谁也劈不到我，安与闪一律空放，先长个子、攒珠子 */
+    put('hg',1.9+(myHits<=1?1.5:0));
+    put('hui',canHeal?(heal<foeDmg?1.1:.6):0);
+    /* 安与闪一律不进表：留着一点份，失手抽签也会抽成空放 */
+  }else if(lethal){
+    /* 他一记就能收我：先保命，再谈收他 */
+    put('an',canAn?2.9:0);                                   /* 免这一记，还把他的轰永封 */
+    put('sh',canSh?2.5:0);
+    put('hui',canHeal?((A.hp|0)+heal>foeDmg?2.2:.25):0);     /* 回得过来才回，回不过来是拖 */
+    put('hg',myHits<=1?2.0:.5);
+  }else{
+    /* 他这一记收不了我：抢刀。手上还捏着安与闪时，我这一刀本来就难落 */
+    put('hg',(myHits<=1?3.2:1.1)*(myHits<foeHits?1.3:1)*(F.an?.5:1)*(F.sh?.7:1));
+    put('hui',canHeal?((heal<foeDmg&&(A.hp|0)<foeDmg*2)?.9:.35):0);
+    put('an',canAn?((foeHits<=1?.9:.35)+(nHui>=2?.35:0)):0); /* 他下一刀就收我时才燃 */
+    put('sh',canSh?(foeHits<=1?.8:.3):0);
+  }
+  if(nearZhu){put('hui',.9);put('an',.5);put('sh',.4);}
   return aiTbl(t,'inf')||'hg';
 }
 /* 终极战争：一格血，谁的刀落到身上谁就倒——所以唯一的根据是「对面这一合
@@ -4359,7 +4429,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.7';
+const VERSION='2.12.8';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -17320,21 +17390,35 @@ function triAiTargetFor(self){
 }
 function triAiMove(self){
   const st=G[self];
-  const can=id=>!st.banned.has(id)&&!(id==='an'&&st.anUsed)&&!(id==='sh'&&st.shUsed)&&st.qi>=MOVES[id].cost;
-  const tgt=triAiTargetFor(self);
+  const mine=reachSet(st,'tri');
+  const can=id=>mine.indexOf(id)>=0;
+  const tgt=triAiTargetFor(self);                            /* 挑靶照旧绝对随机 */
   const tHp=tgt==='pl'?G.pl.hp:(tgt?G[tgt].hp:9);
-  const near=tHp<=2, edge=st.hp<=1;
+  /* 另外两位这一合各自真按得出什么：只读气、封禁、安与闪用没用 */
+  const others=['pl','me','ai'].filter(k=>k!==self&&(k==='pl'?G.pl.hp>0:G[k].hp>0));
+  const reach=others.map(k=>reachInfo(k==='pl'?G.pl:G[k],'tri',st.hp));
+  const nAtk=reach.filter(r=>r.atk).length;                   /* 有几个人这一合真劈得过来 */
+  const anyAn=reach.some(r=>r.an);
+  const near=tHp<=1;
   const t=[],put=(id,v)=>{if(can(id)&&v>0)t.push([id,v]);};
-  /* 一格血的三人局：双刀一记能收两个人，大防一格挡两格，这两样比贪气实在 */
-  put('sg',near?3.0:1.2);
-  put('hg',near?2.8:1.2);
-  put('sd',2.6);
-  put('xi',(st.qi<2)?2.4:1.0);
-  put('fy',1.2);
-  put('df',edge?2.6:.9);
-  put('hp',1.0);put('ft',.9);
-  put('an',edge?1.2:.5);
-  put('sh',edge?.9:.5);
+  if(!nAtk){
+    /* 谁这一合都劈不出来：大防、安、闪全是空放，先把气养起来、把双刀架上 */
+    put('xi',st.qi<2?3.4:1.2);
+    put('sd',2.4);put('hg',1.6);put('sg',1.2);
+    /* 大防、安、闪同样不进表：失手也不该空放 */
+  }else{
+    /* 一格血的三人局：谁先挨上谁就出局，所以挡与闪这一手都值钱；
+       双刀一记捅两个，顺带把劈得动我的人一起带走 */
+    put('sd',near?3.0:2.2);
+    put('hg',near?2.6:1.4);
+    put('df',2.4);                                            /* 大防挡两格 */
+    put('an',2.0);                                            /* 免一记，还封住他那把刀 */
+    put('sh',1.9);
+    put('hp',anyAn?1.6:.9);                                   /* 有人捏着安：横劈专穿 */
+    put('fy',1.0);
+    put('ft',nAtk===1?1.1:.3);                                /* 只一个人劈得过来时反弹才回得去 */
+    put('xi',st.qi<2?1.6:.6);
+  }
   return aiTbl(t,'tri')||'fy';
 }
 function triPlanFor(self){
