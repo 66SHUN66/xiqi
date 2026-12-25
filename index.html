@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.25</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.26</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>三足鼎立教程第四张卡换成一句话：当你在打一个人的时候，小心<b>另一个人偷袭你</b>，<b>普攻只能照顾一个人</b>哦！而且<b>不能转向</b>，所以请<b>锁定好你的敌人</b>！同时这一步的演示改成<b>两人一起冲你来</b>（原先第二位的刀是打同伙的），课上才看得见偷袭。规则、结算、AI 一行没动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.25</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>把<b>红色五角星</b>收归<b>无限乱斗</b>：三足鼎立与终极战争原先在名字旁挂的也是红星，现在改画<b>朱砂命格</b>——亮着一颗即还有血、褪成空环即出局；三足底签「我」旁那颗也一并换成同款朱砂。排位与五气本来就不挂星，照旧。只动显示，判定与结算未改。</li>
       </ul>
@@ -4771,7 +4775,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.25';
+const VERSION='2.12.26';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16802,8 +16806,8 @@ const TUT_STEPS={
    say:'如果<b>两个人都是冲你来的</b>，那么你只能用 <b>大防</b> 了，<b>大防消耗一口气</b>，可以<b>抵挡两格伤害</b>！'},
   {pick:'sd',ai:'fy',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'xi',f2t:'xi',
    say:'想要<b>同时终结他们</b>？那就用 <b>双刀</b>，消耗<b>两口气</b>，让他们每人受<b>一格伤害</b>！'},
-  {pick:'sg',ai:'xi',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'me',
-   say:'<b>两记对着出手，会半途相抵</b>：你打 <b>大师没吃药</b>，他也正打你——两记撞在一处，<b>谁都不掉血</b>。<br>可相抵只管你们俩这一对：此时若 <b>金色年华</b> 也朝你来一记，那一记<b>照落</b>，一格血当场就没了。'},
+  {pick:'sg',ai:'xi',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
+   say:'当你在打一个人的时候，小心<b>另一个人偷袭你</b>，<b>普攻只能照顾一个人</b>哦！而且<b>不能转向</b>，所以请<b>锁定好你的敌人</b>！'},
   {pick:'ft',ai:'hg',meAi:'sg',me:1,aiQ:3,tgt:'me',f1t:'pl',f2t:'pl',
    say:'这一合两人都打你（1 格 + 2 格）。你按 <b>反弹</b>——<b>反弹不成立</b>：它只认<b>唯一的一击</b>，两个人同时打过来时，反弹不生效，<b>3 格照落</b>。<br>只有一个人打你时，那一记才原样送回他脸上。'},
   {pick:'an',ai:'hg',meAi:'sd',me:2,aiQ:5,tgt:'me',f1t:'pl',f2t:'pl',
