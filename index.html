@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.16</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.17</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>无限乱斗</b>教程第二张卡（回血那张）换成一句话：你也可以按<b>回血</b>，初始每次回复<b>两格</b>，因为这个模式伤害不能互相抵消，回血也是个不错的想法。注意哦血量是名字旁边的<b>红色五角星</b>！规则一行没动，只换了这段话。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.16</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>无限乱斗</b>教程第一张卡改成四句：每个人<b>初始十格血</b>；<b>无限气</b>可以使用；每个回合<b>只能按一个</b>；攻击键就只有 <b>轰</b>，初始可造成 <b>三格伤害</b>。规则一行没动，只换了这段话。</li>
       </ul>
@@ -4723,7 +4727,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.16';
+const VERSION='2.12.17';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16719,7 +16723,7 @@ const TUT_STEPS={
   {pick:'hg',ai:'hui',me:99,aiQ:99,
    say:'每个人<b>初始十格血</b>。<b>无限气</b>可以使用。每个回合<b>只能按一个</b>。攻击键就只有 <b>轰</b>，初始可造成 <b>三格伤害</b>。'},
   {pick:'hui',ai:'hg',me:99,aiQ:99,
-   say:'暗影这一记落在你身上，血掉三格。按 <b>回</b>：一记补两格，<b>血没有上限</b>，越回越多；名字旁最多挂十颗红星，十一格往上就在星后写实数。看名字底下那行字，四钮各剩多少都写在那里。'},
+   say:'你也可以按<b>回血</b>，初始每次回复<b>两格</b>，因为这个模式伤害不能互相抵消，回血也是个不错的想法。注意哦血量是名字旁边的<b>红色五角星</b>！'},
   {pick:'an',ai:'hg',me:99,aiQ:99,
    say:'对面要再落一记。按 <b>安</b>：这一记免掉，<b>还要连着作废他这一手</b>——他按了轰，也发不出来。一局只此一次，钮上写着余次。'},
   {pick:'sh',ai:'hg',me:99,aiQ:99,
