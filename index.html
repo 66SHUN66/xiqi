@@ -1569,7 +1569,16 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.2</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.3</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>终极防御</b>与<b>终极装甲</b>是两样东西，之前只是共用了一对形，看着一模一样；现在各归各形、各配两式：
+          <b>终极防御</b>（挡两格）甲式一层气罩 · 乙式两层罩壳一里一外套着；
+          <b>终极装甲</b>（挡一刀再补一刀）甲式三片甲叶自肩至腹一枚枚扣下 · 乙式甲叶合拢成一件背心式的铁甲、铆钉压缝，扣定后反手弹出一刀。</li>
+        <li><b>普通反弹</b>与<b>终极反弹</b>同理拆开：普通门甲式三道回风弧 · 乙式身前立一面铜镜，把来招照回去；
+          终极门甲式上下两扇对开的风弧 · 乙式双线门框套内框、门里三道水纹。</li>
+        <li>四招的挡格、返格、装甲补刀与 AI 一行未改；只换了画。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.2</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>设置面板、键位摆位里那一类小字统一放大：局制标签、键名 chip、滑杆名目与读数、说明句、返回 / 完成、更新日志、分享页、客服页、推荐页一并抬到看得清的字号（原来小的只有 8.5~10 像素）。</li>
         <li>字大了，侧边标签列与键位条右侧的按钮位也一并加宽，字不挤、按钮不压字。</li>
@@ -1578,8 +1587,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="logrow"><b>v2.12.1</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>娱乐模式的新招，每招都配了<b>两套特效</b>，连着用就在两式之间来回换：
-          <b>终极防御 / 终极装甲</b>（甲式身前撑起一层气罩 · 乙式三片甲叶自肩扣下）、
-          <b>普通反弹 / 终极反弹</b>（甲式三道回风弧荡出去 · 乙式身前立起门框）、
+          <b>终极防御</b> / <b>终极装甲</b> / <b>普通反弹</b> / <b>终极反弹</b>（当时一个家族共用一对形，
+          v2.12.3 已按各招拆开）、
           <b>锁</b>（甲式满身铁链挣断 · 乙式锁扣被劈开）、
           <b>开天辟地</b>（甲式一柄巨斧自天劈下 · 乙式落点补两道交叉斧痕）、
           <b>大防</b>（甲式盾 · 乙式砖墙平地垒起）、<b>双刀</b>（甲式双飞刀 · 乙式两道刀光交叉成 X）。</li>
@@ -3097,31 +3106,62 @@ const FXALT={};
 function fxAlt(k){const v=(FXALT[k]|0)?1:0;FXALT[k]=v?0:1;return v;}
 const FXI='rgba(20,17,12,.94)';
 
-/* 盾甲两式：甲式＝身前撑起一层气罩（弧壳 + 脚边气环）；乙式＝三片甲叶自肩至腹一枚枚扣下 */
+/* 盾：终极防御（挡两格）——甲式一层气罩，乙式两层罩壳套着，正好对上「挡两格」 */
 function fxShieldVar(who,id){
   const a=anchor(who),u=geo.unit(),v=fxAlt(id),tone=(who==='me')?C.gold:C.red;
   const dir=a.dir||1;
+  const a0=(dir>0?-1.15:2.0),a1=(dir>0?1.15:4.28);
+  if(id==='fy2'){
+    if(v===0){
+      addFx('aura',820,(g,p)=>{
+        const q=easeOut(clamp(p*1.25,0,1)),al=1-Math.max(0,(p-.66)/.34);
+        const cx=a.x+dir*u*.05,cy=a.y+u*.08,R=u*(.30+.14*q);
+        g.save();
+        g.globalAlpha=al*.34;
+        g.fillStyle='rgba(248,241,224,.92)';
+        g.beginPath();g.arc(cx,cy,R,a0,a1);g.arc(cx,cy,R*.72,a1,a0,true);g.closePath();g.fill();
+        g.globalAlpha=al*.80;g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.014);
+        g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
+        g.globalAlpha=al*.58;g.strokeStyle=tone;g.lineWidth=Math.max(1,u*.011);
+        g.beginPath();g.arc(cx,cy,R*.72,a0,a1);g.stroke();
+        const rr=u*(.20+.36*q);
+        g.globalAlpha=al*.40;g.strokeStyle=tone;
+        g.beginPath();g.ellipse(a.x,a.y+u*.52,rr,rr*.26,0,0,TAU);g.stroke();
+        g.restore();
+      });
+    }else{
+      /* 第二式：两层罩壳一里一外套着，中间压一道淡墨缝，脚边两环 */
+      addFx('aura',880,(g,p)=>{
+        const q=easeOut(clamp(p*1.20,0,1)),al=1-Math.max(0,(p-.70)/.30);
+        const cx=a.x+dir*u*.06,cy=a.y+u*.08,R=u*(.32+.15*q);
+        g.save();
+        g.globalAlpha=al*.32;g.fillStyle='rgba(248,241,224,.94)';
+        g.beginPath();g.arc(cx,cy,R,a0,a1);g.arc(cx,cy,R*.70,a1,a0,true);g.closePath();g.fill();
+        g.globalAlpha=al*.14;g.fillStyle=FXI;
+        g.beginPath();g.arc(cx,cy,R*.70,a0,a1);g.arc(cx,cy,R*.60,a1,a0,true);g.closePath();g.fill();
+        g.globalAlpha=al*.26;g.fillStyle='rgba(248,241,224,.94)';
+        g.beginPath();g.arc(cx,cy,R*.60,a0,a1);g.arc(cx,cy,R*.38,a1,a0,true);g.closePath();g.fill();
+        g.globalAlpha=al*.84;g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.014);
+        g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
+        g.globalAlpha=al*.72;g.strokeStyle=tone;g.lineWidth=Math.max(1,u*.012);
+        g.beginPath();g.arc(cx,cy,R*.70,a0,a1);g.stroke();
+        g.globalAlpha=al*.62;g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.010);
+        g.beginPath();g.arc(cx,cy,R*.60,a0,a1);g.stroke();
+        g.globalAlpha=al*.50;g.strokeStyle=tone;g.lineWidth=Math.max(1,u*.009);
+        g.beginPath();g.arc(cx,cy,R*.38,a0,a1);g.stroke();
+        const rr1=u*(.22+.34*q),rr2=u*(.13+.24*q);
+        g.globalAlpha=al*.38;g.strokeStyle=tone;
+        g.beginPath();g.ellipse(a.x,a.y+u*.52,rr1,rr1*.26,0,0,TAU);g.stroke();
+        g.globalAlpha=al*.26;
+        g.beginPath();g.ellipse(a.x,a.y+u*.52,rr2,rr2*.30,0,0,TAU);g.stroke();
+        g.restore();
+      });
+    }
+    return;
+  }
+  /* 装甲（挡一刀、自己一格没落才补一刀）——甲式三片甲叶自肩至腹一枚枚扣下，
+     乙式三片并排咬合成一件胸甲、铆钉压边，扣定后反手补一刀 */
   if(v===0){
-    addFx('aura',820,(g,p)=>{
-      const q=easeOut(clamp(p*1.25,0,1)),al=1-Math.max(0,(p-.66)/.34);
-      const cx=a.x+dir*u*.05,cy=a.y+u*.08,R=u*(.30+.14*q);
-      const a0=(dir>0?-1.15:2.0),a1=(dir>0?1.15:4.28);
-      g.save();
-      /* 罩壳：极淡的一层墨，只求看出「有东西挡在身前」 */
-      g.globalAlpha=al*.34;
-      g.fillStyle='rgba(248,241,224,.92)';
-      g.beginPath();g.arc(cx,cy,R,a0,a1);g.arc(cx,cy,R*.72,a1,a0,true);g.closePath();g.fill();
-      g.globalAlpha=al*.80;g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.014);
-      g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
-      g.globalAlpha=al*.58;g.strokeStyle=tone;g.lineWidth=Math.max(1,u*.011);
-      g.beginPath();g.arc(cx,cy,R*.72,a0,a1);g.stroke();
-      /* 脚边一道气环，向外扩开 */
-      const rr=u*(.20+.36*q);
-      g.globalAlpha=al*.40;g.strokeStyle=tone;
-      g.beginPath();g.ellipse(a.x,a.y+u*.52,rr,rr*.26,0,0,TAU);g.stroke();
-      g.restore();
-    });
-  }else{
     addFx('aura',880,(g,p)=>{
       const q=easeOut(clamp(p*1.35,0,1)),al=1-Math.max(0,(p-.74)/.26);
       for(let i=0;i<3;i++){
@@ -3129,67 +3169,210 @@ function fxShieldVar(who,id){
         const sc=.55+.45*ph;
         const side=(i%2)?1:-1;
         const x=a.x+dir*u*(.12+side*.035),y=a.y+u*.09-i*u*.135;
-        const w=u*.072*sc,h=u*.120*sc;
+        const ew=u*.072*sc,eh=u*.120*sc;
         g.save();g.globalAlpha=al*.95;
         g.translate(x,y);g.rotate(side*.20*dir);
-        /* 甲叶：上圆下尖的一枚小盾，中间一道脊 */
-        g.beginPath();g.moveTo(0,-h);
-        g.quadraticCurveTo(w,-h*.30,w*.70,h*.55);
-        g.quadraticCurveTo(0,h*1.05,-w*.70,h*.55);
-        g.quadraticCurveTo(-w,-h*.30,0,-h);
+        g.beginPath();g.moveTo(0,-eh);
+        g.quadraticCurveTo(ew,-eh*.30,ew*.70,eh*.55);
+        g.quadraticCurveTo(0,eh*1.05,-ew*.70,eh*.55);
+        g.quadraticCurveTo(-ew,-eh*.30,0,-eh);
         g.fillStyle='rgba(32,27,20,.88)';g.fill();
         g.strokeStyle=tone;g.globalAlpha=al*.72;g.lineWidth=Math.max(1,u*.008);g.stroke();
-        g.globalAlpha=al*.42;g.beginPath();g.moveTo(0,-h*.75);g.lineTo(0,h*.72);g.stroke();
-        g.restore();
-      }
-    });
-  }
-}
-
-/* 门两式：甲式＝三道回风弧自人前荡向对手；乙式＝身后立起一面双线门框，门里一圈水纹往里收 */
-function fxPortalVar(who,id){
-  const a=anchor(who),u=geo.unit(),v=fxAlt(id),two=(id==='ft2');
-  const tone=(who==='me')?C.gold:C.red,dir=a.dir||1;
-  if(v===0){
-    addFx('portal',760,(g,p)=>{
-      const al=1-Math.max(0,(p-.55)/.45);
-      for(let i=0;i<3;i++){
-        const q=clamp(p*1.25-i*.14,0,1);if(q<=0)continue;
-        const R=u*(.20+.50*q);
-        const cx=a.x+dir*u*(.10+.26*q),cy=a.y-u*.02;
-        const a0=(dir>0?-1.10:1.94),a1=(dir>0?1.10:4.34);
-        g.save();g.globalAlpha=al*(.44-i*.09);g.strokeStyle=tone;
-        g.lineWidth=Math.max(1,u*(.015-i*.003));g.lineCap='round';
-        g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
+        g.globalAlpha=al*.42;g.beginPath();g.moveTo(0,-eh*.75);g.lineTo(0,eh*.72);g.stroke();
         g.restore();
       }
     });
   }else{
-    addFx('portal',820,(g,p)=>{
-      const q=easeOut(clamp(p*1.30,0,1)),al=1-Math.max(0,(p-.72)/.28);
-      const x=a.x+dir*u*.22,y=a.y-u*.02;
-      const w=u*(.17+.05*q),h=u*(.34+.08*q);
+    addFx('aura',980,(g,p)=>{
+      const q=easeOut(clamp(p*1.26,0,1)),al=1-Math.max(0,(p-.82)/.18);
+      const cx=a.x+dir*u*.10,cy=a.y+u*.04;
+      const sc=.90+.10*easeOut(clamp(q/.40,0,1));      /* 甲片先散着，一顿后合成一件 */
+      const bw=u*.128*sc,bh=u*.19*sc;
       g.save();g.lineJoin='round';
-      /* 门框：外粗内细两道，四角各挑一笔 */
-      for(const [k,lw,al2,col] of [[1,.016,.90,FXI],[.82,.009,.34,tone]]){
-        g.globalAlpha=al*al2;g.strokeStyle=col;g.lineWidth=Math.max(1,u*lw);
-        g.beginPath();g.rect(x-w*k,y-h*k,w*2*k,h*2*k);g.stroke();
+      /* 一件背心式的铁甲：双肩起，收腰，下摆略张，领口挖一个弧 */
+      g.globalAlpha=al*.94;
+      g.beginPath();
+      g.moveTo(cx-bw*.94,cy-bh*.80);
+      g.quadraticCurveTo(cx-bw*.66,cy-bh*.60,cx-bw*.56,cy-bh*.48);
+      g.lineTo(cx-bw*.74,cy+bh*.28);
+      g.lineTo(cx-bw*.56,cy+bh*.94);
+      g.lineTo(cx+bw*.56,cy+bh*.94);
+      g.lineTo(cx+bw*.74,cy+bh*.28);
+      g.lineTo(cx+bw*.56,cy-bh*.50);
+      g.quadraticCurveTo(cx+bw*.66,cy-bh*.60,cx+bw*.94,cy-bh*.80);
+      g.quadraticCurveTo(cx+bw*.44,cy-bh*.52,cx,cy-bh*.42);
+      g.quadraticCurveTo(cx-bw*.44,cy-bh*.52,cx-bw*.94,cy-bh*.80);
+      g.closePath();
+      g.fillStyle='rgba(68,56,40,.96)';g.fill();
+      g.strokeStyle=tone;g.globalAlpha=al*.76;g.lineWidth=Math.max(1,u*.011);g.stroke();
+      /* 三道横缝：一片片甲叶咬合的缝，缝上压铆钉 */
+      g.globalAlpha=al*.52;g.strokeStyle=tone;g.lineWidth=Math.max(1,u*.009);
+      for(const yy of [-.34,.12,.58]){
+        const hw=bw*(yy<0?.82:.76);
+        g.beginPath();g.moveTo(cx-hw,cy+bh*yy);g.lineTo(cx+hw,cy+bh*yy);g.stroke();
+        g.fillStyle=tone;
+        for(const dx of [-.62,.62]){
+          g.globalAlpha=al*.80;
+          g.beginPath();g.arc(cx+hw*dx,cy+bh*yy,Math.max(1,u*.010),0,TAU);g.fill();
+        }
+        g.globalAlpha=al*.52;
       }
-      g.globalAlpha=al*.55;g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.010);
-      for(let i=0;i<3;i++){
-        const rr=(.30+i*.26)*(.7+.3*q);
-        g.beginPath();g.ellipse(x,y,w*.44*rr,h*.30*rr,0,-.9,.9);g.stroke();
-      }
-      if(two){
-        g.globalAlpha=al*.42;g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.012);
-        g.beginPath();g.rect(x-w*.66-dir*u*.09,y-h*.70,w*1.32,h*1.40);g.stroke();
+      /* 中脊 */
+      g.globalAlpha=al*.42;g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.010);
+      g.beginPath();g.moveTo(cx,cy-bh*.58);g.lineTo(cx,cy+bh*.90);g.stroke();
+      /* 扣定之后反手一刀：墨边 + 纸白刃 + 朱砂尖（有宽度的刃身） */
+      const bq=easeOut(clamp((q-.46)/.54,0,1));
+      if(bq>0){
+        const bx=cx+dir*(bw*.84),by=cy+bh*.16;
+        const tx=bx+dir*u*.40*bq,ty=by-u*.09*bq;
+        const nx=-(ty-by),ny=(tx-bx),nl=Math.hypot(nx,ny)||1;
+        const th=Math.max(2.8,u*.036);
+        const atip=Math.max(1.6,u*.010);
+        g.globalAlpha=al*.96;g.fillStyle=FXI;
+        g.beginPath();
+        g.moveTo(bx+nx/nl*th,by+ny/nl*th);
+        g.lineTo(tx+nx/nl*atip,ty+ny/nl*atip);
+        g.lineTo(tx+dir*u*.03*bq,ty-u*.012*bq);
+        g.lineTo(tx-nx/nl*atip,ty-ny/nl*atip);
+        g.lineTo(bx-nx/nl*th,by-ny/nl*th);
+        g.closePath();g.fill();
+        g.globalAlpha=al*.88;g.strokeStyle='rgba(250,244,230,.95)';
+        g.lineWidth=Math.max(1,u*.011);g.lineCap='round';
+        g.beginPath();
+        g.moveTo(bx+nx/nl*th*.42,by+ny/nl*th*.42);
+        g.lineTo(tx+nx/nl*atip*.42,ty+ny/nl*atip*.42);
+        g.stroke();
+        g.globalAlpha=al*.95;g.fillStyle='rgba(190,42,40,.95)';
+        g.beginPath();g.arc(tx+dir*u*.008*bq,ty-u*.004*bq,Math.max(1.4,u*.013),0,TAU);g.fill();
       }
       g.restore();
     });
   }
 }
 
-/* 锁：甲式＝铁链自胸口一节节崩断、碎环四散；乙式＝一个「解」字在胸口化开成墨点 */
+/* 门：普通反弹（返一格）——甲式三道回风弧荡出去，乙式身前立一面小铜镜，把来招照回去；
+   终极反弹（返两格以内）——甲式上下两扇对开的风弧，乙式双线门框套着内框，门里两层水纹 */
+function fxPortalVar(who,id){
+  const a=anchor(who),u=geo.unit(),v=fxAlt(id),two=(id==='ft2');
+  const tone=(who==='me')?C.gold:C.red,dir=a.dir||1;
+  const a0=(dir>0?-1.10:1.94),a1=(dir>0?1.10:4.34);
+  if(v===0){
+    if(!two){
+      addFx('portal',760,(g,p)=>{
+        const al=1-Math.max(0,(p-.55)/.45);
+        for(let i=0;i<3;i++){
+          const q=clamp(p*1.25-i*.14,0,1);if(q<=0)continue;
+          const R=u*(.20+.50*q);
+          const cx=a.x+dir*u*(.10+.26*q),cy=a.y-u*.02;
+          g.save();g.globalAlpha=al*(.44-i*.09);g.strokeStyle=tone;
+          g.lineWidth=Math.max(1,u*(.015-i*.003));g.lineCap='round';
+          g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
+          g.restore();
+        }
+      });
+    }else{
+      /* 终极反弹甲式：上下两扇对开，每扇两重（墨底一重、金面一重），推得比普通门远 */
+      addFx('portal',820,(g,p)=>{
+        const q=easeOut(clamp(p*1.22,0,1)),al=1-Math.max(0,(p-.60)/.40);
+        const cx=a.x+dir*u*.09;
+        for(const side of [-1,1]){
+          const cy=a.y+side*u*.215;
+          for(let i=0;i<2;i++){
+            const qq=clamp(q-i*.16,0,1);if(qq<=0)continue;
+            const R=u*(.24+.46*qq)*(1+i*.06);
+            g.save();g.lineCap='round';
+            g.globalAlpha=al*(.26-i*.07);g.strokeStyle=FXI;
+            g.lineWidth=Math.max(1,u*(.030-i*.006));
+            g.beginPath();g.arc(cx,cy,R,a0*.80,a1*.80);g.stroke();
+            g.globalAlpha=al*(.46-i*.12);g.strokeStyle=tone;
+            g.lineWidth=Math.max(1,u*(.016-i*.004));
+            g.beginPath();g.arc(cx,cy,R,a0*.80,a1*.80);g.stroke();
+            /* 起笔处一枚小圆，弧才不像凭空长出来的 */
+            const ex=cx+Math.cos(a1*.80)*R,ey=cy+Math.sin(a1*.80)*R;
+            g.globalAlpha=al*(.40-i*.10);g.fillStyle=tone;
+            g.beginPath();g.arc(ex,ey,Math.max(1,u*.012),0,TAU);g.fill();
+            g.restore();
+          }
+        }
+      });
+    }
+  }else{
+    if(!two){
+      /* 普通反弹乙式：一面铜镜立在身前——镜面是实物，背纹四瓣，镜心一点；照到来招就亮一下 */
+      addFx('portal',820,(g,p)=>{
+        const q=easeOut(clamp(p*1.30,0,1)),al=1-Math.max(0,(p-.70)/.30);
+        const x=a.x+dir*u*.22,y=a.y-u*.02;
+        const R=u*(.155+.045*q);
+        const rx=R*.80,ry=R;
+        g.save();
+        /* 镜面（实体，不是洞） */
+        g.globalAlpha=al*.96;g.fillStyle='rgba(238,228,204,.96)';
+        g.beginPath();g.ellipse(x,y,rx*.94,ry*.94,0,0,TAU);g.fill();
+        /* 背纹：四瓣花 */
+        g.globalAlpha=al*.58;g.fillStyle='rgba(32,27,20,.30)';
+        for(let k=0;k<4;k++){
+          const an=k*Math.PI/2+Math.PI/4;
+          g.beginPath();
+          g.ellipse(x+Math.cos(an)*rx*.34,y+Math.sin(an)*ry*.34,rx*.22,ry*.13,an,0,TAU);g.fill();
+        }
+        /* 墨外圈、内金圈 */
+        g.globalAlpha=al*.94;g.strokeStyle=FXI;g.lineWidth=Math.max(1.5,u*.020);
+        g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.stroke();
+        g.globalAlpha=al*.76;g.strokeStyle=tone;g.lineWidth=Math.max(1,u*.011);
+        g.beginPath();g.ellipse(x,y,rx*.66,ry*.66,0,0,TAU);g.stroke();
+        /* 镜心一点 */
+        g.globalAlpha=al*.80;g.fillStyle=tone;
+        g.beginPath();g.arc(x,y,Math.max(1.2,u*.013),0,TAU);g.fill();
+        /* 照到来招那一下：镜面斜掠一道光 */
+        const sw=clamp((q-.34)/.46,0,1);
+        if(sw>0&&sw<1){
+          g.globalAlpha=al*.70*(1-Math.abs(sw-.5)*2);
+          g.strokeStyle='rgba(255,253,246,.95)';g.lineWidth=Math.max(1.2,u*.014);
+          const sx=x-rx*.55+rx*1.10*sw;
+          g.beginPath();g.moveTo(sx-rx*.16,y-ry*.72);g.lineTo(sx+rx*.16,y+ry*.72);g.stroke();
+        }
+        /* 镜柄 */
+        g.globalAlpha=al*.60;g.strokeStyle=FXI;g.lineWidth=Math.max(1.4,u*.014);g.lineCap='round';
+        g.beginPath();g.moveTo(x-dir*rx*.05,y+ry*.94);g.lineTo(x-dir*rx*.05,y+ry*1.30);g.stroke();
+        g.restore();
+      });
+    }else{
+      addFx('portal',860,(g,p)=>{
+        const q=easeOut(clamp(p*1.30,0,1)),al=1-Math.max(0,(p-.72)/.28);
+        const x=a.x+dir*u*.30,y=a.y+u*.05;
+        const bw=u*(.16+.05*q),bh=u*(.29+.07*q);
+        g.save();g.lineJoin='round';
+        /* 外粗内细两道门框 */
+        for(const it of [[1,.016,.90,FXI],[.84,.009,.34,tone]]){
+          const k=it[0];
+          g.globalAlpha=al*it[2];g.strokeStyle=it[3];g.lineWidth=Math.max(1,u*it[1]);
+          g.beginPath();g.rect(x-bw*k,y-bh*k,bw*2*k,bh*2*k);g.stroke();
+        }
+        /* 第二道框收在门里（两格容量的意思） */
+        g.globalAlpha=al*.44;g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.011);
+        g.beginPath();g.rect(x-bw*.62,y-bh*.60,bw*1.24,bh*1.20);g.stroke();
+        /* 门楣与门槛各多压一道 */
+        g.globalAlpha=al*.34;
+        g.beginPath();g.moveTo(x-bw*1.02,y-bh*.86);g.lineTo(x+bw*1.02,y-bh*.86);g.stroke();
+        g.beginPath();g.moveTo(x-bw*1.02,y+bh*.86);g.lineTo(x+bw*1.02,y+bh*.86);g.stroke();
+        /* 门里水纹：三道横波，一道比一道宽，往里退 */
+        g.lineWidth=Math.max(1,u*.010);g.lineCap='round';
+        for(let i=0;i<3;i++){
+          const yy=y-bh*.12+i*bh*.21;
+          const w=bw*(.30+i*.17)*(.72+.28*q);
+          g.globalAlpha=al*(i===1?.34:.52);
+          g.strokeStyle=(i===1?tone:FXI);
+          g.beginPath();g.moveTo(x-w,yy);
+          g.quadraticCurveTo(x,yy-u*.026*(1+i*.2),x+w,yy);
+          g.stroke();
+        }
+        g.restore();
+      });
+    }
+  }
+}
+
+/* 锁：甲式＝满身铁链套着，一顿之后挣断四散；乙式＝一枚竖锁扣被从中间劈开 */
 function fxWakeVar(who){
   const a=anchor(who),u=geo.unit(),v=fxAlt('lk');
   if(v===0){
@@ -4141,7 +4324,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.2';
+const VERSION='2.12.3';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
