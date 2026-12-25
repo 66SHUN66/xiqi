@@ -1569,10 +1569,10 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.4</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.5</b><i>2026.12.25</i><span class="new">最 新</span></div>
       <ul class="loglist">
-        <li><b>终极装甲</b>乙式重画：原先那件背心式铁甲看着像一块布，现在照唐明光铠来做——胸口两枚铜护心镜（抛光铜面、镜心一枚凸钮、镜面一道斜光），身甲四排叠瓦甲片、隔排错开半片，双肩各两片外张肩甲，腰下一道束带；扣定之后照旧反手补一刀。</li>
-        <li><b>终极装甲</b>甲式的三片甲叶挪回身上、改暖褐色，不再是贴着身侧飘的三片黑叶。</li>
+        <li><b>终极装甲</b>照实机截图一比一重画：甲式就是那三片金边褐甲叶——上片压在颈侧、中片鼓到臂上、下片扣在胸前，一片压一片；位置、大小、倾角逐片从截图里量出来对齐，叶形改成尖顶圆底、一圈细金边、叶心一道中脉。</li>
+        <li><b>终极装甲</b>乙式用同一套叶形排密五片、叠成一条护臂甲，扣定之后照旧反手补一刀。</li>
         <li>挡格、补刀判定与 AI 一行未改；只换了画。</li>
       </ul>
       <div class="logrow"><b>v2.12.3</b><i>2026.12.25</i></div>
@@ -3165,111 +3165,55 @@ function fxShieldVar(who,id){
     }
     return;
   }
-  /* 装甲（挡一刀、自己一格没落才补一刀）——甲式三片甲叶自肩至腹一枚枚扣下，
-     乙式合拢成一副明光铠（胸前两枚铜护心镜 + 叠瓦身甲 + 肩甲），扣定后反手补一刀 */
+  /* 装甲（挡一刀、自己一格没落才补一刀）——甲式三片叶甲沿肩外侧叠扣（位置逐片照实机截图量的：
+     上片压在颈侧、中片鼓到臂上、下片扣在胸前）；乙式同一套叶形排密一层、合成一副整甲，
+     扣定后反手补一刀 */
   if(v===0){
-    addFx('aura',880,(g,p)=>{
+    addFx('aura',900,(g,p)=>{
       const q=easeOut(clamp(p*1.35,0,1)),al=1-Math.max(0,(p-.74)/.26);
+      const leafs=[[.100,-.177,.058,.090,-.16],[.163,-.088,.066,.115,.06],[.079,.052,.068,.127,.30]];
       for(let i=0;i<3;i++){
-        const ph=clamp(q-i*.15,0,1);if(ph<=0)continue;
-        const sc=.55+.45*ph;
-        const side=(i%2)?1:-1;
-        const x=a.x+dir*u*(.055+side*.032),y=a.y+u*.075-i*u*.132;
-        const ew=u*.072*sc,eh=u*.120*sc;
-        g.save();g.globalAlpha=al*.95;
-        g.translate(x,y);g.rotate(side*.20*dir);
+        const ph=clamp(q-i*.16,0,1);if(ph<=0)continue;
+        const sc=.62+.38*easeOut(ph);
+        const ew=u*leafs[i][2]*sc,eh=u*leafs[i][3]*sc;
+        g.save();g.globalAlpha=al*.95*Math.min(1,ph*2.4);
+        g.translate(a.x+dir*u*leafs[i][0],a.y+u*leafs[i][1]);g.rotate(dir*leafs[i][4]);
         g.beginPath();g.moveTo(0,-eh);
-        g.quadraticCurveTo(ew,-eh*.30,ew*.70,eh*.55);
-        g.quadraticCurveTo(0,eh*1.05,-ew*.70,eh*.55);
-        g.quadraticCurveTo(-ew,-eh*.30,0,-eh);
-        g.fillStyle='rgba(62,50,36,.93)';g.fill();
-        g.strokeStyle=tone;g.globalAlpha=al*.78;g.lineWidth=Math.max(1,u*.008);g.stroke();
-        g.globalAlpha=al*.42;g.beginPath();g.moveTo(0,-eh*.75);g.lineTo(0,eh*.72);g.stroke();
+        g.quadraticCurveTo(ew*.96,-eh*.46,ew*.56,eh*.62);
+        g.quadraticCurveTo(0,eh*1.08,-ew*.56,eh*.62);
+        g.quadraticCurveTo(-ew*.96,-eh*.46,0,-eh);
+        g.fillStyle='rgba(56,49,40,.95)';g.fill();
+        g.strokeStyle=tone;g.globalAlpha=al*.66;g.lineWidth=Math.max(.8,u*.006);g.stroke();
+        g.globalAlpha=al*.34;g.lineWidth=Math.max(.8,u*.005);g.beginPath();g.moveTo(0,-eh*.72);g.lineTo(0,eh*.66);g.stroke();
         g.restore();
       }
     });
   }else{
     addFx('aura',980,(g,p)=>{
       const q=easeOut(clamp(p*1.26,0,1)),al=1-Math.max(0,(p-.82)/.18);
-      const cx=a.x+dir*u*.10,cy=a.y+u*.04;
-      const sc=.90+.10*easeOut(clamp(q/.40,0,1));      /* 甲片先散着，一顿后合成一件 */
-      const bw=u*.128*sc,bh=u*.19*sc;
-      g.save();g.lineJoin='round';
-      /* 明光铠：先立一件甲身（双肩、收腰、下摆），再往上叠三排甲片、扣两枚护心镜 */
-      g.globalAlpha=al*.94;
-      g.beginPath();
-      g.moveTo(cx-bw*.94,cy-bh*.80);
-      g.quadraticCurveTo(cx-bw*.66,cy-bh*.60,cx-bw*.56,cy-bh*.48);
-      g.lineTo(cx-bw*.74,cy+bh*.28);
-      g.lineTo(cx-bw*.56,cy+bh*.94);
-      g.lineTo(cx+bw*.56,cy+bh*.94);
-      g.lineTo(cx+bw*.74,cy+bh*.28);
-      g.lineTo(cx+bw*.56,cy-bh*.50);
-      g.quadraticCurveTo(cx+bw*.66,cy-bh*.60,cx+bw*.94,cy-bh*.80);
-      g.quadraticCurveTo(cx+bw*.44,cy-bh*.52,cx,cy-bh*.42);
-      g.quadraticCurveTo(cx-bw*.44,cy-bh*.52,cx-bw*.94,cy-bh*.80);
-      g.closePath();
-      g.fillStyle='rgba(62,50,36,.97)';g.fill();
-      g.strokeStyle=tone;g.globalAlpha=al*.80;g.lineWidth=Math.max(1,u*.011);g.stroke();
-      /* 甲片：三排叠瓦，隔排错开半片——明光铠的身甲就是一排排甲片编的 */
-      const pw=u*.028;
-      g.lineWidth=Math.max(1,u*.0075);g.strokeStyle=tone;g.lineCap='round';
-      for(let r=0;r<4;r++){
-        const yy=cy-bh*.34+r*bh*.335;
-        const hw=bw*(.90-.022*r);
-        const off=(r%2)?pw*1.4:0;
-        const kk=clamp((q-.08-r*.05)/.24,0,1);
-        g.globalAlpha=al*.60*kk;
-        for(let xx=cx-hw+off;xx<=cx+hw-pw*.7;xx+=pw*2.9){
-          g.beginPath();g.arc(xx,yy,pw,Math.PI*.10,Math.PI*.90);g.stroke();
-        }
-      }
-      /* 双肩甲：每肩两片外张的甲叶 */
-      for(const sd of [-1,1]){
-        for(let i2=0;i2<2;i2++){
-          const ex=cx+sd*bw*(.88+i2*.16),ey=cy-bh*(.26-i2*.36);
-          g.save();g.translate(ex,ey);g.rotate(sd*(1.30+i2*.14)*dir);
-          g.globalAlpha=al*.92;g.beginPath();
-          g.moveTo(0,-u*.042);
-          g.quadraticCurveTo(u*.036,-u*.010,u*.025,u*.033);
-          g.quadraticCurveTo(0,u*.050,-u*.025,u*.033);
-          g.quadraticCurveTo(-u*.036,-u*.010,0,-u*.042);
-          g.fillStyle='rgba(62,50,36,.97)';g.fill();
-          g.strokeStyle=tone;g.globalAlpha=al*.74;g.lineWidth=Math.max(1,u*.008);g.stroke();
-          g.restore();
-        }
-      }
-      /* 胸前两枚护心镜：「明光」就出在这两块抛光的圆镜上——一亮斑一道弧光 */
-      const mr=u*.042;
-      for(const sd of [-1,1]){
-        const mx=cx+sd*mr*1.34,my=cy+bh*.06;
-        /* 铜镜面：抛光黄铜，不是白片——免得在胸口看着像两只眼 */
-        g.globalAlpha=al*.97;g.fillStyle='rgba(198,164,96,.96)';
-        g.beginPath();g.ellipse(mx,my,mr*.92,mr,0,0,TAU);g.fill();
-        g.globalAlpha=al*.94;g.strokeStyle=FXI;g.lineWidth=Math.max(1.2,u*.013);
-        g.beginPath();g.ellipse(mx,my,mr*.92,mr,0,0,TAU);g.stroke();
-        g.globalAlpha=al*.62;g.strokeStyle='rgba(60,48,32,.55)';g.lineWidth=Math.max(1,u*.007);
-        g.beginPath();g.ellipse(mx,my,mr*.60,mr*.66,0,0,TAU);g.stroke();
-        /* 镜心的凸钮 */
-        g.globalAlpha=al*.92;g.fillStyle='rgba(40,32,22,.90)';
-        g.beginPath();g.arc(mx,my,Math.max(1.2,u*.014),0,TAU);g.fill();
-        /* 抛光高光：一道斜光压在镜面上 */
-        g.globalAlpha=al*.80;g.strokeStyle='rgba(255,250,236,.95)';
-        g.lineWidth=Math.max(1,u*.009);
-        g.beginPath();g.arc(mx,my,mr*.70,Math.PI*.86,Math.PI*1.16);g.stroke();
-      }
-      /* 束带 */
-      g.globalAlpha=al*.58;g.strokeStyle=tone;g.lineWidth=Math.max(1,u*.012);
-      g.beginPath();g.moveTo(cx-bw*.68,cy+bh*.60);g.lineTo(cx+bw*.68,cy+bh*.60);g.stroke();
-      g.fillStyle=tone;
-      for(const dx of [-.30,.30]){
-        g.globalAlpha=al*.80;
-        g.beginPath();g.arc(cx+bw*dx,cy+bh*.60,Math.max(1,u*.010),0,TAU);g.fill();
+      const cx=a.x,cy=a.y;
+      /* 同一套叶形排密：五片沿肩线叠上去，上片压下片，合成一条袖甲 */
+      const leafs=[[.100,-.196,.054,.078,-.18],[.152,-.132,.058,.094,.00],
+                   [.150,-.052,.060,.104,.12],[.112,.030,.064,.112,.24],[.078,.112,.064,.116,.32]];
+      for(let i=0;i<5;i++){
+        const ph=clamp((q-i*.07)/.34,0,1);if(ph<=0)continue;
+        const sc=.66+.34*easeOut(ph);
+        const ew=u*leafs[i][2]*sc,eh=u*leafs[i][3]*sc;
+        g.save();g.globalAlpha=al*.96*Math.min(1,ph*2.4);
+        g.translate(cx+dir*u*leafs[i][0],cy+u*leafs[i][1]);g.rotate(dir*leafs[i][4]);
+        g.beginPath();g.moveTo(0,-eh);
+        g.quadraticCurveTo(ew*.96,-eh*.46,ew*.56,eh*.62);
+        g.quadraticCurveTo(0,eh*1.08,-ew*.56,eh*.62);
+        g.quadraticCurveTo(-ew*.96,-eh*.46,0,-eh);
+        g.fillStyle='rgba(54,47,38,.96)';g.fill();
+        g.strokeStyle=tone;g.globalAlpha=al*.68;g.lineWidth=Math.max(.8,u*.006);g.stroke();
+        g.globalAlpha=al*.32;g.lineWidth=Math.max(.8,u*.005);g.beginPath();g.moveTo(0,-eh*.72);g.lineTo(0,eh*.66);g.stroke();
+        g.restore();
       }
       /* 扣定之后反手一刀：墨边 + 纸白刃 + 朱砂尖（有宽度的刃身） */
-      const bq=easeOut(clamp((q-.46)/.54,0,1));
+      const bq=easeOut(clamp((q-.52)/.48,0,1));
       if(bq>0){
-        const bx=cx+dir*(bw*.84),by=cy+bh*.16;
+        const bx=cx+dir*u*.19,by=cy+u*.05;
         const tx=bx+dir*u*.40*bq,ty=by-u*.09*bq;
         const nx=-(ty-by),ny=(tx-bx),nl=Math.hypot(nx,ny)||1;
         const th=Math.max(2.8,u*.036);
@@ -3291,7 +3235,6 @@ function fxShieldVar(who,id){
         g.globalAlpha=al*.95;g.fillStyle='rgba(190,42,40,.95)';
         g.beginPath();g.arc(tx+dir*u*.008*bq,ty-u*.004*bq,Math.max(1.4,u*.013),0,TAU);g.fill();
       }
-      g.restore();
     });
   }
 }
@@ -4370,7 +4313,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.4';
+const VERSION='2.12.5';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
