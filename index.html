@@ -1569,7 +1569,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.8</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.9</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>五套默认键位照你给的那五幅图<b>一枚一枚量位重排</b>：排位与五气的八枚本就与图一致，未动；<b>无限乱斗</b>改成两枚一列——主键在下、副键正在它正上方；<b>三足鼎立</b>主键贴边、四枚沿弧扇开，两枚换靶箭头从底角收进两侧；<b>终极战争</b>的四把交椅从画面上缘下移到三成到五成高度，分到左右两侧。</li>
+        <li>三足原来十二枚挤在两角、<b>六处互相压盘</b>（防御压着大防与安）；现在逐对量过，五套<b>零重叠</b>、也无一枚出框。</li>
+        <li>图上本来就有两处圆是微微相压的（三足的防御/安、终极的键位2/普攻），只按「不叠盘」的最小位移往外挪了几 px，别处照图不动。</li>
+        <li>摆位面板换局制时<b>同步键位直径</b>：三足与终极在局内是缩过号的，从前面板仍拿常规直径去摆缩号后的位子，看着一片叠盘。</li>
+        <li>默认摆位抬到<b>第 5 版</b>，旧存档里拖过的手位一并作废——进去就是这五幅图。键位大小没动，自己调过的大小还在；结算、气、判定、AI 与时长一行未改。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.8</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>五气对决 · 无限乱斗 · 三足鼎立各有一张自己的表</b>：不再共用一套脾气，每局只算本局的事——五气看气与安，无限看还剩几刀、他这一刀收不收得掉我，三足看另外两个人这一合各自劈不劈得过来。</li>
         <li>每一手先算清<b>你这一合真按得出什么</b>：气够不够、封了哪几手、安与闪还剩几次、发育到哪一格。你劈不出来，盾、门、闪、安、大防<b>一概不进表</b>——连「失手随手抽一张」也抽不到防守，不再白立一面墙给你看。</li>
@@ -2755,10 +2763,28 @@ const CLUSTER_TRI = {
 };
 const modelCluster=()=>{const p=previewModel();
   return p==='ult'?ultCluster():(p==='inf'?CLUSTER_INF:(p==='tri'?CLUSTER_TRI:CLUSTER));};
+/* 五套默认摆位：照定版那五幅设计图一枚一枚量出来的键心（归一化到键位层，0~1）。
+   量的时候图上的键本来就是「贴边 + 朝里扇开」；有两处图上两枚圆微微相压
+   （三足的防御/安、终极的键位2/普攻），只按「不叠盘」的最小位移往外挪了几 px，别处照图不动。 */
+const DEFPOS={
+  /* 排位 / 五气：同一套八枚（那两幅画的是同一套） */
+  rank:{an:[.0545,.3897],fy:[.0569,.6000],ft:[.1149,.4308],sh:[.1505,.5410],
+        hg:[.8483,.6026],hp:[.8839,.4923],xi:[.9398,.6590],sg:[.9431,.4538]},
+  /* 无限乱斗：两枚一列，主键在下、副键正在它上方 */
+  inf:{hui:[.0550,.7000],an:[.0550,.5500],hg:[.9450,.7000],sh:[.9450,.5500]},
+  /* 三足鼎立：主键贴边，四枚沿弧扇开；两枚换靶箭头从底角收进两侧 */
+  tri:{fy:[.0520,.6850],an:[.0960,.5900],df:[.0500,.5000],sh:[.1320,.5050],ft:[.0880,.4200],
+       xi:[.9480,.6850],sg:[.9040,.5900],hp:[.9520,.5000],sd:[.8680,.5050],hg:[.9120,.4200],
+       triL:[.1750,.8550],triR:[.8250,.8550]},
+  /* 终极战争：基础三招照常，四把交椅按图分到左右两侧（键位4 在最上，键位1 贴左边） */
+  ult:{fy:[.0520,.6500],xi:[.9450,.6650],sg:[.8880,.5200],
+       us1:[.0420,.5000],us3:[.1500,.4000],us2:[.9300,.4300],us4:[.8200,.3300]}
+};
+DEFPOS.q6=DEFPOS.rank;
 /* 终极战争怎么排手：基础三招（防御 / 吸气 / 普攻）照常局站着不动；
    养上去的那几枚不跟弧走，一律落进四个固定键位——第几个养出来就进第几个位子，
    位子只在落上去时定，往后仍旧在原处。至多 3 + 4 = 7 枚，左右两对各两枚，绝不挤在一角。 */
-const ULT_SLOT=[{x:.085,y:.492},{x:.921,y:.352},{x:.178,y:.385},{x:.826,y:.242}];
+const ULT_SLOT=ULT_SLOT_IDS.map(id=>({x:DEFPOS.ult[id][0],y:DEFPOS.ult[id][1]}));
 function ultCluster(){
   const left={main:'fy',cy:.64,center:-112,dir:1,subs:[]};
   const right={main:'xi',cy:.64,center:248,dir:-1,subs:['sg']};
@@ -2784,8 +2810,9 @@ const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,pos:{rank:{},q6:{},inf:{},tri
 const posBag=()=>{const k=previewModel();return SET.pos[k]||(SET.pos[k]={});};
 const SETKEY='yige.settings.v1';
 /* 摆位格式：改一次默认排布就抬一版，旧版存下的拖拽位子当废纸放过，免得新默认被旧手位顶掉。
-   4：五套默认照定版设计图重新定死，旧存档手位一并作废 */
-const POSVER=4;
+   4：五套默认照定版设计图重新定死，旧存档手位一并作废
+   5：五套照用户新定的五幅设计图逐枚量位重排（无限两枚一列、三足收进两侧、交椅下移），旧手位作废 */
+const POSVER=5;
 function loadSettings(){
   try{
     const j=JSON.parse(localStorage.getItem(SETKEY)||'null');
@@ -4429,7 +4456,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.8';
+const VERSION='2.12.9';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -4508,13 +4535,10 @@ const fanSect=()=>{const p=previewModel();return (p==='tri'||p==='ult')?FAN_SECT
 /* 三足的键整体缩一号：十一枚键在手机上按常规尺寸会盖住左右两位暗影 */
 const discNow=()=>(DISC||52)*(previewModel()==='tri'?.82:(previewModel()==='ult'?.88:1));
 function applyDisc(){document.documentElement.style.setProperty('--disc',Math.round(discNow())+'px');}
-function layoutFans(){
-  const r={width:fanMe.offsetWidth,height:fanMe.offsetHeight};
-  if(!r.width)return;
-  const disc=discNow();
-  const pad=Math.max(9,r.width*.019);
+/* 弧排：没进默认表、又没被拖过的手（比如新养出来的招）照旧沿扇面算位子 */
+function arcFans(r,disc,pad,CL){
   const gap=Math.max(5,disc*.10);
-  const CL=modelCluster();
+  const out={};
   for(const key in CL){
     const c=CL[key];
     const mainR=disc*keyScale(c.main)/2;
@@ -4545,10 +4569,28 @@ function layoutFans(){
     const dn=Math.max(...items.map(o=>Math.sin(o.ang*Math.PI/180)*o.d),0);
     const my=clamp(r.height*c.cy,pad+Math.max(mainR,up),
                    r.height-pad-mainR-dn-r.height*.035);
-    putKey(c.main,mx,my,r);
+    out[c.main]={x:mx,y:my};
     for(const o of items){
       const a=o.ang*Math.PI/180;
-      putKey(o.id,mx+Math.cos(a)*o.d,my+Math.sin(a)*o.d,r);
+      out[o.id]={x:mx+Math.cos(a)*o.d,y:my+Math.sin(a)*o.d};
+    }
+  }
+  return out;
+}
+function layoutFans(){
+  const r={width:fanMe.offsetWidth,height:fanMe.offsetHeight};
+  if(!r.width)return;
+  const disc=discNow();
+  const pad=Math.max(9,r.width*.019);
+  const CL=modelCluster();
+  const DEF=DEFPOS[previewModel()]||{};
+  const arc=arcFans(r,disc,pad,CL);
+  /* 照图落位：表里有就按表（归一化坐标，换机型不走样），没有才退回弧排 */
+  for(const key in CL){
+    const c=CL[key];
+    for(const id of [c.main].concat(c.subs)){
+      const p=DEF[id]?{x:DEF[id][0]*r.width,y:DEF[id][1]*r.height}:arc[id];
+      if(p)putKey(id,p.x,p.y,r);
     }
   }
   /* 终极战争：键位1~4 先落地（拖过的按存下来的），养出来的招跟着槽位坐 */
@@ -4565,10 +4607,11 @@ function layoutFans(){
       placeAt(ext[i],p.x+over*.02*r.width,p.y+over*.09*r.height,r);
     }
   }
-  /* 三足：两枚换靶箭头也归键位面板管，各自贴一侧底角 */
+  /* 三足：两枚换靶箭头也归键位面板管，按表收进两侧 */
   if(previewModel()==='tri'){
-    putKey('triL',.055*r.width,.905*r.height,r);
-    putKey('triR',.945*r.width,.905*r.height,r);
+    const L=DEF.triL||[.055,.905],R=DEF.triR||[.945,.905];
+    putKey('triL',L[0]*r.width,L[1]*r.height,r);
+    putKey('triR',R[0]*r.width,R[1]*r.height,r);
   }
 }
 /* 落键：有自定义位置就用自定义，否则用默认弧排；一律不许越出画面 */
@@ -19041,6 +19084,9 @@ function setKeyModel(m){
   }
   SETSEL=modelOrder()[0];
   buildSetChips();
+  /* 三足与终极的键在局内是缩过号的，面板换到这一套也得把直径跟着换，
+     否则面板里拿常规局的直径去摆缩号后的位子，看着就一片叠盘 */
+  applyDisc();
   layoutFans();markPicked();syncSettingsUI();
 }
 function markPicked(){for(const id of modelOrder())btnMe[id].classList.toggle('picked',EDIT&&id===SETSEL);}
