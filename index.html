@@ -468,6 +468,10 @@ body.kb .skill .disc{transition:transform .16s ease;}
   color:#8c5a34;opacity:.72;margin-left:.14em;letter-spacing:.04em;}
 .boostCard .bt{font-family:'Noto Sans SC',sans-serif;font-size:clamp(8.5px,calc(var(--sh)*.023),11.5px);
   line-height:1.5;letter-spacing:.02em;color:rgba(70,58,46,.80);text-align:center;}
+/* 系名底下那张小枝图：三条横排字 + 分叉线，枝的顺序与前置表一致 */
+.boostCard .tr{width:100%;display:flex;justify-content:center;margin-top:clamp(2px,calc(var(--sh)*.008),6px);}
+.boostCard .tr svg.trv{height:clamp(54px,calc(var(--sh)*.165),88px);width:auto;max-width:100%;overflow:visible;}
+.boostCard .tr .trt text{font-family:'Noto Serif SC',serif;font-size:10.5px;text-anchor:middle;fill:rgba(46,38,30,.90);letter-spacing:.02em;}
 .boostCard.taken{border-color:#8c5a34;box-shadow:0 0 0 3px rgba(201,168,97,.28),0 12px 26px rgba(30,22,10,.2);}
 /* 被封的那一手：这张牌不再「再长一格」，改为解封 —— 朱边压一道，与其余三张分开看 */
 .boostCard.unseal{border-color:rgba(135,25,26,.55);background:linear-gradient(180deg,#fffdf7,#f4e6dd);}
@@ -1554,7 +1558,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.7.6</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.7.7</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>择一系那三张牌，<b>系名底下添了一张小枝图</b>：一笔从起手招拐出两条箭头，各自再落到下一格——防御系 <b>普通防御</b> 分向 <b>终极防御</b>（再进 <b>终极装甲</b>）与 <b>普通反弹</b>（再进 <b>终极反弹</b>），特殊系 <b>吸气</b> 分向 <b>闪</b>（再进 <b>闪·再刷</b>）与 <b>安</b>（再进 <b>锁</b>），攻击系 <b>普攻</b> 分向 <b>轰</b>（再进 <b>双杀技</b>）与 <b>横劈</b>（再进 <b>开天辟地</b>）。<b>看得见顺序，就知道哪一格得先养</b>。</li>
+      </ul>
+      <div class="logrow"><b>v2.7.6</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>终极战争 · <b>发育树补上先后</b>：每一支都得<b>顺着养</b>，<b>上一枚没解锁，下一枚就点不了</b>——<b>轰</b>没养出来，<b>双杀技</b>不会出现；同理闪要先有闪、装甲要先有终极防御、开天辟地要先有横劈。手里只有<b>横劈</b>时，下一处只可点<b>开天辟地</b>或<b>轰</b>。</li>
       </ul>
@@ -2793,6 +2801,26 @@ const ULT_NODE={
   hp: {name:'横 劈',v:1,u:'格',tip:'2 气 · 穿安，且不可被封'},
   hp2:{name:'开 天 辟 地',v:1,u:'格',tip:'2 气 · 1 格 · 斧自天降，穿安破反弹；盾挡得住，盾不碎'}
 };
+/* 择系卡上的那张小枝图：根 → 两支 → 各自再进一格（与 ULT_PRE 同一条顺序） */
+const ULT_TREE_TXT={
+  def:{root:'普通防御',a:['终极防御','终极装甲'],b:['普通反弹','终极反弹']},
+  spc:{root:'吸气',a:['闪','闪·再刷'],b:['安','锁']},
+  atk:{root:'普攻',a:['轰','双杀技'],b:['横劈','开天辟地']}
+};
+function ultTreeSvg(sys){
+  const T=ULT_TREE_TXT[sys]||ULT_TREE_TXT.def;
+  return '<svg class="trv" viewBox="0 0 176 62" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+    '<g fill="none" stroke="rgba(64,50,38,.62)" stroke-width="1" stroke-linecap="round">'+
+      '<path d="M88 14 L44 26"/><path d="M88 14 L132 26"/>'+
+      '<path d="M44 39 L44 45"/><path d="M132 39 L132 45"/></g>'+
+    '<g fill="rgba(64,50,38,.78)">'+
+      '<path d="M44 50 l-3.4 -4.8 h6.8 z"/><path d="M132 50 l-3.4 -4.8 h6.8 z"/></g>'+
+    '<g class="trt">'+
+      '<text x="88" y="10">'+T.root+'</text>'+
+      '<text x="44" y="36">'+T.a[0]+'</text><text x="132" y="36">'+T.b[0]+'</text>'+
+      '<text x="44" y="59">'+T.a[1]+'</text><text x="132" y="59">'+T.b[1]+'</text></g>'+
+  '</svg>';
+}
 const ULT_PICK={me:null,ai:null};
 const ULTUP={pick:null};
 const ultOwned=st=>(st&&st.own&&st.own.length)?st.own:ULT_BASE;
@@ -2961,6 +2989,7 @@ function ultSysPick(){
       d.className='boostCard';d.dataset.k=sys;
       d.innerHTML='<i class="bk">其 '+'一二三'[i]+'</i>'+
         '<b class="bn">'+S.name+'</b>'+
+        '<div class="tr">'+ultTreeSvg(sys)+'</div>'+
         '<span class="bv"><em>'+S.mark+'</em></span>'+
         '<span class="bt">'+S.tip+'</span>';
       d.addEventListener('click',()=>{
@@ -3667,7 +3696,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.7.6';
+const VERSION='2.7.7';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
