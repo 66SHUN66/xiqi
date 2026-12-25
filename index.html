@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.29</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.30</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>终极战争教程第 3 张卡（升级那张）换成一句：<b>每三回合</b>加强一次技能；分支里<b>上一枚没解锁</b>就开启不了下一轮；<b>解锁新技能，老的那个不会消失</b>；选了防御系，第一次升级就能取<b>终极防御</b>。规则一行没动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.29</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>终极战争教程第 2 张卡换成一句话：<b>普攻</b>在这里非常重要，<b>大部分人会忽略这一点</b>！规则一行没动。</li>
       </ul>
@@ -4787,7 +4791,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.29';
+const VERSION='2.12.30';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16799,7 +16803,7 @@ const TUT_STEPS={
   {pick:'sg',ai:'xi',me:1,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg'],aiOwn:['fy','xi','sg'],
    say:'<b>普攻</b>在这里非常重要，<b>大部分人会忽略这一点</b>！' },
   {pick:'fy2',ai:'sg',me:1,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','fy2'],aiOwn:['fy','xi','sg'],
-   say:'每满 <b>三合</b>，在自己那一系里顺着枝往上养一处（<b>上一枚没解锁，下一枚点不了</b>），<b>老招一枚不丢</b>。<b>终极防御</b>（1 气）：人前立一棵<b>全息坚果</b>，投影器从甲板上打出一层青蓝的果子，<b>叠两层投影</b>，共挡两格；普通防御也还在，想省气就按旧的那枚。' },
+   say:'<b>每三回合</b>就可以<b>加强一次技能</b>，但是如果分支里面<b>上一枚没解锁</b>，是<b>无法开启下一轮</b>的哦。<b>解锁新技能</b>，<b>老的那个是不会消失</b>的。比如如果你选了<b>防御系</b>，那么你就可以在第一次升级中选择<b>终极防御</b>！' },
   {pick:'fy3',ai:'sg',me:2,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','fy2','fy3'],aiOwn:['fy','xi','sg'],
    say:'<b>终极装甲</b>（2 气）：两层盾挡下这一刀，再<b>反手补一记普攻</b>。盾若被对方一刀劈穿，反手就落不下去——挡得住，才反得回。' },
   {pick:'ft2',ai:'sg',me:2,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','ft1','ft2'],aiOwn:['fy','xi','sg'],
