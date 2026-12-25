@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.20</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.21</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>三足鼎立</b>教程首卡改成两句：你将面对<b>两个大人物</b>，在场的每个人<b>初始1格血</b>、<b>0口气</b>；注意敌人头上的<b>红色信标</b>，可以<b>左右倾斜手机</b>更换，或按<b>左右下角的箭头</b>切换攻击目标。规则一行没动，只换了这段话。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.20</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>无限乱斗</b>教程里讲安那一张卡换个说法，先交代两种赢法：除了用 <b>轰</b> 把对方血打没，还有一种就是<b>比对方多集齐三颗神珠</b>，按了 <b>轰</b> 下一步再讲。规则一行没动，只换了这段话。</li>
       </ul>
@@ -4739,7 +4743,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.20';
+const VERSION='2.12.21';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16765,7 +16769,7 @@ const TUT_STEPS={
   ],
   tri:[
   {pick:'sg',ai:'xi',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
-   say:'三足鼎立：你站在<b>石板广场</b>上，左手边 <b>大师没吃药</b>，右手边 <b>金色年华</b>，各 <b>一格血</b>，一击即倒；同一合不会同归于尽，都将倒时只放最重的那一记。<b>每合三人同时出手</b>，你只打<b>被标中的那一位</b>——他头顶那枚朱环就是「标」。<br>换靶：<b>转手机</b>，或按 <b>‹ ›</b> 两枚箭头；默认先标血最少的那位。<br>先按 <b>普攻</b>：1 气打 1 格。'},
+   say:'你将面对<b>两个大人物</b>，在场的每个人<b>初始1格血</b>，<b>0口气</b>。注意敌人头上的<b>红色信标</b>，你可以<b>左右倾斜手机</b>更换，或按<b>左右下角的箭头</b>切换攻击目标。'},
   {pick:'df',ai:'sg',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
    say:'两位暗影这一合<b>一起冲你来</b>：各打 1 格，<b>合计 2 格</b>。<br>挨打不是一记一记判，而是<b>按两人打过来的总和</b>一次算。<br>按 <b>大防</b>（1 气）：这一合<b>挡掉 2 格</b>，两记普攻正好被抹平。防御不耗气，但只挡 1 格。'},
   {pick:'sd',ai:'fy',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'xi',f2t:'xi',
