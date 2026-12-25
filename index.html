@@ -1466,7 +1466,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
           </section>
           <section class="setpane" id="paneLog"></section>
           <section class="setpane" id="paneShare">
-            <p class="shLead">整份游戏只有一个 HTML 文件，手机点开即玩。把地址贴给同门：</p>
+            <p class="shLead">这个游戏是一个 HTML 文件，点击即可游玩</p>
             <a class="shLink" id="shGithub" href="https://github.com/66SHUN66/xiqi" target="_blank" rel="noopener noreferrer">github.com/66SHUN66/xiqi</a>
             <p class="shTip">点上面这行直接跳转；也可以生成一张分享图，长按保存后发出去。</p>
             <div class="shBtns"><button class="btn" id="shMake">生 成 分 享 图</button></div>
@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.9.3</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.9.4</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>「分享」那一屏顶上的说明改成一句：<b>这个游戏是一个 HTML 文件，点击即可游玩</b>。</li>
+      </ul>
+      <div class="logrow"><b>v2.9.3</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>键位面板顶上那段说明改写成一句白话：<b>在这里你可以修改成适合自己的键位，也可以一键采用默认键位哦！</b></li>
       </ul>
@@ -3785,7 +3789,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.9.3';
+const VERSION='2.9.4';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
