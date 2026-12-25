@@ -1154,11 +1154,12 @@ body.key-edit:not(.key-live) #keyEditBox .setrow{display:none;}
 /* 预览态：一张居中窄卡，标题 + 一句说明 + 返回/开始 */
 .keyPrepTitle{display:none;font-family:'Noto Serif SC',serif;font-size:12.5px;font-weight:700;letter-spacing:.3em;text-indent:.3em;margin:0 0 5px;}
 /* 键位摆位里先挑摆哪一套：排位八招 / 无限四钮 */
-.keyModelRow{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 0 7px;}
+.keyModelRow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;margin:0 0 7px;}
 .keyModel{
   border:1px solid rgba(20,18,13,.30);background:rgba(255,253,246,.6);color:var(--ink2);
-  font-family:'Noto Sans SC',sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.14em;
-  padding:4px 10px;border-radius:2px;cursor:pointer;transition:background .14s,color .14s,border-color .14s;
+  font-family:'Noto Sans SC',sans-serif;font-size:10px;font-weight:500;letter-spacing:.10em;
+  padding:4px 9px;border-radius:2px;cursor:pointer;transition:background .14s,color .14s,border-color .14s;
+  text-indent:.10em;white-space:nowrap;
 }
 .keyModel.on{background:linear-gradient(170deg,#26221a,#14120d);color:#f7f1e2;border-color:var(--ink);}
 body.key-edit.key-live .keyModelRow{margin:0 8px 0 0;}
@@ -1426,7 +1427,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
           <section class="setpane on" id="paneKeys">
             <div class="setsec" id="keyModeBox">
               <h4>按 键</h4>
-              <p class="sethint" id="keyHint">出厂的八个位置顺手，就点「默认键位」；想按自己的手型摆，就点「自定义键位」，进画面里直接拖。排位八招与无限四钮各摆各的，面板上先挑摆哪一套。</p>
+              <p class="sethint" id="keyHint">出厂的八个位置顺手，就点「默认键位」；想按自己的手型摆，就点「自定义键位」，进画面里直接拖。排位、五气、无限、三足、终极五套各摆各的，面板上先挑摆哪一套。</p>
               <div class="keyModes" id="keyModes">
                 <button class="btn" id="keyModeDef">默 认 键 位</button>
                 <button class="btn" id="keyModeCus">自 定 义 键 位</button>
@@ -1435,8 +1436,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
             <div class="setsec keyOnlyEdit" id="keyEditBox">
               <div class="keyPrepTitle">按 键 摆 位</div>
               <div class="keyModelRow" id="keyModelRow">
-                <button class="keyModel on" id="keyModelRank" data-m="rank">排 位 八 招</button>
-                <button class="keyModel" id="keyModelInf" data-m="inf">无 限 四 钮</button>
+                <button class="keyModel on" id="keyModelRank" data-m="rank">排 位 模 式</button>
+                <button class="keyModel" id="keyModelQ6" data-m="q6">五 气 对 决</button>
+                <button class="keyModel" id="keyModelInf" data-m="inf">无 限 战 争</button>
+                <button class="keyModel" id="keyModelTri" data-m="tri">三 足 鼎 立</button>
+                <button class="keyModel" id="keyModelUlt" data-m="ult">终 极 战 争</button>
               </div>
               <p class="sethint" id="keyEditHint">点一个键名选中它，再在画面上按住拖动摆位；大小用滑杆调。改动自动保存。</p>
               <div class="setchips" id="setChips"></div>
@@ -1558,7 +1562,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.8.0</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.8.1</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>键位摆位的标签栏从两枚扩到<b>五枚</b>：<b>排位模式 / 五气对决 / 无限战争 / 三足鼎立 / 终极战争</b>，每一局各存<b>一套</b>自己的键位，互不顶掉——五气从前跟排位共用一手位子，如今单开一套。旧版存下的手位照旧认作排位那一套，其余从头摆。</li>
+      </ul>
+      <div class="logrow"><b>v2.8.0</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>必杀技</b>（原名写错成「双杀技」，改回来了）不再与<b>轰</b>共用神龙天降那一记<b>俯冲咬人</b>：如今神龙只<b>探出半身悬在半空</b>，张口朝对手喷出一道息流——或是一大片<b>火</b>（朱红卷着纸白、火星四散），或是一串<b>冰锥</b>（墨青锥身、白尖、带霜雾），每次出手随机演一种。砸中仍是<b>三格</b>、四气，被盾挡、被门吞、被安免的处理与其余招式一致。
       </ul>
@@ -2527,7 +2535,8 @@ const ALLIDS = ORDER.concat(['hui','df','sd','fy2','fy3','ft1','ft2','hg1','hg2'
 /* 键位摆位面板：开着的时候，画面要按「正在摆的那一套」排，而不是按这一局的局制。
    出了面板就还给局制本身——摆位只是摆位，不碰正在打的那一局。 */
 let KEYEDIT=false,KEYMODEL='rank';
-const previewModel=()=>KEYEDIT?KEYMODEL:(MODE==='ult'?'ult':(MODE==='inf'?'inf':(MODE==='tri'?'tri':'rank')));
+const KEYMODES=['rank','q6','inf','tri','ult'];
+const previewModel=()=>KEYEDIT?KEYMODEL:(MODE==='ult'?'ult':(MODE==='inf'?'inf':(MODE==='tri'?'tri':(MODE==='q6'?'q6':'rank'))));
 /* 终极战争：手上有什么就挂什么，次序只管渲染（不出招的排在前面，出手的排后面） */
 const MODEL_ULT_ORDER=['xi','fy','ft1','ft2','fy2','fy3','lk','an','sh','sg','hg1','hg2','hp','hp2'];
 const modelOrder=()=>{const p=previewModel();
@@ -2578,10 +2587,12 @@ const SCALE=Object.assign({},DEFAULT_SCALE);
 let DISC=52;   // 圆盘直径缓存，避免拖动时每帧强制重算样式
 /* 设置：音量 / 键位大小 / 键位位置（位置存归一化坐标，换机型不走样） */
 const DEFAULT_SET={bgm:.55,sfx:.75};
-const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,pos:{}};
+/* 位置按「局制」各存一套：排位 / 五气 / 无限 / 三足 / 终极，面板上先挑摆哪一套 */
+const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,pos:{rank:{},q6:{},inf:{},tri:{},ult:{}}};
+const posBag=()=>{const k=previewModel();return SET.pos[k]||(SET.pos[k]={});};
 const SETKEY='yige.settings.v1';
 /* 摆位格式：改一次默认排布就抬一版，旧版存下的拖拽位子当废纸放过，免得新默认被旧手位顶掉 */
-const POSVER=2;
+const POSVER=3;
 function loadSettings(){
   try{
     const j=JSON.parse(localStorage.getItem(SETKEY)||'null');
@@ -2591,9 +2602,21 @@ function loadSettings(){
     if(j.scale)for(const k in DEFAULT_SCALE){
       const v=+j.scale[k];if(v>0)SCALE[k]=Math.max(.6,Math.min(1.85,v));
     }
-    if(j.pos&&j.posVer===POSVER)for(const k in DEFAULT_SCALE){
-      const o=j.pos[k];
-      if(o&&typeof o.x==='number'&&typeof o.y==='number')SET.pos[k]={x:o.x,y:o.y};
+    if(j.pos&&j.posVer===POSVER){
+      /* 3：五套各一份 */
+      for(const m of KEYMODES){
+        const bag=j.pos[m];if(!bag)continue;
+        for(const k in bag){
+          const o=bag[k];
+          if(o&&typeof o.x==='number'&&typeof o.y==='number')SET.pos[m][k]={x:o.x,y:o.y};
+        }
+      }
+    }else if(j.pos&&j.posVer===2){
+      /* 2：旧版只有平铺的一套，认作排位那一套，其余从头摆 */
+      for(const k in j.pos){
+        const o=j.pos[k];
+        if(o&&typeof o.x==='number'&&typeof o.y==='number')SET.pos.rank[k]={x:o.x,y:o.y};
+      }
     }
   }catch(e){}
 }
@@ -3708,7 +3731,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.8.0';
+const VERSION='2.8.1';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3806,7 +3829,7 @@ function layoutFans(){
 /* 落键：有自定义位置就用自定义，否则用默认弧排；一律不许越出画面 */
 function putKey(id,x,y,r){
   const b=btnMe[id];if(!b)return;
-  const o=SET.pos[id];
+  const o=posBag()[id];
   if(o){x=o.x*r.width;y=o.y*r.height;}
   const disc=discNow();
   const rad=disc*SCALE[id]/2,pad=Math.max(4,r.width*.006);
@@ -18175,7 +18198,7 @@ function buildSetChips(){
 }
 /* 面板里换一套键位：板上的键重新露出来、按那一套的弧排站位 */
 function setKeyModel(m){
-  KEYMODEL=(m==='inf')?'inf':'rank';
+  KEYMODEL=(KEYMODES.indexOf(m)>=0)?m:'rank';
   const row=$('#keyModelRow');
   if(row)for(const b of row.children)b.classList.toggle('on',b.dataset.m===KEYMODEL);
   syncKeyNames();
@@ -18229,7 +18252,7 @@ function openSettings(from){
 }
 /* 只重置键位（位置 + 大小），不动音量 */
 function resetKeyLayout(){
-  SET.pos={};
+  SET.pos[previewModel()]={};
   for(const k in DEFAULT_SCALE){SCALE[k]=DEFAULT_SCALE[k];applyKeyScale(k);}
   saveSettings();renderFans();layoutFans();syncSettingsUI();
 }
@@ -18248,8 +18271,8 @@ function setKeyPhase(live){
   if(go)go.textContent=live?'完 成':'开 始';
   const hint=document.getElementById('keyEditHint');
   if(hint)hint.textContent=live
-    ? '点一个键名选中它，再在画面上按住拖动摆位；大小用滑杆调。上方可换排位八招 / 无限四钮。'
-    : '这是开局时的真实画面。点「开始」，或直接点画面上任意一个键，就能拖着摆；上方可换摆哪一套。';
+    ? '点一个键名选中它，再在画面上按住拖动摆位；大小用滑杆调。上方五枚标签各是一套局制的键位，摆哪套就点哪枚。'
+    : '这是开局时的真实画面。点「开始」，或直接点画面上任意一个键，就能拖着摆；上方可换摆哪一套局制。';
   if(live){if(!EDIT)enterEdit();}else if(EDIT)exitEdit();
   syncSettingsUI();
 }
@@ -18258,8 +18281,8 @@ function enterKeyEdit(){
   document.body.classList.add('key-edit');
   document.body.classList.remove('key-live');
   if(EDIT)exitEdit();
-  /* 进面板先按这一局的局制摆：打排位就摆八招，打无限就摆四钮 */
-  setKeyModel(MODE==='inf'?'inf':'rank');
+  /* 进面板先按这一局的局制摆：打哪一局就摆哪一套 */
+  setKeyModel(KEYMODES.indexOf(MODE)>=0?MODE:'rank');
   setKeyPhase(false);
 }
 function leaveKeyEdit(){
@@ -18342,7 +18365,7 @@ function dragMove(e){
   const r=DRAG.r,p=localIn(DRAG.rc,e.clientX,e.clientY);
   const x=clamp(p.x-DRAG.dx,DRAG.pad+DRAG.rad,r.width-DRAG.pad-DRAG.rad);
   const y=clamp(p.y-DRAG.dy,DRAG.pad+DRAG.rad,r.height-DRAG.pad-DRAG.rad);
-  SET.pos[DRAG.id]={x:x/r.width,y:y/r.height};
+  posBag()[DRAG.id]={x:x/r.width,y:y/r.height};
   const b=btnMe[DRAG.id];
   if(b){b.style.left=x+'px';b.style.top=y+'px';}
 }
