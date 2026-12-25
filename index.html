@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.37</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.38</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>终极装甲</b>的反手改成<b>一定会打出去</b>：甲穿在身上，先挡下一格，随后不管这一合挨没挨到、对面出没出招，都补那一格<b>金属流体</b>；只有自己被<b>安</b>免掉、或对面<b>闪</b>掉时才打不出。这一格只有一格，所以在<b>轰</b>（两格）与<b>必杀技</b>（三格）面前挡得下、换不过——挨到了照样掉血，红杠与受身也照出。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.37</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>终极装甲</b>不再举那两面盾：这一手就是<b>把甲穿在身上</b>，挡下来招靠的是甲面本身——来招打在胸前甲上，迸一道劈痕与一圈银屑，跟着甲化成手里那杆<b>金属流体</b>、反手补出去。终极防御（全息坚果两层）与判定、扣气、伤害一格未动。</li>
       </ul>
@@ -1941,7 +1945,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="logrow"><b>v2.7.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>娱乐第四局 <b>终 极 战 争</b>：择局右下那格「敬请期待」换成它。开局各<b>一格血、一条命</b>，起手只有<b>普通防御 / 吸气 / 普攻</b>三枚钮；两边先各<b>择一系</b>（防御 · 特殊 · 攻击），此后<b>每满三合</b>只在自己那一系里挑一个<b>相邻</b>的节点养上去，<b>老招一枚不丢</b>。</li>
-        <li>三系各两层：防御系 <b>终极防御</b>（身前立一棵全息坚果，两层投影各挡一格，共挡两格）→ <b>终极装甲</b>（<b>把甲穿在身上</b>，来招撞在甲面上挡下这一刀，反手补一记<b>金属流体</b>），旁支 <b>普通反弹</b> → <b>终极反弹</b>（两道不同的门）；特殊系 <b>闪</b>只多一次机会、不另立钮，<b>锁</b>把人拎到半空、四肢一张，被安封住的招<b>当场全解</b>；攻击系 <b>轰</b> → <b>必杀技</b>（神龙吐焰三格），<b>横劈</b> → <b>开天辟地</b>（巨斧自天而降，1 格）。</li>
+        <li>三系各两层：防御系 <b>终极防御</b>（身前立一棵全息坚果，两层投影各挡一格，共挡两格）→ <b>终极装甲</b>（<b>把甲穿在身上</b>，先挡下一格；随后不论这一合挨没挨到，都反手打出一格<b>金属流体</b>——
+一格换不过两格的轰、三格的必杀技），旁支 <b>普通反弹</b> → <b>终极反弹</b>（两道不同的门）；特殊系 <b>闪</b>只多一次机会、不另立钮，<b>锁</b>把人拎到半空、四肢一张，被安封住的招<b>当场全解</b>；攻击系 <b>轰</b> → <b>必杀技</b>（神龙吐焰三格），<b>横劈</b> → <b>开天辟地</b>（巨斧自天而降，1 格）。</li>
         <li>择局那格补上同款<b>新手教程</b>，八步把三系各走一遍；顶栏照旧只挂<b>一颗红星</b>，旁边写着「再几合养」。</li>
       </ul>
       <div class="logrow"><b>v2.6.8</b><i>2026.12.24</i></div>
@@ -3207,7 +3212,7 @@ const ULT_TREE={
 /* 牌面上的字：from 是眼下那一格，v 是养上去那一格；锁与开天没有数，只写一个「解」 */
 const ULT_NODE={
   fy2:{name:'终 极 防 御',from:1,v:2,u:'格',tip:'1 气 · 身前立一棵全息坚果，两层投影各挡一格'},
-  fy3:{name:'终 极 装 甲',v:1,u:'格',tip:'2 气 · 披甲在身，挡下一刀再反手一记金属流体'},
+  fy3:{name:'终 极 装 甲',v:1,u:'格',tip:'2 气 · 披甲挡下一格，不论挨没挨到都反手打出一格金属流体'},
   ft1:{name:'普 通 反 弹',v:1,u:'格',tip:'0 气 · 恰一格来招，原样送回'},
   ft2:{name:'终 极 反 弹',from:1,v:2,u:'格',tip:'2 气 · 人鼓成一只球，来几格返几格，最多两格'},
   sh: {name:'闪',from:0,v:1,u:'次',tip:'不耗气 · 多一次闪'},
@@ -3953,7 +3958,8 @@ function fxTriCross(fromWho,tgts){
 /* 一格血、一条命，招的格数全写在招上：盾挡几格就从来招里削几格（削穿的余数照落），
    门有容量：来招不超过门的格数，就整记吞下、原样送回（普通门恰一格，终极门两格以内），
    超过就吞不下；安免一切并永封对方这一手，横劈与开天穿得过去；开天另破反弹，但盾挡得住它、
-   也不会把盾劈碎。装甲挡下自己一格没落时才反手。对撞仍照常相抵。 */
+   也不会把盾劈碎。装甲挡下一格，随后不论这一合挨没挨到都反手打出一格金属流体——
+   只有自己被安免掉、或对面闪掉时才打不出。一格换不过两格的轰与三格的必杀技。对撞仍照常相抵。 */
 function simUlt(aId,bId){
   const A=aId?MOVES[aId]:null, B=bId?MOVES[bId]:null;
   const pierceA=!!(A&&A.pierce), pierceB=!!(B&&B.pierce);
@@ -3981,8 +3987,9 @@ function simUlt(aId,bId){
   if(rfA>0&&!pierceB&&!r.dodgeB&&toA>0&&toA<=rfA){const v=toA;toA=0;refToB=v;r.refA=v;}
   if(rfB>0&&!pierceA&&!r.dodgeA&&toB>0&&toB<=rfB){const v=toB;toB=0;refToA=v;r.refB=v;}
   const atkA=!!(A&&A.dmg), atkB=!!(B&&B.dmg);
-  if(aId==='fy3'&&atkB&&!r.voidB&&!r.dodgeA&&r.blockA>0&&toA===0){r.counterA=true;toB+=1;}
-  if(bId==='fy3'&&atkA&&!r.voidA&&!r.dodgeB&&r.blockB>0&&toB===0){r.counterB=true;toA+=1;}
+  /* 装甲反手不再看「这一合挨没挨到」：甲在身上就补这一格，只被安免或对面闪掉才作罢 */
+  if(aId==='fy3'&&!r.voidA&&!r.dodgeB){r.counterA=true;toB+=1;}
+  if(bId==='fy3'&&!r.voidB&&!r.dodgeA){r.counterB=true;toA+=1;}
   r.qiA=(aId==='xi')?1:0;
   r.qiB=(bId==='xi')?1:0;
   let totA=toA+refToA,totB=toB+refToB;
@@ -4818,7 +4825,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.37';
+const VERSION='2.12.38';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -18751,16 +18758,16 @@ async function resolveRound(){
   }
   if(r.toA>0&&!slain.me){
     /* 必杀技不打红杠，交给它自身的收人特效；装甲反手那一下也自己演过了 */
-    if(b!=='hg'&&b!=='hg2'&&b!=='hp2'&&!r.counterA){fxRedFlash();fxInkBurst('me');}
-    if(!r.counterA)playAnim('me','hurt',420);
+    if(b!=='hg'&&b!=='hg2'&&b!=='hp2'&&(!r.counterA||r.toA>0)){fxRedFlash();fxInkBurst('me');}
+    if(!r.counterA||r.toA>0)playAnim('me','hurt',420);
     SFX.hit();G.me.hp=Math.max((TUT.on&&MODE==='ult')?1:0,G.me.hp-r.toA);
     floatHp('me',r.toA,'down');
     camPunch(1.017,10);
     await w(165);
   }
   if(r.toB>0&&!slain.ai){
-    if(a!=='hg'&&a!=='hg2'&&a!=='hp2'&&!r.counterB){fxRedFlash();fxInkBurst('ai');}
-    if(!r.counterB)playAnim('ai','hurt',420);
+    if(a!=='hg'&&a!=='hg2'&&a!=='hp2'&&(!r.counterB||r.toB>0)){fxRedFlash();fxInkBurst('ai');}
+    if(!r.counterB||r.toB>0)playAnim('ai','hurt',420);
     SFX.hit();G.ai.hp=Math.max((TUT.on&&MODE==='ult')?1:0,G.ai.hp-r.toB);
     floatHp('ai',r.toB,'down');
     camPunch(1.017,10);
