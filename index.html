@@ -19210,10 +19210,21 @@ function fpXiHui(u,cx,base){
     g.save();
     for(let i=0;i<4;i++){
       const r=Math.min(fpXiR(p)*(1+i*.12),H*(.72+i*.07));
-      g.globalAlpha=fade*(.40-.06*i);
-      g.strokeStyle=(i%2)?fpGold(.92):fpPaper(.95);
-      g.lineWidth=Math.max(1.2,u*(.014-i*.0016));
+      g.globalAlpha=fade*(.66-.08*i);
+      g.strokeStyle=(i%2)?fpGold(.96):fpPaper(.98);
+      g.lineWidth=Math.max(1.8,u*(.022-i*.0028));
       g.beginPath(); g.arc(cx,hy,r,0,TAU); g.stroke();
+    }
+    /* 环上刻度：一圈短竖划随吸气往里收，光环才不像一根淡线 */
+    g.globalAlpha=fade*.70; g.strokeStyle=fpGold(.94); g.lineCap='round';
+    for(let n=0;n<24;n++){
+      const a=n*TAU/24+p*.9;
+      const r0=Math.min(fpXiR(p),H*.72)*.94, r1=Math.min(fpXiR(p),H*.72)*(n%3?1.0:1.07);
+      g.lineWidth=Math.max(1.2,u*.010);
+      g.beginPath();
+      g.moveTo(cx+Math.cos(a)*r0,hy+Math.sin(a)*r0);
+      g.lineTo(cx+Math.cos(a)*r1,hy+Math.sin(a)*r1);
+      g.stroke();
     }
     const rg=g.createRadialGradient(cx,hy,0,cx,hy,H*.26);
     rg.addColorStop(0,'rgba(246,226,176,'+(.50*fade).toFixed(3)+')');
@@ -20118,7 +20129,7 @@ function fpAnWang(u,cx,base){
     g.translate(cx,hy);
     const breathe=1+.02*Math.sin(p*7);
     g.scale(breathe,breathe);
-    g.strokeStyle='rgba(196,198,192,.90)'; g.lineWidth=Math.max(1,u*.006);
+    g.strokeStyle='rgba(62,58,48,.62)'; g.lineWidth=Math.max(1.4,u*.009);
     /* 径向丝 */
     for(let i=0;i<12;i++){
       const a=i*TAU/12+.12;
@@ -20128,7 +20139,7 @@ function fpAnWang(u,cx,base){
       g.stroke();
     }
     /* 环丝：向内收的折线 */
-    g.strokeStyle='rgba(214,216,210,.92)'; g.lineWidth=Math.max(1,u*.005);
+    g.strokeStyle='rgba(62,58,48,.50)'; g.lineWidth=Math.max(1.2,u*.008);
     for(let k=1;k<=5;k++){
       const rr=R*(.20+.17*k);
       g.beginPath();
@@ -20144,8 +20155,10 @@ function fpAnWang(u,cx,base){
     for(let i=0;i<9;i++){
       const a=i*TAU/9+.4, rr=R*(.24+.16*((i*5)%5));
       const x=Math.cos(a)*rr*1.1, y=Math.sin(a)*rr*.84;
-      g.fillStyle='rgba(250,252,252,.92)';
-      g.beginPath(); g.arc(x,y,Math.max(1,u*.010),0,TAU); g.fill();
+      g.fillStyle='rgba(250,252,252,.96)';
+      g.beginPath(); g.arc(x,y,Math.max(1.6,u*.014),0,TAU); g.fill();
+      g.strokeStyle='rgba(62,58,48,.55)'; g.lineWidth=Math.max(1,u*.006);
+      g.beginPath(); g.arc(x,y,Math.max(1.6,u*.014),0,TAU); g.stroke();
       g.fillStyle='rgba(120,140,150,.55)';
       g.beginPath(); g.arc(x+u*.003,y+u*.003,Math.max(.7,u*.005),0,TAU); g.fill();
     }
