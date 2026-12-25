@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.38</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.39</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>必杀技</b>的天幕重做：不再是<b>日、月两颗圆盘绕着人转</b>，也不再有那圈会转的<b>天盘</b>；改成<b>整片背景超速流动</b>——天光按<b>晓 → 午 → 暮 → 夜</b>的时辰一路快放过去（一口气两趟昼与夜），入夜时整片景自己压暗、藏起星子再化掉，云带与风速线横飞，只留一道横贯全幅的光带在走。甲式收在白昼、乙式收在夜里，与「<b>日轮</b> / <b>月轮 · 一刀两断</b>」那两句对得上。伤害、气、判定、时长与 AI 一行未动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.38</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>终极装甲</b>的反手改成<b>一定会打出去</b>：甲穿在身上，先挡下一格，随后不管这一合挨没挨到、对面出没出招，都补那一格<b>金属流体</b>；只有自己被<b>安</b>免掉、或对面<b>闪</b>掉时才打不出。这一格只有一格，所以在<b>轰</b>（两格）与<b>必杀技</b>（三格）面前挡得下、换不过——挨到了照样掉血，红杠与受身也照出。</li>
       </ul>
@@ -3220,7 +3224,7 @@ const ULT_NODE={
   an: {name:'安',from:0,v:1,u:'次',tip:'2 气 · 免这一记，并永封对面一手'},
   lk: {name:'锁',v:'解',u:'',tip:'0 气 · 拎到半空，被封的招全解回来'},
   hg1:{name:'轰',from:1,v:2,u:'格',tip:'2 气 · 两格伤害，神龙天降'},
-  hg2:{name:'必 杀 技',from:2,v:3,u:'格',tip:'4 气 · 日月轮转，一道头标斩成两半'},
+  hg2:{name:'必 杀 技',from:2,v:3,u:'格',tip:'4 气 · 背景日月流转，一道头标斩成两半'},
   hp: {name:'横 劈',v:1,u:'格',tip:'2 气 · 穿安，且不可被封'},
   hp2:{name:'开 天 辟 地',v:1,u:'格',tip:'2 气 · 1 格 · 斧自天降，穿安破反弹；盾挡得住，盾不碎'}
 };
@@ -4825,7 +4829,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.38';
+const VERSION='2.12.39';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -8757,66 +8761,92 @@ const EDGE=[['M',.33,-1.08],['C',.42,-.98,.48,-.82,.475,-.66],
    扑上去一刀，刃光过处人断成两半，各自滑开、坠下、化墨。 */
 
 /* 日 / 月：仿景里那颗日月的画法——带笔意的圆、外一圈极淡的光、月面几点桂影 */
-function drawSkyBody(g,x,y,r,day,fade){
-  g.save();
-  const hc=day?'198,92,58':'204,214,226';
-  const a1=(day?0.20:0.17)*fade, a2=(day?0.07:0.06)*fade;
-  const rg=g.createRadialGradient(x,y,0,x,y,r*3.4);
-  rg.addColorStop(0,'rgba('+hc+','+a1.toFixed(3)+')');
-  rg.addColorStop(.45,'rgba('+hc+','+a2.toFixed(3)+')');
-  rg.addColorStop(1,'rgba('+hc+',0)');
-  g.fillStyle=rg;g.beginPath();g.arc(x,y,r*3.4,0,TAU);g.fill();
-  g.globalAlpha=(day?0.50:0.62)*fade;
-  g.fillStyle=day?'rgb(198,88,56)':'rgb(246,243,234)';
-  g.beginPath();
-  for(let i=0;i<=32;i++){
-    const a=i/32*TAU,rr=r*(1+Math.sin(a*3+1.7)*.014+Math.sin(a*7+.4)*.009);
-    const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
-    i?g.lineTo(px,py):g.moveTo(px,py);
-  }
-  g.closePath();g.fill();
-  /* 同一路径再描一圈暗边：宣纸底太浅，月亮不描边就整颗化进纸里读不出来 */
-  g.globalAlpha=(day?0.30:0.28)*fade;
-  g.strokeStyle=day?'rgba(120,42,24,1)':'rgba(56,54,50,1)';
-  g.lineWidth=Math.max(1,r*.045);g.stroke();
-  if(!day){
-    g.globalAlpha=.14*fade;g.fillStyle=INK;
-    for(const d of[[-.28,-.18,.30],[.22,.10,.22],[-.05,.34,.16]]){
-      g.beginPath();g.arc(x+r*d[0],y+r*d[1],r*d[2],0,TAU);g.fill();
-    }
-  }
-  g.globalAlpha=(day?0.24:0.22)*fade;
-  g.fillStyle='rgba(250,246,236,1)';
-  g.beginPath();g.ellipse(x,y+r*(day?0.42:0.34),r*1.9,r*.24,0,0,TAU);g.fill();
-  g.restore();
-}
-
-/* 天盘：一道细墨环，环上一圈刻度慢慢转；日月各占半圈交替 */
-function fxZeroSky(lead,rounds,ms){
+/* 天幕：不是日月绕人转，是整片背景超速流动，把「日月流转」演成一趟快放——
+   天光按晓 → 午 → 暮 → 夜的时辰一路扫过去，云带与风速线整幅横飞，入夜现星、出夜化星。
+   不再画日、月那两颗圆盘，只留一道横贯全幅的光带在走。 */
+function fxZeroSky(lead,cycles,ms){
+  const N=Math.max(1,Math.round(cycles||1));
+  const R=mulberry32((((ms|0)*7919)^(lead?0x9e3779b9:0x05f3a71b))>>>0);
+  const streaks=[],bands=[],stars=[];
+  for(let i=0;i<44;i++)streaks.push({y:.02+R()*.50,th:.0012+R()*.0034,sp:.7+R()*2.8,
+    len:.14+R()*.42,off:R(),a:.05+R()*.10,tilt:(R()-.5)*.012});
+  for(let i=0;i<16;i++)streaks.push({y:.50+R()*.16,th:.0010+R()*.0022,sp:1.6+R()*3.4,
+    len:.20+R()*.50,off:R(),a:.05+R()*.08,tilt:(R()-.5)*.008});
+  for(let i=0;i<7;i++)bands.push({y:.08+R()*.46,hx:.22+R()*.34,hy:.026+R()*.052,
+    sp:.30+R()*.60,off:R(),a:.06+R()*.09});
+  for(let i=0;i<34;i++)stars.push({x:.02+R()*.96,y:.03+R()*.44,r:.0016+R()*.0030,tw:R()*TAU});
+  /* 时辰取景：甲式（0）收在白昼、乙式（1）收在夜里，与「日轮 / 月轮」那两句浮字对得上 */
+  const ph0=lead?.66:0;
+  const STOPS=[[0,252,246,232,.09],[.18,255,236,190,.16],[.40,244,190,128,.21],
+               [.54,206,106,68,.24],[.72,44,58,96,.30],[.90,128,132,158,.13],[1,252,246,232,.09]];
+  const tint=c=>{for(let i=1;i<STOPS.length;i++){const a=STOPS[i-1],b=STOPS[i];
+      if(c<=b[0]){const k=(b[0]-a[0])?(c-a[0])/(b[0]-a[0]):0;
+        return [a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,a[3]+(b[3]-a[3])*k,a[4]+(b[4]-a[4])*k];}}
+    const z=STOPS[STOPS.length-1];return [z[1],z[2],z[3],z[4]];};
+  const bot=H;
   addSkyFx(ms,(g,q)=>{
-    const u=geo.unit(),cx=W*.5,cy=H*.335,rx=u*.98,ry=u*.60;
-    const fade=Math.min(1,q/.08)*Math.min(1,(1-q)/.14);
-    const ang=-Math.PI/2+q*TAU*rounds+(lead?Math.PI:0);
-    const P=(a,f)=>[cx+Math.cos(a)*rx*f,cy+Math.sin(a)*ry*f];
+    const fade=Math.min(1,q/.07)*Math.min(1,(1-q)/.13);
+    const tt=q*N+ph0,c=tt-Math.floor(tt);
+    const col=tint(c);
+    const nightF=Math.max(0,Math.min(1,Math.min((c-.62)/.10,(.93-c)/.10)));
+    const dayF=1-nightF;
+    const A=v=>Math.max(0,v*fade).toFixed(3);
+    const rgb=(col[0]|0)+','+(col[1]|0)+','+(col[2]|0);
     g.save();
-    /* 天盘：一层极淡的底、一道墨环、环上两圈刻度，刻度随盘慢转 */
-    g.globalAlpha=.045*fade;g.fillStyle='rgba(96,84,70,1)';
-    g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);g.fill();
-    g.strokeStyle=INK;
-    g.globalAlpha=.26*fade;g.lineWidth=1.6;
-    g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);g.stroke();
-    g.globalAlpha=.10*fade;g.lineWidth=1;
-    g.beginPath();g.ellipse(cx,cy,rx*.93,ry*.93,0,0,TAU);g.stroke();
-    for(let i=0;i<24;i++){
-      const a=i/24*TAU+ang*.18;
-      const p0=P(a,.985),p1=P(a,(i%4)?1.014:1.052);
-      g.globalAlpha=((i%4)?.15:.26)*fade;
-      g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.stroke();
+    /* 一、整片天光：一条自上而下渐隐的时辰色，晓白 → 午金 → 暮橘 → 夜墨，一路快放 */
+    const gs=g.createLinearGradient(0,0,0,bot);
+    gs.addColorStop(0,'rgba('+rgb+','+A(col[3])+')');
+    gs.addColorStop(.50,'rgba('+rgb+','+A(col[3]*.66)+')');
+    gs.addColorStop(.84,'rgba('+rgb+','+A(col[3]*.34)+')');
+    gs.addColorStop(1,'rgba('+rgb+','+A(col[3]*.16)+')');
+    g.fillStyle=gs;g.fillRect(0,0,W,bot);
+    /* 入夜那一段走「乘」：纸色与远山自己沉下去，天是真的黑了；人后画，仍是墨 */
+    if(nightF>.01){
+      g.globalCompositeOperation='multiply';
+      const ns=g.createLinearGradient(0,0,0,bot);
+      const na=(.82*nightF*fade).toFixed(3), nb=(.62*nightF*fade).toFixed(3);
+      ns.addColorStop(0,'rgba(142,152,188,'+na+')');
+      ns.addColorStop(.55,'rgba(152,160,192,'+na+')');
+      ns.addColorStop(1,'rgba(168,172,192,'+nb+')');
+      g.fillStyle=ns;g.fillRect(0,0,W,bot);
+      g.globalCompositeOperation='source-over';
     }
-    /* 日与月一前一后各在盘子一端，绕满几轮就换几轮 */
-    const ps=P(ang,1),pm=P(ang+Math.PI,1);
-    drawSkyBody(g,ps[0],ps[1],u*.315,true,fade);
-    drawSkyBody(g,pm[0],pm[1],u*.255,false,fade);
+    /* 二、一道横贯整幅的光带在走：不画日头，只让光的位置一夜之间挪过去 */
+    const ly=bot*(.18+.62*(.5-.5*Math.cos(c*TAU)));
+    const lg=g.createLinearGradient(0,ly-H*.16,0,ly+H*.16);
+    lg.addColorStop(0,'rgba(255,236,198,0)');
+    lg.addColorStop(.5,'rgba(255,236,198,'+A(.10*dayF)+')');
+    lg.addColorStop(1,'rgba(255,236,198,0)');
+    g.fillStyle=lg;g.fillRect(0,Math.max(0,ly-H*.16),W,Math.min(H*.32,H));
+    /* 三、云带：整幅横飞，越飞越快，像放着快进 */
+    for(const b of bands){
+      const x=(((q*N*b.sp+b.off)%1.35)-.2)*W, y=b.y*H;
+      const bw=nightF>.5?[176,184,206]:[252,248,238];
+      const rg=g.createRadialGradient(x,y,0,x,y,b.hx*W);
+      rg.addColorStop(0,'rgba('+bw[0]+','+bw[1]+','+bw[2]+','+A(b.a)+')');
+      rg.addColorStop(.55,'rgba('+bw[0]+','+bw[1]+','+bw[2]+','+A(b.a*.42)+')');
+      rg.addColorStop(1,'rgba('+bw[0]+','+bw[1]+','+bw[2]+',0)');
+      g.fillStyle=rg;g.beginPath();g.ellipse(x,y,b.hx*W,b.hy*H,0,0,TAU);g.fill();
+    }
+    /* 四、风速线：一道压一道地横掠，快进全靠它们读出来 */
+    g.lineCap='round';g.strokeStyle=INK;
+    for(const s of streaks){
+      const x0=(((q*N*s.sp+s.off)%1.30)-.16)*W, y=s.y*H;
+      g.globalAlpha=A(s.a);
+      g.lineWidth=Math.max(1,s.th*W);
+      g.beginPath();g.moveTo(x0,y);g.lineTo(x0+s.len*W,y+s.tilt*H);g.stroke();
+    }
+    g.globalAlpha=1;
+    /* 五、入夜现星、出夜化星：星只亮不绕，天自己转过去 */
+    if(nightF>.02){
+      for(const st of stars){
+        const tw=.5+.5*Math.sin(q*N*TAU*2.2+st.tw);
+        g.globalAlpha=A(nightF*(.42+.50*tw));
+        g.fillStyle='rgba(250,248,240,1)';
+        g.beginPath();g.arc(st.x*W,st.y*H,Math.max(1,st.r*W),0,TAU);g.fill();
+      }
+      g.globalAlpha=1;
+    }
     g.restore();
   });
 }
@@ -17894,7 +17924,7 @@ async function resolveRound(){
       home();playAnim(who,'idle',240);
       return;
     }
-    /* ===== 必杀技：飞到正中 · 日月轮转几轮 · 头标一刀两断 ===== */
+    /* ===== 必杀技：飞到正中 · 背景日月流转几趟 · 头标一刀两断 ===== */
     if(look==='zero'){
       const foeHold=holds[foe];
       const uu=geo.unit();
@@ -17905,8 +17935,8 @@ async function resolveRound(){
       const absorbed=(plan.stop==='portal'&&plan.mode==='absorb');
       const blocked=(plan.stop==='shield'&&plan.mode==='block');
       const dashedOff=(plan.stop==='dodge');
-      /* 甲式：日先起、刃自后上方落下（切线陡，两半左右滑开）
-         乙式：月先起、刃从身前低位翻上去（切线平，两半上下分开） */
+      /* 甲式：天光收在白昼、刃自后上方落下（切线陡，两半左右滑开）
+         乙式：天光收在夜里、刃从身前低位翻上去（切线平，两半上下分开） */
       const aimBias=vi?-0.20:0.12;          /* 甲式压着肩颈落下，乙式从腰下撩上去 */
       const r0=vi?0.95:-2.36, r1=vi?-0.20:0.12;
       await w(Math.max(0,POSE_REL*.62));
@@ -17917,8 +17947,8 @@ async function resolveRound(){
       playAnim(who,'idle',260);
       burstAt(anchor(who).x,anchor(who).y+uu*.52,C.pale,1);
       boatKick(.7);
-      /* 二、身后的日月一直轮换几轮 */
-      fxZeroSky(vi,1.62,1500);
+      /* 二、整片背景超速流动：天光、云、风一线飞过两趟昼与夜 */
+      fxZeroSky(vi,2,1500);
       tone(196,1.1,'sine',.05,-30);tone(294,1.0,'triangle',.022,40);
       setTimeout(()=>{tone(392,.9,'sine',.028,-20);},280);
       setTimeout(()=>{tone(262,.9,'sine',.024,-24);},620);
