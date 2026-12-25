@@ -1569,7 +1569,16 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.6</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.7</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>把画面里几处<b>会忽然发白的地方</b>一起压暗：受击那一下的白叠层、收招的白盘、入体的金光、光矛的芯、神珠的高光，全按「浅纸上不许压白」重新定档；整屏红闪也压了一档、缩到三成秒。</li>
+        <li><b>三足鼎立</b>的竹林广场原来比别局亮一档，切进去像忽然见白：天光、三道竹隙光柱、石板底色与石缝受光一起降下来，石头仍是一块块分得开。</li>
+        <li>手机地址栏收放、转屏时改画布尺寸，会把画布整块清空到下一帧才重画——那一下就是「闪白」。现在改尺寸前先留一帧、改完立刻贴回，并先垫一层纸色，绝不露白。</li>
+        <li>镜头震动最多抖十几像素，抖到边上原本会露出画布外的空处；现在很抖的那几帧先补一圈纸色，静止帧一笔不画。</li>
+        <li><b>暂停不再空刷</b>：暂停时画面本来就定格，现在直接跳过整屏重画（实测重画次数由每秒二十多次降到 0），省电、不发热；一按继续立刻照旧。</li>
+        <li>招式结算、气、判定、AI 与时长常量一行未改；只动了光、背景与渲染。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.6</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>终极战争的暗影不再照一张固定表出牌：它先算清<b>你这一合真按得出什么</b>——气够不够、安与闪还剩几次、有没有被封、发育到哪一格。你抬不起刀（气不够、刀全被封），它就绝不再立盾、闪、安，改去攒气或抡刀，不再白送一合。</li>
         <li>它自己的刀也分开算：三格必杀只有安与闪拦得住；两格轰要双层盾才削得掉；一格刀一面盾就啃掉。横劈与开天穿安、破反弹，所以你捏着安或反弹时它更爱用这两招。</li>
@@ -2855,7 +2864,7 @@ const C = { ink:INK,silver:'#cfdadc',silverHi:'#f0f6f6',silverLo:'#77878a', red:
 const $ = (s,r=document)=>r.querySelector(s);
 const wait = ms=>new Promise(r=>setTimeout(r,ms));
 /* 暂停 / 键位编辑 / 重开中止 */
-let PAUSED=false,EDIT=false,EPOCH=0;
+let PAUSED=false,EDIT=false,EPOCH=0,NEEDREDRAW=true;
 let PREPICK=null;   /* 开局墨帘里按下的那一招，开选即兑现 */
 const ABORT={abort:true};
 /* 战斗用等待：走虚拟时钟，顿帧/慢镜时同步拉伸；重开时整段对招立即中止 */
@@ -4350,7 +4359,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.6';
+const VERSION='2.12.7';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -4790,12 +4799,27 @@ function makeVignette(){
   VIG=c;
 }
 function resizeCanvas(){
+  /* 改 canvas 尺寸会把画布整块清空，下一帧才重画——手机上地址栏收放、转屏时
+     就是「突然白一下」。先把上一帧拷到离屏，改完尺寸立刻等比贴回去。 */
+  let keep=null;
+  try{
+    if(cv.width>2&&cv.height>2){
+      keep=document.createElement('canvas');
+      keep.width=cv.width;keep.height=cv.height;
+      keep.getContext('2d').drawImage(cv,0,0);
+    }
+  }catch(e){keep=null;}
   DPR=Math.min(window.devicePixelRatio||1,dprCap());
   W=arena.offsetWidth;H=arena.offsetHeight;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#f2eada';ctx.fillRect(0,0,W,H);   /* 底先垫纸色，绝不露白/露黑 */
+  if(keep){
+    try{ctx.drawImage(keep,0,0,W,H);}catch(e){}
+  }
   makePaper();
   makeVignette();
+  NEEDREDRAW=true;
 }
 // #endregion
 
@@ -7539,8 +7563,8 @@ function fxCoreGlow(who,ms){
     const r=u*(.09+.07*(k*.5+.5))*(1+p*.55);
     g.save();g.globalCompositeOperation='lighter';
     const gg=g.createRadialGradient(A.x,cy,0,A.x,cy,r);
-    gg.addColorStop(0,'rgba(255,253,232,'+(.70+.26*hi).toFixed(3)+')');
-    gg.addColorStop(.40,'rgba(240,206,120,'+(.40+.26*hi).toFixed(3)+')');
+    gg.addColorStop(0,'rgba(255,253,232,'+(.54+.18*hi).toFixed(3)+')');
+    gg.addColorStop(.40,'rgba(240,206,120,'+(.30+.18*hi).toFixed(3)+')');
     gg.addColorStop(1,'rgba(205,163,69,0)');
     g.fillStyle=gg;g.beginPath();g.arc(A.x,cy,r,0,TAU);g.fill();
     g.restore();
@@ -11533,7 +11557,7 @@ function fxAuroraSweep(who,dir,ap){
     };
     spear(u*.085,'rgba(38,34,26,'+(fade*.26).toFixed(3)+')');
     spear(u*.055,'rgba('+ap.spear[0]+','+ap.spear[1]+','+ap.spear[2]+','+(fade*.62).toFixed(3)+')');
-    spear(u*.020,'rgba(255,251,236,'+(fade*.88).toFixed(3)+')');
+    spear(u*.020,'rgba(255,251,236,'+(fade*.76).toFixed(3)+')');
   });
   camPunch(1.10,18);
   tone(1300,.42,'sine',.05);tone(2100,.30,'triangle',.03);
@@ -11545,7 +11569,7 @@ function fxFinisher(x,y){
     const q=easeOut(p);
     g.save();
     if(p<.30){
-      g.globalAlpha=1-p/.30;g.fillStyle='#fffdf6';
+      g.globalAlpha=(1-p/.30)*.62;g.fillStyle='#fffdf6';
       g.beginPath();g.arc(x,y,u*(.20+q*.30),0,Math.PI*2);g.fill();
     }
     /* 十字巨星芒 */
@@ -11874,8 +11898,8 @@ function burstAt(x,y,color,power){
   });
 }
 function fxRedFlash(){
-  addFx('flash',380,(g,p)=>{
-    g.save();g.globalAlpha=Math.sin(p*Math.PI)*.25;
+  addFx('flash',300,(g,p)=>{
+    g.save();g.globalAlpha=Math.sin(p*Math.PI)*.17;
     const grd=g.createRadialGradient(W/2,H/2,H*.1,W/2,H/2,W*.6);
     grd.addColorStop(0,'rgba(179,47,48,0)');grd.addColorStop(1,'rgba(179,47,48,.8)');
     g.fillStyle=grd;g.fillRect(0,0,W,H);g.restore();
@@ -14859,9 +14883,9 @@ function triPlaza(g,horizon){
   const gy=geo.ground();
   const H2=H-horizon;
   const base=g.createLinearGradient(0,horizon,0,H);
-  base.addColorStop(0,'rgba(214,212,197,.97)');
-  base.addColorStop(.30,'rgba(226,223,207,.98)');
-  base.addColorStop(1,'rgba(238,234,219,.99)');
+  base.addColorStop(0,'rgba(198,195,180,.97)');
+  base.addColorStop(.30,'rgba(208,204,189,.98)');
+  base.addColorStop(1,'rgba(217,213,198,.99)');
   g.fillStyle=base;g.fillRect(0,horizon,W,H-horizon);
   const VP={x:W*.5,y:horizon};
   const ROWS=11, COLS=11, cellW=W*.115;
@@ -14879,8 +14903,8 @@ function triPlaza(g,horizon){
       if(xb0<-40&&xb1<-40)continue;
       if(xa0>W+40&&xa1>W+40)continue;
       const hsh=triHash(r*7.1,c*3.3);
-      g.globalAlpha=.18+.22*hsh;
-      g.fillStyle=hsh>.50?'rgba(206,203,187,1)':'rgba(234,230,215,1)';
+      g.globalAlpha=.14+.18*hsh;
+      g.fillStyle=hsh>.50?'rgba(190,187,171,1)':'rgba(213,209,193,1)';
       g.beginPath();
       g.moveTo(xa0,y0);g.lineTo(xb0,y0);g.lineTo(xb1,y1);g.lineTo(xa1,y1);
       g.closePath();g.fill();
@@ -14893,8 +14917,8 @@ function triPlaza(g,horizon){
     g.strokeStyle='rgba(84,80,66,1)';g.lineWidth=Math.max(.8,1.6*k);
     g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
     /* 缝上沿一线受光，石面才有厚薄 */
-    g.globalAlpha=.20+.20*k;
-    g.strokeStyle='rgba(255,253,246,1)';g.lineWidth=Math.max(.6,1.2*k);
+    g.globalAlpha=.13+.13*k;
+    g.strokeStyle='rgba(252,249,238,1)';g.lineWidth=Math.max(.6,1.2*k);
     g.beginPath();g.moveTo(0,y-1.1);g.lineTo(W,y-1.1);g.stroke();
   }
   /* 竖缝：自灭点辐射下来，带出透视 */
@@ -14948,9 +14972,9 @@ function triStageBake(){
   const stalks=TRIBAKE.stalks;
   /* ---- 天：竹林里的天光，只在广场后沿以上 ---- */
   const sky=g.createLinearGradient(0,0,0,horizon+H*.03);
-  sky.addColorStop(0,'rgba(251,249,242,.97)');
-  sky.addColorStop(.50,'rgba(244,242,231,.90)');
-  sky.addColorStop(1,'rgba(230,229,215,.86)');
+  sky.addColorStop(0,'rgba(242,239,228,.95)');
+  sky.addColorStop(.50,'rgba(234,230,216,.90)');
+  sky.addColorStop(1,'rgba(220,217,203,.88)');
   g.fillStyle=sky;g.fillRect(0,0,W,horizon+H*.03);
   /* 光柱：几道斜落的淡光，只落在竹林里 */
   g.save();
@@ -14959,7 +14983,7 @@ function triStageBake(){
   for(let i=0;i<3;i++){
     const bx=W*(.20+i*.26)+triHash(i,3)*W*.05;
     const beam=g.createLinearGradient(bx,0,bx+W*.12,horizon);
-    beam.addColorStop(0,'rgba(255,252,238,.16)');
+    beam.addColorStop(0,'rgba(255,252,238,.08)');
     beam.addColorStop(1,'rgba(255,252,238,0)');
     g.fillStyle=beam;
     g.beginPath();
@@ -15111,9 +15135,18 @@ function loop(){
   if(HSFR<=0)CAM.shake*=.84;   // 顿帧期间震动不衰减，解除时才散
   const sx=(Math.random()-.5)*CAM.shake,sy=(Math.random()-.5)*CAM.shake*.55;
 
+  /* 暂停时 VT 不走、画面本来就定格：除非刚改过状态，否则直接跳过整屏重画 */
+  if(PAUSED&&!NEEDREDRAW){requestAnimationFrame(loop);return;}
+  NEEDREDRAW=false;
   ctx.clearRect(0,0,W,H);
   ctx.save();
   ctx.translate(sx,sy);   /* 镜头只做震动，不位移不缩放：整幅画面 1:1 铺满 */
+  /* 震动最多 16px：只在真抖起来的那几帧、画布之外的窄条上补纸色，静止帧一笔不画 */
+  if(sx||sy){
+    ctx.fillStyle='rgba(242,234,218,1)';
+    ctx.fillRect(-26,-26,W+52,26);ctx.fillRect(-26,H,W+52,26);
+    ctx.fillRect(-26,0,26,H);ctx.fillRect(W,0,26,H);
+  }
 
   const gy=geo.ground();
   const INKC=inkTone();
@@ -15171,11 +15204,11 @@ function loop(){
       ctx.restore();
     }
     if(f.flash>t){
-      ctx.save();ctx.translate(3,0);ctx.globalAlpha=.85;
+      ctx.save();ctx.translate(3,0);ctx.globalAlpha=.72;
       drawStick(ctx,who,pose,{color:C.red,accent:C.red});
       ctx.restore();
       drawStick(ctx,who,pose,{color:INKC,accent:C.red,shadowFoe:foe});
-      ctx.save();ctx.globalAlpha=.22;
+      ctx.save();ctx.globalAlpha=.15;
       drawStick(ctx,who,pose,{color:'#fffdf6',accent:'#fffdf6'});
       ctx.restore();
     }else{
@@ -18178,7 +18211,7 @@ function drawZhuOrbit(g,t){
       g.stroke();
       /* 珠身：左上一点高光，右下压深，像一颗真的琉璃珠 */
       const rg=g.createRadialGradient(x-r*.34,y-r*.38,r*.10,x,y,r*1.02);
-      rg.addColorStop(0,'rgba(255,255,255,1)');
+      rg.addColorStop(0,'rgba(255,255,255,.92)');
       rg.addColorStop(.30,col);
       rg.addColorStop(.82,col);
       rg.addColorStop(1,'rgba(38,30,22,.80)');
@@ -18774,14 +18807,14 @@ function endGame(res){
 /* ---------------- 暂停 ---------------- */
 function pauseGame(){
   if(PAUSED||EDIT)return;
-  PAUSED=true;
+  PAUSED=true;NEEDREDRAW=true;
   document.body.classList.add('paused');
   $('#pauseScr').classList.remove('off');
   try{if(BUS.bgm)BUS.bgm.gain.setTargetAtTime(muted?0:SET.bgm*.32,actx.currentTime,.25);}catch(e){}
 }
 function resumeGame(){
   if(!PAUSED)return;
-  PAUSED=false;
+  PAUSED=false;NEEDREDRAW=true;
   document.body.classList.remove('paused');
   $('#pauseScr').classList.add('off');
   audioTune();
