@@ -414,6 +414,15 @@ body.kb .skill .disc{transition:transform .16s ease;}
   content:"";position:absolute;inset:3.5px;border-radius:50%;
   border:1px solid rgba(155,123,52,.30);pointer-events:none;
 }
+/* 虚拟键位：终极战争的四把交椅（键位1~4）。空着时露一个虚线空圈，坐上招便被招式盖住 */
+.skill.socket .disc{
+  background:radial-gradient(120% 120% at 32% 24%,rgba(255,253,248,.54),rgba(232,224,205,.26));
+  border:1px dashed rgba(20,18,13,.44);box-shadow:none;
+}
+.skill.socket .disc::before{border-color:rgba(155,123,52,.20);border-style:dashed;}
+.skill.socket .nm{color:rgba(40,34,26,.60);font-weight:600;letter-spacing:.02em;}
+/* 换靶箭头：一枚箭头要撑得起整个圆盘 */
+.skill.arrowkey .nm{font-size:calc(var(--s)*.56);font-weight:900;letter-spacing:0;line-height:1;margin-top:-.08em;}
 .skill .nm{font-size:calc(var(--s)*.29);font-weight:700;letter-spacing:.06em;line-height:1;margin-top:-1px;}
 /* 四字钮（防御加强 / 攻击加强）：字缩一档、断成两行等长，才不会胀出圆盘 */
 .skill.k4 .nm{font-size:calc(var(--s)*.215);line-height:1.12;letter-spacing:0;width:2.2em;word-break:break-all;}
@@ -1408,8 +1417,6 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <span class="triTxt" id="triTgt">标 · <b>墨影</b></span>
       <span class="triGyroTag" id="triGyro">陀 · 待</span>
     </div>
-    <button class="triArrow l" id="triL" aria-label="标左边那位">‹</button>
-    <button class="triArrow r" id="triR" aria-label="标右边那位">›</button>
     <!-- 自己倒下：问一句要不要留在场边，把两位暗影的结局看完 -->
     <div class="triAsk off" id="triAsk">
       <h4>你 倒 下 了</h4>
@@ -1562,7 +1569,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.8.7</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.8.8</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>终极战争那四个固定位子成了真键位：摆位面板里多了<b>键位1 ~ 键位4</b>四枚虚拟键，还没养出招也能先把四个位子拖顺、调大小；养出来的招坐进第几个位子就跟着那个位子走——<b>槽位一动，里头的招跟着动</b>，槽改大小，招也跟着变。</li>
+        <li>三足鼎立的两枚换靶键 <b>‹ ›</b> 也收进了键位面板（「左换靶 / 右换靶」），位置与大小跟这一套一起单独存，不再钉死在底角。</li>
+      </ul>
+      <div class="logrow"><b>v2.8.7</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>五气对决 / 无限乱斗 / 三足鼎立 / 终极战争的<b>暗影</b>统一换成<b>一张权重表抽签</b>：除开局第一步先吸一口，<b>每一步都按概率抽</b>，不再有「几气必轰」「几格血必挡」这类一变就准的死规矩。表里只列此刻真拿得出的手，权重随局面走——他要轰了，挡与闪就重；他捏着安，轰就轻；自己再一颗珠便成事，护身的那几张就抬一手。</li>
         <li>另有两处随机兜着强弱：<b>失手率</b>（暗影偶尔按错一手）与按局制分开的<b>抹平系数</b>。照这个标下来，暗影对着「照它的思路打、但每四手乱一手」的陪练，胜率落在<b>四成三到六成</b>之间，不再一边倒；<b>排位与正常对战的暗影一手未动</b>。</li>
@@ -2557,7 +2569,13 @@ const ORDER = ['fy','xi','sg','ft','an','sh','hp','hg'];
 const INF_ORDER = ['hui','an','hg','sh'];
 /* 三足鼎立十招：八招俱全，另添 双刀 / 大防 */
 const TRI_ORDER = ['fy','xi','sg','hg','hp','an','sh','ft','df','sd'];
-const ALLIDS = ORDER.concat(['hui','df','sd','fy2','fy3','ft1','ft2','hg1','hg2','hp2','lk']);
+/* 虚拟键位：不对应招式，只占一个位子——
+   us1~us4 是终极战争那四个固定键位（键位1~4），triL / triR 是三足换靶的两枚箭头。
+   它们也进键位面板，能拖能调大小，只是按不下去、出不了招。 */
+const ULT_SLOT_IDS = ['us1','us2','us3','us4'];
+const VIRT = {us1:'键位1',us2:'键位2',us3:'键位3',us4:'键位4',triL:'左换靶',triR:'右换靶'};
+const ALLIDS = ORDER.concat(['hui','df','sd','fy2','fy3','ft1','ft2','hg1','hg2','hp2','lk',
+                             'us1','us2','us3','us4','triL','triR']);
 /* 键位摆位面板：开着的时候，画面要按「正在摆的那一套」排，而不是按这一局的局制。
    出了面板就还给局制本身——摆位只是摆位，不碰正在打的那一局。 */
 let KEYEDIT=false,KEYMODEL='rank';
@@ -2568,9 +2586,20 @@ const MODEL_ULT_ORDER=['xi','fy','ft1','ft2','fy2','fy3','lk','an','sh','sg','hg
 const modelOrder=()=>{const p=previewModel();
   if(p==='ult'){
     const own=ultOwned(G.me);
-    return MODEL_ULT_ORDER.filter(id=>own.indexOf(id)>=0);
+    /* 四把交椅恒在面板里：这一局还没养出新招，也得能把键位1~4 先摆顺 */
+    return MODEL_ULT_ORDER.filter(id=>own.indexOf(id)>=0).concat(ULT_SLOT_IDS);
   }
-  return p==='inf'?INF_ORDER:(p==='tri'?TRI_ORDER:ORDER);};
+  if(p==='tri')return TRI_ORDER.concat(['triL','triR']);
+  return p==='inf'?INF_ORDER:ORDER;};
+/* 养出来的招坐第几个槽：按养出来的先后，第五枚起叠在第 4 槽边上。
+   槽位既管位子也管大小——槽挪它跟着挪，槽改大小它跟着变。 */
+const ultSlotOf=id=>{
+  if(previewModel()!=='ult')return null;
+  if(!MOVES[id]||ULT_BASE.indexOf(id)>=0)return null;
+  const own=ultOwned(G&&G.me),ext=own.filter(x=>ULT_BASE.indexOf(x)<0);
+  const i=ext.indexOf(id);
+  return i<0?null:ULT_SLOT_IDS[Math.min(i,ULT_SLOT_IDS.length-1)];
+};
 const modelHas=id=>modelOrder().indexOf(id)>=0;
 /* 按键各在屏幕一侧：主键贴边，小键沿弧线紧贴主键（王者荣耀式） */
 /* 拇指自然扫掠是「向上向内」，所以小键一律排在主键上方或平齐，绝不落到主键下方。
@@ -2605,7 +2634,9 @@ function ultCluster(){
 const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
   hui:1.16,df:.94,sd:.92,
   /* 终极战争多出来的几枚：主键不变，养上去的略小一号，一排两三枚才不叠盘 */
-  fy2:1.08,fy3:1.06,ft1:1.00,ft2:1.00,hg1:1.00,hg2:.96,hp2:.96,lk:1.00};
+  fy2:1.08,fy3:1.06,ft1:1.00,ft2:1.00,hg1:1.00,hg2:.96,hp2:.96,lk:1.00,
+  /* 虚拟键位：四把交椅照招式大小，三足那两枚箭头照旧是小圆 */
+  us1:1.00,us2:1.00,us3:1.00,us4:1.00,triL:.80,triR:.80};
 /* 键位大小也按局制各存一套：无限乱斗里把「轰」调大，排位里的「轰」不该跟着变。
    取值一律现问「当前这一套」（面板里就是面板挑的那一套），没存过就落回默认。 */
 const scaleBag=()=>{const k=previewModel();return SET.scale[k]||(SET.scale[k]={});};
@@ -2664,7 +2695,9 @@ function saveSettings(){
 let SAVE_T=0;
 function saveSoon(){clearTimeout(SAVE_T);SAVE_T=setTimeout(saveSettings,240);}
 function applyKeyScale(id){
-  const b=btnMe[id];if(b)b.style.setProperty('--s','calc(var(--disc) * '+keyScale(id)+')');
+  const b=btnMe[id];if(!b)return;
+  const sc=keyScale(ultSlotOf(id)||id);
+  b.style.setProperty('--s','calc(var(--disc) * '+sc+')');
 }
 /* 启动页小贴士：20 条，5 秒一换 */
 const TIPS=[
@@ -3731,7 +3764,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.8.7';
+const VERSION='2.8.8';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3743,8 +3776,35 @@ const cv=$('#cv'),ctx=cv.getContext('2d');
 const KEYMAP={fy:'A',xi:'S',sg:'D',ft:'F',an:'G',hp:'H',hg:'J',sh:'K',hui:'S',vi:'S',dn:'F',at:'H',
   df:'Q',sd:'E'};
 function buildFans(){
+  /* 先把四把交椅与三足的两枚箭头立起来：它们画在底下，招式坐在上头刚好盖住 */
+  for(const id of ALLIDS){
+    if(MOVES[id])continue;
+    const isArrow=(id==='triL'||id==='triR');
+    const b=document.createElement('button');
+    /* 槽位是虚线空圈；三足那两枚箭头是真键，只是招牌换成一枚箭头 */
+    b.className=(isArrow?'skill arrowkey hidden':'skill socket hidden');
+    b.dataset.id=id;
+    b.style.setProperty('--s','calc(var(--disc) * '+keyScale(id)+')');
+    const glyph=(id==='triL')?'\u2039':(id==='triR')?'\u203a':VIRT[id];
+    b.innerHTML='<div class="disc"><span class="nm">'+glyph+'</span></div>';
+    if(isArrow){
+      b.setAttribute('aria-label',id==='triL'?'标左边那位':'标右边那位');
+      b.addEventListener('click',e=>{
+        e.stopPropagation();
+        if(EDIT||MODE!=='tri')return;
+        if(window.SFX&&SFX.tap)SFX.tap();
+        triShift(id==='triL'?-1:1);
+      });
+    }
+    b.addEventListener('pointerdown',e=>{
+      if(EDIT){e.preventDefault();startDrag(id,e);return;}
+      /* 箭头自己认点击；槽位是空位子，按下去不出招 */
+    });
+    fanMe.appendChild(b);btnMe[id]=b;
+  }
   for(const id of ALLIDS){
     const m=MOVES[id];
+    if(!m)continue;
     const b=document.createElement('button');
     b.className='skill hidden';
     b.dataset.id=id;
@@ -3767,6 +3827,7 @@ function syncKeyNames(){
   const inf=previewModel()==='inf';
   for(const id of ALLIDS){
     const b=btnMe[id];if(!b)continue;
+    if(!MOVES[id])continue;          /* 虚拟键位（槽位 / 换靶箭头）的字在 buildFans 就写定了 */
     const el=b.querySelector('.nm');if(!el)continue;
     const nm=(inf&&id==='sg')?'攻击':MOVES[id].name;
     el.textContent=nm;
@@ -3825,14 +3886,24 @@ function layoutFans(){
       putKey(o.id,mx+Math.cos(a)*o.d,my+Math.sin(a)*o.d,r);
     }
   }
-  /* 终极战争：养出来的几枚按「第几个养出来」落进键位 1~4，不进弧 */
+  /* 终极战争：键位1~4 先落地（拖过的按存下来的），养出来的招跟着槽位坐 */
   if(previewModel()==='ult'){
+    const slotXY=i=>{const o=posBag()[ULT_SLOT_IDS[i]];
+      return o?{x:o.x*r.width,y:o.y*r.height}
+              :{x:ULT_SLOT[i].x*r.width,y:ULT_SLOT[i].y*r.height};};
+    for(let i=0;i<ULT_SLOT_IDS.length;i++)
+      putKey(ULT_SLOT_IDS[i],ULT_SLOT[i].x*r.width,ULT_SLOT[i].y*r.height,r);
     const own=ultOwned(G&&G.me),ext=own.filter(id=>ULT_BASE.indexOf(id)<0);
     for(let i=0;i<ext.length;i++){
-      const at=i<ULT_SLOT.length?i:ULT_SLOT.length-1;
-      const over=i>=ULT_SLOT.length?(i-ULT_SLOT.length+1):0;
-      putKey(ext[i],(ULT_SLOT[at].x+over*.02)*r.width,(ULT_SLOT[at].y+over*.09)*r.height,r);
+      const at=Math.min(i,ULT_SLOT_IDS.length-1);
+      const p=slotXY(at),over=i>ULT_SLOT_IDS.length-1?(i-ULT_SLOT_IDS.length+1):0;
+      placeAt(ext[i],p.x+over*.02*r.width,p.y+over*.09*r.height,r);
     }
+  }
+  /* 三足：两枚换靶箭头也归键位面板管，各自贴一侧底角 */
+  if(previewModel()==='tri'){
+    putKey('triL',.055*r.width,.905*r.height,r);
+    putKey('triR',.945*r.width,.905*r.height,r);
   }
 }
 /* 落键：有自定义位置就用自定义，否则用默认弧排；一律不许越出画面 */
@@ -3845,6 +3916,13 @@ function putKey(id,x,y,r){
   x=clamp(x,pad+rad,r.width-pad-rad);
   y=clamp(y,pad+rad,r.height-pad-rad);
   b.style.left=x+'px';b.style.top=y+'px';
+}
+/* 只按给的坐标落键，不理它自己存过的手位（跟着槽位走的招用它） */
+function placeAt(id,x,y,r){
+  const b=btnMe[id];if(!b)return;
+  const disc=discNow(),rad=disc*keyScale(ultSlotOf(id)||id)/2,pad=Math.max(4,r.width*.006);
+  b.style.left=clamp(x,pad+rad,r.width-pad-rad)+'px';
+  b.style.top=clamp(y,pad+rad,r.height-pad-rad)+'px';
 }
 /* 屏幕坐标 → 键位层局部坐标（强制横屏时整幅转了 90°，须逆回来） */
 function fanLocal(clientX,clientY){
@@ -3994,6 +4072,13 @@ function renderFans(){
   for(const id of ord){
     const m=MOVES[id],b=btnMe[id];
     applyKeyScale(id);
+    if(!m){
+      /* 虚拟键位：四把交椅只在摆位面板里露面（真打时腾空给招式），换靶箭头照常按 */
+      const live=(id==='triL'||id==='triR');
+      b.classList.toggle('hidden',!live&&!KEYEDIT);
+      b.classList.remove('sel','sealed','pop');
+      continue;
+    }
     const sealed=me.banned.has(id)||spentOf(me,id);
     const afford=me.qi>=m.cost;
     const wasHidden=b.classList.contains('hidden');
@@ -18215,7 +18300,7 @@ function verCommit(){
 /* ---------------- 设置：音量 · 键位大小 · 键位位置 ---------------- */
 let SETSEL='fy',SET_FROM='start',DRAG=null;
 /* 键名：无限局里那枚「普攻」在这一套叫「攻击」 */
-const chipName=id=>(previewModel()==='inf'&&id==='sg')?'攻击':MOVES[id].name;
+const chipName=id=>VIRT[id]||((previewModel()==='inf'&&id==='sg')?'攻击':MOVES[id].name);
 function buildSetChips(){
   const box=$('#setChips');if(!box)return;
   box.innerHTML='';
@@ -18345,6 +18430,8 @@ function localIn(rc,clientX,clientY){
   return {x:clientX-rc.left,y:clientY-rc.top};
 }
 function startDrag(id,e){
+  /* 坐在槽位里的招，拖它拖的就是那个槽位——位子归槽管 */
+  id=ultSlotOf(id)||id;
   SETSEL=id;syncSettingsUI();
   const b=btnMe[id],r=fanRect(),p=fanLocal(e.clientX,e.clientY);
   const disc=DISC||52;
@@ -18496,16 +18583,7 @@ for(const [id,kind] of [['funCardQ6','q6'],['funQ6','q6'],['funCardInf','inf'],[
   const el=document.getElementById(id);
   if(el)el.addEventListener('click',e=>{e.stopPropagation();startFun(kind);});
 }
-/* 三足：两枚箭头换靶（手机），桌面也认 ← → */
-for(const [id,dir] of [['triL',-1],['triR',1]]){
-  const el=document.getElementById(id);
-  if(el)el.addEventListener('click',e=>{
-    e.stopPropagation();
-    if(MODE!=='tri')return;
-    if(window.SFX&&SFX.tap)SFX.tap();
-    triShift(dir);
-  });
-}
+/* 三足：两枚换靶箭头已并入键位层（buildFans 里建、各自认点击），桌面仍认 ← → */
 window.addEventListener('keydown',e=>{
   if(MODE!=='tri'||PAUSED||EDIT)return;
   if(e.key==='ArrowLeft'){e.preventDefault();triShift(-1);}
