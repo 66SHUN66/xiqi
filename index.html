@@ -1581,7 +1581,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.39</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.40</b><i>2026.12.25</i><span class="new">最 新</span></div>
+<li><b>三足鼎立</b>：被朱环标中的那一位，<b>脚下阴影也换成朱砂</b>。头顶一枚环、脚下一片红，标的是谁不必再靠一道细环去认；影外再洇一圈很淡的朱，边界化开，不画成一只红盘子。换靶时红影跟着换人，目标出局即复墨色。判定、AI、结算一行未改</li>
       <ul class="loglist">
         <li><b>必杀技</b>的天幕重做：不再是<b>日、月两颗圆盘绕着人转</b>，也不再有那圈会转的<b>天盘</b>；改成<b>整片背景超速流动</b>——天光按<b>晓 → 午 → 暮 → 夜</b>的时辰一路快放过去（一口气两趟昼与夜），入夜时整片景自己压暗、藏起星子再化掉，云带与风速线横飞，只留一道横贯全幅的光带在走。甲式收在白昼、乙式收在夜里，与「<b>日轮</b> / <b>月轮 · 一刀两断</b>」那两句对得上。伤害、气、判定、时长与 AI 一行未动。</li>
       </ul>
@@ -4829,7 +4830,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.39';
+const VERSION='2.12.40';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -7429,15 +7430,35 @@ function drawShadow(g,who,pose){
   const low=1-P.alt;
   const skew=P.day?(a.x-P.x)/W*u*(.30+low*1.5):0;
   const len=P.day?(.28+low*.46):.34;
-  const al=P.day?(.13+.07*P.alt):.10;
-  g.save();g.globalAlpha=al*(1-air*.72);g.fillStyle=INK;
+  let al=P.day?(.13+.07*P.alt):.10;
+  /* 三足鼎立：被朱环标中的那一位，脚下这洼影也换成朱砂——
+     头顶一枚环、脚下一片红，标的是谁不必再靠一道细环去认 */
+  let tone=INK, pulse=0;
+  if(MODE==='tri'&&TRI&&TRI.tgt===who&&triFoeAlive(who)){
+    tone='rgba(176,44,38,1)';
+    pulse=.5+.5*Math.sin(vnow()/380);
+    al=Math.min(.58,al*2.0+.05);
+  }
+  const sx=a.x+pose.dx*a.dir+skew, gy0=geo.ground();
+  g.save();
+  /* 影外先洇一圈极淡的朱，边界化开，不画成一只红盘子 */
+  if(pulse){
+    const rx=u*len*1.42, ry=u*.078;
+    const rg=g.createRadialGradient(sx,gy0,rx*.16,sx,gy0,rx);
+    rg.addColorStop(0,'rgba(190,52,44,'+(.15+.10*pulse).toFixed(3)+')');
+    rg.addColorStop(.60,'rgba(190,52,44,'+(.06+.05*pulse).toFixed(3)+')');
+    rg.addColorStop(1,'rgba(190,52,44,0)');
+    g.globalAlpha=.92*(1-air*.70);g.fillStyle=rg;
+    g.beginPath();g.ellipse(sx,gy0+2,rx,ry,0,0,TAU);g.fill();
+  }
+  g.globalAlpha=al*(1-air*.72);g.fillStyle=tone;
   g.beginPath();
-  g.ellipse(a.x+pose.dx*a.dir+skew,geo.ground()+2,u*len*(1-air*.4),u*.035*(1-air*.4),0,0,TAU);
+  g.ellipse(sx,gy0+2,u*len*(1-air*.4),u*.035*(1-air*.4),0,0,TAU);
   g.fill();
   /* 脚底那一小汪暗：补住脚与甲板的接缝 */
-  g.globalAlpha=al*1.7*(1-air*.85);
+  g.globalAlpha=Math.min(1,al*1.7)*(1-air*.85);
   g.beginPath();
-  g.ellipse(a.x+pose.dx*a.dir,geo.ground()+1.5,u*.115*(1-air*.5),u*.014*(1-air*.5),0,0,TAU);
+  g.ellipse(a.x+pose.dx*a.dir,gy0+1.5,u*.115*(1-air*.5),u*.014*(1-air*.5),0,0,TAU);
   g.fill();
   g.restore();
 }
