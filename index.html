@@ -1562,7 +1562,19 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.8.2</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.8.5</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>键位的<b>大小</b>改成<b>按局制各存一套</b>：在<b>无限战争</b>里把「轰」放大，排位里的「轰」不再跟着一起变。上方五枚标签各管自己那一套的<b>手位与大小</b>，「改回默认」也只清当前这一套，别的局制不会被连带清掉。升级时把旧的统一大小原样抄进五套，谁也不会因为升级而变样。</li>
+      </ul>
+      <div class="logrow"><b>v2.8.4</b><i>2026.12.25</i></div>
+      <ul class="loglist">
+        <li>开天辟地改<b>铰链甩斧</b>：柄的上端钉在<b>画框以上</b>不动，只当铰链，整柄斧绕它甩下来——斧头加大到<b>一人半高</b>，刃口自天而降、压在对手头上。原先整柄是平移落下的，刃口还朝反方向，看着像往下插了根旗杆。</li>
+      </ul>
+      <div class="logrow"><b>v2.8.3</b><i>2026.12.25</i></div>
+      <ul class="loglist">
+        <li>必杀技的<b>吐焰 / 吐冰</b>落点修正：龙首按可用的画高收到框内，息流自<b>口腔</b>出发、方向与长度<b>逐帧现算</b>，尾梢恒落在对手身上，不再从脖子底下冒出来、朝自己人喷。</li>
+      </ul>
+      <div class="logrow"><b>v2.8.2</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>终极战争的键位改<b>固定四槽</b>：基础三招（防御 / 吸气 / 普攻）站着不动，每满三合养出来的那一枚不再往弧上挤，而是按<b>第几个养出来</b>依次落进<b>键位 1~4</b>——一左一右、上下错开。全程至多 <b>3 + 4 = 7</b> 枚，四枚养满也不再糊成一团。</li>
       </ul>
@@ -2584,12 +2596,17 @@ const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
   hui:1.16,df:.94,sd:.92,
   /* 终极战争多出来的几枚：主键不变，养上去的略小一号，一排两三枚才不叠盘 */
   fy2:1.08,fy3:1.06,ft1:1.00,ft2:1.00,hg1:1.00,hg2:.96,hp2:.96,lk:1.00};
-const SCALE=Object.assign({},DEFAULT_SCALE);
+/* 键位大小也按局制各存一套：无限战争里把「轰」调大，排位里的「轰」不该跟着变。
+   取值一律现问「当前这一套」（面板里就是面板挑的那一套），没存过就落回默认。 */
+const scaleBag=()=>{const k=previewModel();return SET.scale[k]||(SET.scale[k]={});};
+const keyScale=id=>{const v=+scaleBag()[id];return v>0?v:(DEFAULT_SCALE[id]||1);};
+const setKeyScale=(id,v)=>{const n=+v;if(n>0)scaleBag()[id]=Math.max(.6,Math.min(1.85,n));};
 let DISC=52;   // 圆盘直径缓存，避免拖动时每帧强制重算样式
 /* 设置：音量 / 键位大小 / 键位位置（位置存归一化坐标，换机型不走样） */
 const DEFAULT_SET={bgm:.55,sfx:.75};
 /* 位置按「局制」各存一套：排位 / 五气 / 无限 / 三足 / 终极，面板上先挑摆哪一套 */
-const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,pos:{rank:{},q6:{},inf:{},tri:{},ult:{}}};
+const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,pos:{rank:{},q6:{},inf:{},tri:{},ult:{}},
+           scale:{rank:{},q6:{},inf:{},tri:{},ult:{}}};
 const posBag=()=>{const k=previewModel();return SET.pos[k]||(SET.pos[k]={});};
 const SETKEY='yige.settings.v1';
 /* 摆位格式：改一次默认排布就抬一版，旧版存下的拖拽位子当废纸放过，免得新默认被旧手位顶掉 */
@@ -2600,8 +2617,18 @@ function loadSettings(){
     if(!j)return;
     if(typeof j.bgm==='number')SET.bgm=Math.max(0,Math.min(1,j.bgm));
     if(typeof j.sfx==='number')SET.sfx=Math.max(0,Math.min(1,j.sfx));
-    if(j.scale)for(const k in DEFAULT_SCALE){
-      const v=+j.scale[k];if(v>0)SCALE[k]=Math.max(.6,Math.min(1.85,v));
+    if(j.scale&&typeof j.scale==='object'){
+      const nest=!!(j.scale.rank||j.scale.q6||j.scale.inf||j.scale.tri||j.scale.ult);
+      if(nest){
+        for(const m of KEYMODES){
+          const bag=j.scale[m];if(!bag)continue;
+          for(const k in bag){const v=+bag[k];if(v>0)SET.scale[m][k]=Math.max(.6,Math.min(1.85,v));}
+        }
+      }else{
+        for(const m of KEYMODES)for(const k in j.scale){
+          const v=+j.scale[k];if(v>0)SET.scale[m][k]=Math.max(.6,Math.min(1.85,v));
+        }
+      }
     }
     if(j.pos&&j.posVer===POSVER){
       /* 3：五套各一份 */
@@ -2622,12 +2649,12 @@ function loadSettings(){
   }catch(e){}
 }
 function saveSettings(){
-  try{localStorage.setItem(SETKEY,JSON.stringify({bgm:SET.bgm,sfx:SET.sfx,scale:SCALE,pos:SET.pos,posVer:POSVER}));}catch(e){}
+  try{localStorage.setItem(SETKEY,JSON.stringify({bgm:SET.bgm,sfx:SET.sfx,scale:SET.scale,scaleVer:2,pos:SET.pos,posVer:POSVER}));}catch(e){}
 }
 let SAVE_T=0;
 function saveSoon(){clearTimeout(SAVE_T);SAVE_T=setTimeout(saveSettings,240);}
 function applyKeyScale(id){
-  const b=btnMe[id];if(b)b.style.setProperty('--s','calc(var(--disc) * '+SCALE[id]+')');
+  const b=btnMe[id];if(b)b.style.setProperty('--s','calc(var(--disc) * '+keyScale(id)+')');
 }
 /* 启动页小贴士：20 条，5 秒一换 */
 const TIPS=[
@@ -3732,7 +3759,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.8.4';
+const VERSION='2.8.5';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3749,7 +3776,7 @@ function buildFans(){
     const b=document.createElement('button');
     b.className='skill hidden';
     b.dataset.id=id;
-    b.style.setProperty('--s','calc(var(--disc) * '+SCALE[id]+')');
+    b.style.setProperty('--s','calc(var(--disc) * '+keyScale(id)+')');
     b.innerHTML='<div class="disc"><span class="nm">'+m.name+'</span>'+
                 '<span class="pw"></span>'+
                 '<span class="cost">'+'<i></i>'.repeat(m.cost)+'</span>'+
@@ -3792,8 +3819,8 @@ function layoutFans(){
   const CL=modelCluster();
   for(const key in CL){
     const c=CL[key];
-    const mainR=disc*SCALE[c.main]/2;
-    const subR=disc*(SCALE[c.subs[0]]||1)/2;
+    const mainR=disc*keyScale(c.main)/2;
+    const subR=disc*keyScale(c.subs[0])/2;
     const n=c.subs.length;
     const sec=fanSect()[key];
     const span=sec.to-sec.from;
@@ -3842,7 +3869,7 @@ function putKey(id,x,y,r){
   const o=posBag()[id];
   if(o){x=o.x*r.width;y=o.y*r.height;}
   const disc=discNow();
-  const rad=disc*SCALE[id]/2,pad=Math.max(4,r.width*.006);
+  const rad=disc*keyScale(id)/2,pad=Math.max(4,r.width*.006);
   x=clamp(x,pad+rad,r.width-pad-rad);
   y=clamp(y,pad+rad,r.height-pad-rad);
   b.style.left=x+'px';b.style.top=y+'px';
@@ -3993,6 +4020,7 @@ function renderFans(){
   }
   for(const id of ord){
     const m=MOVES[id],b=btnMe[id];
+    applyKeyScale(id);
     const sealed=me.banned.has(id)||spentOf(me,id);
     const afford=me.qi>=m.cost;
     const wasHidden=b.classList.contains('hidden');
@@ -18246,9 +18274,9 @@ function syncSettingsUI(){
   $('#volBgm').value=b;$('#volBgmV').textContent=b;
   $('#volSfx').value=f;$('#volSfxV').textContent=f;
   /* 换套之后 SETSEL 也许还指着上一套的键名，先把它拽回本套第一枚 */
-  if(!SCALE[SETSEL]||modelOrder().indexOf(SETSEL)<0)SETSEL=modelOrder()[0];
-  $('#keySize').value=Math.round(SCALE[SETSEL]*100);
-  $('#keySizeV').textContent=SCALE[SETSEL].toFixed(2);
+  if(modelOrder().indexOf(SETSEL)<0)SETSEL=modelOrder()[0];
+  $('#keySize').value=Math.round(keyScale(SETSEL)*100);
+  $('#keySizeV').textContent=keyScale(SETSEL).toFixed(2);
   for(const c of $('#setChips').children)c.classList.toggle('on',c.dataset.id===SETSEL);
   markPicked();
 }
@@ -18281,17 +18309,20 @@ function openSettings(from){
 }
 /* 只重置键位（位置 + 大小），不动音量 */
 function resetKeyLayout(){
-  SET.pos[previewModel()]={};
-  for(const k in DEFAULT_SCALE){SCALE[k]=DEFAULT_SCALE[k];applyKeyScale(k);}
+  const m=previewModel();
+  SET.pos[m]={};SET.scale[m]={};      /* 只清当前这一套，别的局制不能被连带清掉 */
+  for(const k in DEFAULT_SCALE)applyKeyScale(k);
   saveSettings();renderFans();layoutFans();syncSettingsUI();
 }
 /* 自定义摆位分两步：先看（返回/开始），点开始才可动（返回/完成） */
 let KEYSNAP=null;
-function keySnapshot(){KEYSNAP={pos:JSON.stringify(SET.pos||{}),scale:Object.assign({},SCALE)};}
+function keySnapshot(){KEYSNAP={pos:JSON.stringify(SET.pos||{}),scale:JSON.stringify(SET.scale||{})};}
 function keyRestore(){
   if(!KEYSNAP)return;
   try{SET.pos=JSON.parse(KEYSNAP.pos||'{}')||{};}catch(_){SET.pos={};}
-  for(const k in KEYSNAP.scale){SCALE[k]=KEYSNAP.scale[k];applyKeyScale(k);}
+  try{SET.scale=JSON.parse(KEYSNAP.scale||'{}')||{};}catch(_){SET.scale={};}
+  for(const m of KEYMODES)if(!SET.scale[m])SET.scale[m]={};
+  for(const k in DEFAULT_SCALE)applyKeyScale(k);
   KEYSNAP=null;saveSettings();renderFans();layoutFans();syncSettingsUI();
 }
 function setKeyPhase(live){
@@ -18345,7 +18376,7 @@ function startDrag(id,e){
   const disc=DISC||52;
   DRAG={id,dx:p.x-(parseFloat(b.style.left)||0),dy:p.y-(parseFloat(b.style.top)||0),
         r,rc:fanMe.getBoundingClientRect(),
-        rad:disc*SCALE[id]/2,pad:Math.max(4,r.width*.006)};
+        rad:disc*keyScale(id)/2,pad:Math.max(4,r.width*.006)};
   b.classList.add('dragging');
   /* 指针离开键位也要继续跟手：监听挂到 window，不再依赖键位上冒泡 */
   DRAG.move=ev=>dragMove(ev);
@@ -19211,8 +19242,8 @@ $('#volSfx').addEventListener('input',e=>{
 });
 $('#volSfx').addEventListener('change',()=>SFX.tap());
 $('#keySize').addEventListener('input',e=>{
-  SCALE[SETSEL]=(+e.target.value)/100;
-  $('#keySizeV').textContent=SCALE[SETSEL].toFixed(2);
+  setKeyScale(SETSEL,(+e.target.value)/100);
+  $('#keySizeV').textContent=keyScale(SETSEL).toFixed(2);
   applyKeyScale(SETSEL);layoutFans();saveSoon();
 });
 const sheet=$('#sheet');
