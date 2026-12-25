@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.36</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.37</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>终极装甲</b>不再举那两面盾：这一手就是<b>把甲穿在身上</b>，挡下来招靠的是甲面本身——来招打在胸前甲上，迸一道劈痕与一圈银屑，跟着甲化成手里那杆<b>金属流体</b>、反手补出去。终极防御（全息坚果两层）与判定、扣气、伤害一格未动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.36</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>娱乐局不再按合数判和</b>：五气对决那条第 <b>四十合</b>「江心收场」、三足鼎立那条 <b>三十六合</b>「江心收场」一并撤掉。气能一直吸、血能一直回，就一直打到有人倒下为止——要么收人，要么被人收，不再有「打到头算平」这一种结局。排位与正常对战的结算、AI 一行未动。</li>
       </ul>
@@ -1937,7 +1941,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="logrow"><b>v2.7.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>娱乐第四局 <b>终 极 战 争</b>：择局右下那格「敬请期待」换成它。开局各<b>一格血、一条命</b>，起手只有<b>普通防御 / 吸气 / 普攻</b>三枚钮；两边先各<b>择一系</b>（防御 · 特殊 · 攻击），此后<b>每满三合</b>只在自己那一系里挑一个<b>相邻</b>的节点养上去，<b>老招一枚不丢</b>。</li>
-        <li>三系各两层：防御系 <b>终极防御</b>（身前立一棵全息坚果，两层投影各挡一格，共挡两格）→ <b>终极装甲</b>（两层盾挡下这一刀，反手补一记普攻），旁支 <b>普通反弹</b> → <b>终极反弹</b>（两道不同的门）；特殊系 <b>闪</b>只多一次机会、不另立钮，<b>锁</b>把人拎到半空、四肢一张，被安封住的招<b>当场全解</b>；攻击系 <b>轰</b> → <b>必杀技</b>（神龙吐焰三格），<b>横劈</b> → <b>开天辟地</b>（巨斧自天而降，1 格）。</li>
+        <li>三系各两层：防御系 <b>终极防御</b>（身前立一棵全息坚果，两层投影各挡一格，共挡两格）→ <b>终极装甲</b>（<b>把甲穿在身上</b>，来招撞在甲面上挡下这一刀，反手补一记<b>金属流体</b>），旁支 <b>普通反弹</b> → <b>终极反弹</b>（两道不同的门）；特殊系 <b>闪</b>只多一次机会、不另立钮，<b>锁</b>把人拎到半空、四肢一张，被安封住的招<b>当场全解</b>；攻击系 <b>轰</b> → <b>必杀技</b>（神龙吐焰三格），<b>横劈</b> → <b>开天辟地</b>（巨斧自天而降，1 格）。</li>
         <li>择局那格补上同款<b>新手教程</b>，八步把三系各走一遍；顶栏照旧只挂<b>一颗红星</b>，旁边写着「再几合养」。</li>
       </ul>
       <div class="logrow"><b>v2.6.8</b><i>2026.12.24</i></div>
@@ -3203,7 +3207,7 @@ const ULT_TREE={
 /* 牌面上的字：from 是眼下那一格，v 是养上去那一格；锁与开天没有数，只写一个「解」 */
 const ULT_NODE={
   fy2:{name:'终 极 防 御',from:1,v:2,u:'格',tip:'1 气 · 身前立一棵全息坚果，两层投影各挡一格'},
-  fy3:{name:'终 极 装 甲',v:1,u:'格',tip:'2 气 · 挡住一刀，反手再补一刀'},
+  fy3:{name:'终 极 装 甲',v:1,u:'格',tip:'2 气 · 披甲在身，挡下一刀再反手一记金属流体'},
   ft1:{name:'普 通 反 弹',v:1,u:'格',tip:'0 气 · 恰一格来招，原样送回'},
   ft2:{name:'终 极 反 弹',from:1,v:2,u:'格',tip:'2 气 · 人鼓成一只球，来几格返几格，最多两格'},
   sh: {name:'闪',from:0,v:1,u:'次',tip:'不耗气 · 多一次闪'},
@@ -4814,7 +4818,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.36';
+const VERSION='2.12.37';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -8530,13 +8534,57 @@ function holdTwin(A,B){
     kill(){A.kill();B.kill();}
   };
 }
-/* 终极防御 / 终极装甲：同一枚盾叠两层——前排正对来招，后排往上错开半寸 */
-function holdTwinShield(who,form){
-  const d=(anchor(who).dir||1);
-  const mat=pickSkin(SHIELD_MAT);            /* 两层要同一块料，才看得出是「同一面盾叠了两层」 */
-  const A=holdShield(who,form,mat);
-  const B=holdAt(holdShield(who,form,mat),-d*.10,-.44);
-  return holdTwin(A,B);
+/* 终极装甲：不立盾——这副甲已经穿在身上，来招就打在甲面上。
+   这里只留一个状态锚点（让来招记着「这一手是甲」），被挡下时甲面迸一道白痕与几点银屑；
+   甲是穿在身上的，挡完不碎、照旧留着，反手那一记金属流体另见 fxFy3Atk */
+function holdArmor(who){
+  const h=holdFx((g,t,e)=>{
+    const brk=e.state==='crack'||e.state==='shatter';
+    if(!brk)return;                           /* 没挨打就什么都不画：甲由 drawUltArmor 画在身上 */
+    const u=geo.unit(), P=h.point;
+    const bt=clamp(e.age()/(e.state==='shatter'?300:200),0,1);
+    const al=1-bt;
+    if(al<=0){e.kill();return;}
+    g.save();
+    /* 顶开那一下：甲面先爆一团白光，来招就是撞在这儿 */
+    const bt0=clamp(e.age()/150,0,1);
+    const gl=g.createRadialGradient(P.x,P.y,0,P.x,P.y,u*.19);
+    gl.addColorStop(0,'rgba(255,255,255,'+(.72*(1-bt0)).toFixed(3)+')');
+    gl.addColorStop(.42,'rgba(226,240,246,'+(.32*(1-bt0)).toFixed(3)+')');
+    gl.addColorStop(1,'rgba(226,240,246,0)');
+    g.fillStyle=gl;g.beginPath();g.arc(P.x,P.y,u*.19,0,TAU);g.fill();
+    /* 甲面两道白痕交叉成一道「劈痕」，边上再补一枚短的，像被硬生生砍在甲上 */
+    g.lineCap='round';
+    const slash=(a0,L,wid,al0)=>{
+      g.globalAlpha=al*al0;
+      g.strokeStyle='rgba(252,254,255,1)';g.lineWidth=Math.max(1.2,u*wid);
+      g.beginPath();
+      g.moveTo(P.x-Math.cos(a0)*L*.5,P.y-Math.sin(a0)*L*.5);
+      g.lineTo(P.x+Math.cos(a0)*L*.5,P.y+Math.sin(a0)*L*.5);
+      g.stroke();
+    };
+    slash(-.58,u*.26,.0115,.96);
+    slash(.64,u*.20,.0086,.86);
+    g.globalAlpha=al*.55;                       /* 劈痕边上一道淡影，纸面才不吃住 */
+    g.strokeStyle='rgba(126,141,151,1)';g.lineWidth=Math.max(1,u*.0062);
+    g.beginPath();g.moveTo(P.x-u*.09,P.y-u*.07);g.lineTo(P.x+u*.08,P.y+u*.06);g.stroke();
+    /* 银屑自甲面迸出去 */
+    g.globalAlpha=al*.88;g.fillStyle='rgba(198,222,228,1)';
+    const dd=u*(.04+.19*easeOut(bt));
+    for(let i=0;i<8;i++){
+      const a1=i*TAU/8+.45;
+      g.beginPath();g.arc(P.x+Math.cos(a1)*dd,P.y+Math.sin(a1)*dd,Math.max(.9,u*.0062),0,TAU);g.fill();
+    }
+    /* 挡下那一下的一圈银光 */
+    g.globalAlpha=al*.46;g.strokeStyle='rgba(201,239,77,1)';g.lineWidth=Math.max(1,u*.0082);
+    g.beginPath();g.arc(P.x,P.y,u*(.07+.17*easeOut(bt)),0,TAU);g.stroke();
+    g.restore();
+  });
+  Object.defineProperty(h,'point',{get(){
+    const A=anchor(who),uu=geo.unit();
+    return {x:A.x+A.dir*uu*.28, y:A.y-uu*.10};   /* 甲面：胸前一片，来招就打在这里 */
+  }});
+  return h;
 }
 /* 终极防御：身前一棵全息坚果——两层就是两颗几乎重合的投影（后一颗错开半寸，边上才看得见重影），
    挡下一格先裂前一颗，第二格再碎，与两面盾那套判定一模一样 */
@@ -17575,13 +17623,13 @@ async function resolveRound(){
                  :(f==='回旋踢'?'block':'portal')));
   if(a==='ft'){playAnim('me',ftAnim(fMe.ft),950);holds.me=holdPortal('me',fMe.ft);}
   if(b==='ft'){playAnim('ai',ftAnim(fAi.ft),950);holds.ai=holdPortal('ai',fAi.ft);}
-  /* 终极防御 / 终极装甲：同一枚盾叠两层；终极反弹：人鼓成一只球 */
+  /* 终极防御：全息坚果两层；终极装甲：只着甲、不立盾；终极反弹：人鼓成一只球 */
   if(a==='fy3')armorOn('me');
   if(b==='fy3')armorOn('ai');
   if(a==='fy2'){playAnim('me','summon',900);try{fxShieldVar('me',a);}catch(e){}holds.me=holdTwinNut('me');}
-  if(a==='fy3'){playAnim('me',defAnim(fMe[a]),900);holds.me=holdTwinShield('me',fMe[a]);try{fxShieldVar('me',a);}catch(e){}}
+  if(a==='fy3'){playAnim('me',defAnim(fMe[a]),900);holds.me=holdArmor('me');try{fxShieldVar('me',a);}catch(e){}}
   if(b==='fy2'){playAnim('ai','summon',900);try{fxShieldVar('ai',b);}catch(e){}holds.ai=holdTwinNut('ai');}
-  if(b==='fy3'){playAnim('ai',defAnim(fAi[b]),900);holds.ai=holdTwinShield('ai',fAi[b]);try{fxShieldVar('ai',b);}catch(e){}}
+  if(b==='fy3'){playAnim('ai',defAnim(fAi[b]),900);holds.ai=holdArmor('ai');try{fxShieldVar('ai',b);}catch(e){}}
   if(a==='ft1'){playAnim('me',ftAnim(fMe.ft1),950);holds.me=holdPortal('me',fMe.ft1);try{fxPortalVar('me','ft1');}catch(e){}}
   if(b==='ft1'){playAnim('ai',ftAnim(fAi.ft1),950);holds.ai=holdPortal('ai',fAi.ft1);try{fxPortalVar('ai','ft1');}catch(e){}}
   if(a==='ft2'){playAnim('me','cast',760);holds.me=holdBall('me');try{fxBallPuff('me');}catch(e){}}
