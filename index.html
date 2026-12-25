@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.10.2</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.10.3</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>娱乐择局「无限乱斗」卡上那句局制改成四句：<b>无限气！十格血！三局一次强化！集齐神珠直接 KO 对手！</b></li>
+      </ul>
+      <div class="logrow"><b>v2.10.2</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>娱乐择局「五气对决」卡上那句局制改成一句：<b>开局就送五口气！</b></li>
       </ul>
@@ -2164,7 +2168,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
           <div class="funArt"><canvas id="artInf"></canvas></div>
           <div class="funSide">
           <div class="funName">无 限 乱 斗</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">只<b>四个钮</b>、各起手 <b>十格血</b>（血不设上限）、<b>气不竭</b>；每三合<b>摊三张、择一张</b>强化，<b>无上限</b>；被封的那手改为解封（不长格）；神珠<b>比对面多三颗</b>才算赢（对面有一颗，我就得攒到四颗）。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule"><b>无限气</b>！<b>十格血</b>！<b>三局一次强化</b>！集齐<b>神珠</b>直接 KO 对手！</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funInf">开 战</button>
             <button class="funGo" id="tutInf">新 手 教 程</button>
@@ -3818,7 +3822,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.10.2';
+const VERSION='2.10.3';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
