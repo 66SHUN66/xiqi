@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.33</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.34</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>三足鼎立</b>的暗影学会算人头：场上只剩两个人时<b>不再出双刀</b>——那两格气只落得到一个人身上，等于两格气换一格，比普攻还亏。<b>大防</b>留着，但只在<b>有人攒到三口气</b>（拿得出一记两格的轰）时才用；谁都不够三口气，大防那一格气就是空放。只动暗影的择手权重，招式消耗、伤害、结算与规则一字未改。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.33</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>三足鼎立</b>的「<b>轰</b>」换成<b>竹叶风暴</b>：四面竹林的叶子先涌起漫天一片，拧成一股扑向被瞄的那一位；到了人身上并不散，绕着身子一刀接一刀旋切，直到人倒下才失力落地。<b>第一人称</b>两套画法：打别人时叶子越远越小、压在信标之下；<b>别人拿这招打你</b>时整股叶流朝镜面来，叶子越飞越大，贴脸那几片只留虚影，割在身上的是身前几道长刃，不铺满屏、也不压白。消耗、伤害、判定、AI 一行没动。</li>
       </ul>
@@ -4803,7 +4807,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.33';
+const VERSION='2.12.34';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -18812,19 +18816,24 @@ function triAiMove(self){
   const reach=others.map(k=>reachInfo(k==='pl'?G.pl:G[k],'tri',st.hp));
   const nAtk=reach.filter(r=>r.atk).length;                   /* 有几个人这一合真劈得过来 */
   const anyAn=reach.some(r=>r.an);
+  /* 场上除自己还剩几个人：只剩一位时，双刀那两格气只落得到一个人身上，
+     等于两格气换一格，比普攻还亏——这一手此时不上桌 */
+  const alone=others.length===1;
+  /* 大防挡的是两格：只有有人真拿得出两格伤害（三口气才够一记轰）才值这一手 */
+  const bigQi=others.some(k=>(((k==='pl'?G.pl:G[k]).qi)|0)>=3);
   const near=tHp<=1;
   const t=[],put=(id,v)=>{if(can(id)&&v>0)t.push([id,v]);};
   if(!nAtk){
     /* 谁这一合都劈不出来：大防、安、闪全是空放，先把气养起来、把双刀架上 */
     put('xi',st.qi<2?3.4:1.2);
-    put('sd',2.4);put('hg',1.6);put('sg',1.2);
+    put('sd',alone?0:2.4);put('hg',1.6);put('sg',1.2);
     /* 大防、安、闪同样不进表：失手也不该空放 */
   }else{
     /* 一格血的三人局：谁先挨上谁就出局，所以挡与闪这一手都值钱；
        双刀一记捅两个，顺带把劈得动我的人一起带走 */
-    put('sd',near?3.0:2.2);
+    put('sd',alone?0:(near?3.0:2.2));
     put('hg',near?2.6:1.4);
-    put('df',2.4);                                            /* 大防挡两格 */
+    put('df',bigQi?2.4:0);                                    /* 大防挡两格：对手拿得出两格才值 */
     put('an',2.0);                                            /* 免一记，还封住他那把刀 */
     put('sh',1.9);
     put('hp',anyAn?1.6:.9);                                   /* 有人捏着安：横劈专穿 */
