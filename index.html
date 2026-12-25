@@ -1581,8 +1581,22 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.40</b><i>2026.12.25</i><span class="new">最 新</span></div>
-<li><b>三足鼎立</b>：被朱环标中的那一位，<b>脚下阴影也换成朱砂</b>。头顶一枚环、脚下一片红，标的是谁不必再靠一道细环去认；影外再洇一圈很淡的朱，边界化开，不画成一只红盘子。换靶时红影跟着换人，目标出局即复墨色。判定、AI、结算一行未改</li>
+      <div class="logrow"><b>v2.12.41</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>三足鼎立 · 反弹只吞一格</b>：只有「唯一一击、且那一击恰好一格」才免伤并原样送回；两格的<b>轰</b>、三格的<b>必杀技</b>吞不下，照吃满。与规则页、小贴士、招式表上写的一格容量对齐，不再出现「1 气反弹反杀 3 气轰」。</li>
+        <li><b>三足鼎立 · 相抵改按净值</b>：互指的两记按<b>格数相减</b>，重的余下几格照落，一样的才两记俱消——与五气、终极的「同数值互抵」同一口径；3 气的轰不会再被 1 气的普攻白抵。</li>
+        <li><b>三足鼎立 · 安把无伤招也封住</b>：<b>吸气 / 防御 / 大防 / 反弹</b>一起落朱印、往后封死，<b>闪</b>照旧封不到，<b>横劈</b>照旧穿得过去；当回合该得的那口气照得。原先只有伤害招会被封，与「封死对面这一手」的说法不符。</li>
+        <li><b>删掉「核爆」</b>：这招从没进过招式表，谁也按不出来，却还挂在规则页与结算分支里（那处取不到招式会抛错）。规则页「三足专属三招」改<b>两招</b>，招表、动画表、时长表、注释里的残留一并撤。线上玩法一行未变。</li>
+        <li><b>终极装甲改成一句话能说清</b>：这一合<b>挡下一格</b>，同时朝对面<b>递出一格金属流体</b>。这一格也算一记 <b>1 格攻招</b>——对面的盾照削、门照吞、闪照躲、安照免，不再从盾与门背后穿过去打人。</li>
+        <li><b>规则页三足那段补一句</b>：被朱环标中的那一位，<b>头顶一枚朱环、脚下一片朱影</b>，与 v2.12.40 的画面一致。</li>
+        <li><b>清理</b>：13 个从未被引用的旧函数（共 374 行，含旧暗影收场、择局图旧画法、龙吐息旧版）与两处无效语句（闪分支里的 voided 赋值、只写不读的 support 标记）一并删去。判定、结算、AI 权重除上面三处口径外一行未动。</li>
+        <li><b>三足鼎立 · 气路全断作和</b>：三家吸气都被<b>安</b>封死、气又都见了底，谁也再拿不出一记能伤人的招——照五气那条老规矩<b>当场作和</b>，不再互相干看到无穷。只要还有人吸得动气，或手里还留着一口气能出刀，就照常往下打。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.40</b><i>2026.12.25</i></div>
+      <ul class="loglist">
+        <li><b>三足鼎立</b>：被朱环标中的那一位，<b>脚下阴影也换成朱砂</b>。头顶一枚环、脚下一片红，标的是谁不必再靠一道细环去认；影外再洇一圈很淡的朱，边界化开，不画成一只红盘子。换靶时红影跟着换人，目标出局即复墨色。判定、AI、结算一行未改</li>
+      </ul>
+      <div class="logrow"><b>v2.12.39</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>必杀技</b>的天幕重做：不再是<b>日、月两颗圆盘绕着人转</b>，也不再有那圈会转的<b>天盘</b>；改成<b>整片背景超速流动</b>——天光按<b>晓 → 午 → 暮 → 夜</b>的时辰一路快放过去（一口气两趟昼与夜），入夜时整片景自己压暗、藏起星子再化掉，云带与风速线横飞，只留一道横贯全幅的光带在走。甲式收在白昼、乙式收在夜里，与「<b>日轮</b> / <b>月轮 · 一刀两断</b>」那两句对得上。伤害、气、判定、时长与 AI 一行未动。</li>
       </ul>
@@ -2489,9 +2503,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="mvNote"><span class="mk"><b>闪</b></span><p>0 气 · 全局仅一次；本回合一切来招落空，自己也不伤人、不涨气。形：残影 / 纸人 / 入水 / 惊鹭 / 沉雾 / 红剪纸。</p></div>
     <div class="mvNote"><span class="mk"><b>轰</b><i><s></s><s></s><s></s></i></span><p>3 气 · 2 格伤害，不可被反弹；对防御仍是 2−1=1 格。形：极光 / 神龙天降 / 鲲 / 天降踢 / 暗影分身。</p></div>
     <hr/>
-    <p><b>三足专属三招</b>　只在三足鼎立里出现，另外两个局制不挂这三枚钮。</p>
+    <p><b>三足专属两招</b>　只在三足鼎立里出现，另外两个局制不挂这两枚钮。被朱环标中的那一位，<b>头顶一枚朱环、脚下一片朱影</b>——标的是谁，不必再靠一道细环去认。</p>
     <div class="mvNote"><span class="mk"><b>双刀</b><i><s></s><s></s></i></span><p>2 气 · 两把小李飞刀同时掷出，<b>另外两人各 1 格</b>；不看标靶，可被安、被闪、被反弹。形：小李飞刀 / 燕双飞 / 剪水 / 双刃。</p></div>
-    <div class="mvNote"><span class="mk"><b>核爆</b><i><s></s><s></s><s></s><s></s><s></s></i></span><p>5 气 · 另外两人<b>各 2 格</b>；出手时随机演一种——召<b>喷火龙</b>烧过去，或<b>掀起巨浪</b>把两人一起拍翻。形：神龙 / 巨浪 / 烛龙 / 怒涛。</p></div>
     <div class="mvNote"><span class="mk"><b>大防</b><i><s></s></i></span><p>1 气 · 这一合<b>合计挡 2 格</b>（防御只挡 1 格）。形：石墙 / 铁壁 / 禅定 / 山门。</p></div>
     <hr/>
     <p><b>克制</b>　六条生克，记这六句即可。</p>
@@ -2545,7 +2558,7 @@ const MOVES = {
   /* 终极战争五枚上游：挡的格、反的格、伤的格都写在招上，一局之内不再变，
      变的是「你手上到底有没有这一枚」——三系发育养上去才多一枚钮 */
   fy2:{name:'终极防御',cost:1,block:2},
-  fy3:{name:'终极装甲',cost:2,block:1,counter:1},
+  fy3:{name:'终极装甲',cost:2,dmg:1,block:1},
   ft1:{name:'普通反弹',cost:0,reflect:1},
   ft2:{name:'终极反弹',cost:2,reflect:2},
   hg1:{name:'轰',cost:2,dmg:2},
@@ -2559,7 +2572,7 @@ const FORMS = {
   hg:['极光','神龙天降','鲲','天降踢','暗影分身'], ft:['传送门','太极','镜','回旋踢','葫芦'], hp:['气波','闪电','月牙','尚方剑','飞盾','居合斩'],
   an:['书','符','水草','竹简','账册','蛛网','官印'], sh:['残影','纸人','入水','惊鹭','沉雾','红剪纸'],
   hui:['回春','吐纳','养气','归元','续脉'],
-  sd:['小李飞刀','燕双飞','剪水','双刃'], nb:['神龙','巨浪','烛龙','怒涛'],
+  sd:['小李飞刀','燕双飞','剪水','双刃'],
   df:['石墙','铁壁','禅定','山门']
 };
 /* ---------------- 大师 / 宗师 / 至尊：三把铜 · 六把银 · 九把金，输或和即断 ---------------- */
@@ -3963,8 +3976,8 @@ function fxTriCross(fromWho,tgts){
 /* 一格血、一条命，招的格数全写在招上：盾挡几格就从来招里削几格（削穿的余数照落），
    门有容量：来招不超过门的格数，就整记吞下、原样送回（普通门恰一格，终极门两格以内），
    超过就吞不下；安免一切并永封对方这一手，横劈与开天穿得过去；开天另破反弹，但盾挡得住它、
-   也不会把盾劈碎。装甲挡下一格，随后不论这一合挨没挨到都反手打出一格金属流体——
-   只有自己被安免掉、或对面闪掉时才打不出。一格换不过两格的轰与三格的必杀技。对撞仍照常相抵。 */
+   也不会把盾劈碎。装甲这一合挡下一格，同时朝对面递出一格金属流体——这一格也算一记 1 格攻招：
+   对面的盾照削、门照吞、闪照躲、安照免；一格换不过两格的轰与三格的必杀技。对撞仍照常相抵。 */
 function simUlt(aId,bId){
   const A=aId?MOVES[aId]:null, B=bId?MOVES[bId]:null;
   const pierceA=!!(A&&A.pierce), pierceB=!!(B&&B.pierce);
@@ -3991,10 +4004,6 @@ function simUlt(aId,bId){
   /* 门的容量：来的不超过它就整记吞下，原样送回「来多少返多少」，不多返一格 */
   if(rfA>0&&!pierceB&&!r.dodgeB&&toA>0&&toA<=rfA){const v=toA;toA=0;refToB=v;r.refA=v;}
   if(rfB>0&&!pierceA&&!r.dodgeA&&toB>0&&toB<=rfB){const v=toB;toB=0;refToA=v;r.refB=v;}
-  const atkA=!!(A&&A.dmg), atkB=!!(B&&B.dmg);
-  /* 装甲反手不再看「这一合挨没挨到」：甲在身上就补这一格，只被安免或对面闪掉才作罢 */
-  if(aId==='fy3'&&!r.voidA&&!r.dodgeB){r.counterA=true;toB+=1;}
-  if(bId==='fy3'&&!r.voidB&&!r.dodgeA){r.counterB=true;toA+=1;}
   r.qiA=(aId==='xi')?1:0;
   r.qiB=(bId==='xi')?1:0;
   let totA=toA+refToA,totB=toB+refToB;
@@ -4002,6 +4011,9 @@ function simUlt(aId,bId){
   else if(totA>totB){totA-=totB;totB=0;}
   else{totB-=totA;totA=0;}
   r.toA=totA;r.toB=totB;
+  /* 装甲那一格金属流体：过完盾、门、闪、安与相抵之后真落在人身上，才记下反手，好演那一下 */
+  if(aId==='fy3'&&!r.voidA&&!r.dodgeB&&totB>0)r.counterA=true;
+  if(bId==='fy3'&&!r.voidB&&!r.dodgeA&&totA>0)r.counterB=true;
   r.deadA=totA>=1;r.deadB=totB>=1;
   return r;
 }
@@ -4405,7 +4417,6 @@ function aiChooseUlt(){
 /* 无限乱斗：四钮、十格血、气不竭。暗影只看公开场面——
    自己还剩几格血、你上回合是按轰还是按回、你的轰此刻是几格。 */
 
-function _aiChooseInf(){return aiChooseInf();}
 /* 强化：暗影也每三合择一张，牌只从它自己抽到的那三张里挑（与你的未必相同）。
    血低取回、血厚取轰；被封的那一手若在这三张里，先解回来（解封不长格）；
    神珠够压对面三颗就成事，那份便压得住其余一切 */
@@ -4830,7 +4841,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.40';
+const VERSION='2.12.41';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -5178,19 +5189,6 @@ function renderFans(){
   }
 }
 function setPhase(t){/* 相位小字已删，留空实现免改调用点 */}
-function relightKeys(){
-  /* 左右两簇各自由主键向外扩散，错开 60ms，像灯一盏盏亮起来 */
-  const RD={fy:0,xi:0,an:84,hg:0,hui:0,ft:126,hp:126,sh:84,sg:186};
-  for(const id of modelOrder()){
-    const b=btnMe[id];if(!b)continue;
-    if(b.classList.contains('hidden'))continue;   // 气不足没露面的键不必点
-    b.classList.remove('relit','pop');
-    void b.offsetWidth;
-    b.style.setProperty('--rd',(RD[id]||0)+'ms');
-    b.classList.add('relit');
-    setTimeout(()=>{b.classList.remove('relit');b.style.removeProperty('--rd');},860+(RD[id]||0));
-  }
-}
 function renderAlmanac(){/* 画面不再标注节令时辰，四时晨昏由景自明 */}
 function floatWord(txt){
   const d=document.createElement('div');
@@ -6447,10 +6445,6 @@ function ballAlpha(who){
   return Math.min(up,dn);
 }
 /* 球心：取身子中段，来招瞄的也是这一点 */
-function ballCore(who){
-  const a=anchor(who),u=geo.unit();
-  return {x:a.x,y:a.y-u*.48};
-}
 /* 撞一下：沿着来招的方向把球压进去一块 */
 function ballHit(who,ang){
   const f=F[who];if(!f||!f.ballT)return;
@@ -8087,54 +8081,6 @@ function drawFoeAura(g,who){
   g.restore();
 }
 /* 由江心长出、连收两人，然后退场 */
-async function shadowEnding(){
-  G.phase='shadow';
-  $('#pauseBtn').classList.add('off');
-  tagAi.classList.remove('on','sealed');tagMe.classList.remove('on','sealed');
-  SHADOW.on=true;SHADOW.k=0;SHADOW.gone=0;SHADOW.eye=0;SHADOW.cast=0;
-  addFx('shadow3',1e9,(g)=>{drawShadowThird(g);});
-  floatWord('两 气 俱 尽');
-  tone(74,1.8,'sine',.06,-30);tone(49,2.2,'sine',.035,0);
-  camPunch(1.010,4);
-  /* 一：从水里长出来（这一段要慢，才压得住场） */
-  for(let i=0;i<30;i++){SHADOW.k=clamp((i+1)/26,0,1);await w(58);}
-  await w(360);
-  floatWord('暗 影 · 出 场');
-  await w(400);
-  /* 二：抬手，一左一右两记；两样收人的手段随机分给两边 */
-  const order=Math.random()<.5?[['me','ai'],['ai','me']]:[['ai','me'],['me','ai']];
-  const auroraWho=order[0][0], blastWho=order[0][1];
-  SHADOW.cast=1;
-  tone(58,1.2,'triangle',.07,-50);
-  camPunch(1.014,7);
-  for(let i=0;i<12;i++){SHADOW.cast=1-i/16;await w(42);}
-  SHADOW.cast=.35;
-  /* 第一记：横扫成光尘 */
-  await w(200);
-  fxAuroraSweep(auroraWho, auroraWho==='me'?-1:1);
-  hitStop(140);camPunch(1.02,10,true);
-  await w(760);
-  /* 第二记：正中一轰，碎成金粒 */
-  SHADOW.cast=1;
-  const A=anchor(blastWho),uu=geo.unit();
-  fxFinisher(A.x,A.y-uu*.02);
-  playAnim(blastWho,'hurt',380);
-  hitStop(150);camPunch(1.026,12,true);
-  await w(220);
-  fxDissolve(blastWho);
-  await w(760);
-  SHADOW.cast=0;
-  floatWord('两 人 同 收');
-  await w(620);
-  /* 三：影子沉回去，只留一点墨花 */
-  for(let i=0;i<16;i++){SHADOW.gone=clamp((i+1)/14,0,1);await w(52);}
-  SHADOW.on=false;
-  F.me.hidden=true;F.ai.hidden=true;
-  G.phase='over';
-  endGame('even');
-  $('#endTitle').textContent='暗';
-  $('#endAlmanac').textContent='兩 氣 俱 盡 · 暗 影 收 場';
-}
 // #endregion
 
 // #region 双溺：船自中裂
@@ -8662,14 +8608,6 @@ function fxBallPuff(who){
   });
 }
 /* 旧法：两道不同的门——前排正对来招，后排退到身后半步（ft1 仍走这套，ft2 已改球） */
-function holdTwinPortal(who,form){
-  const a=anchor(who),pool=FORMS.ft||[form];
-  const i=pool.indexOf(form);
-  const other=pool[(i+1)%pool.length]||form;
-  const A=holdPortal(who,form);
-  const B=holdAt(holdPortal(who,other),a.dir*.34,-.06);
-  return holdTwin(A,B);
-}
 /* 开天辟地的那柄巨斧：形取战斧实物——柄长、头上垒一块方正锤面、刃口沿头的一侧从上到下甩一弯，
    色走水墨：柄焦墨、铁面墨色渐变、刃口一线纸白断成飞白、柄上只留一点朱红。落下来越落越快 */
 function drawGreatAxe(g,cx,cy,u,k,rot,al,dir,plain){
@@ -9065,195 +9003,6 @@ function fxBodySplit(who,ang,ms){
    龙只探下半身：头悬在人的斜上方，颈背拱起、尾没入云里，口朝对手喷出一道息流——
    要么是火（口上白热、中段朱红、末端化烟，边缘一条条舔出去），
    要么是一片冰锥（墨青锥身、白尖、裹着霜雾）。它不俯冲，也不咬人。 */
-function fxDragonBreath(who,aim,isIce){
-  const u=geo.unit(),gy=geo.ground(),dir=who==='me'?1:-1,pal=dragonPal(who);
-  const A=anchor(who);
-  /* 龙首必须落在画里：手机横屏竖高只那么点余量、地线又压得低，
-     2.26u 会顶出画面（只剩个下巴在框外，看着像在别的方位喷）——按可用高度收回，
-     整条龙同比例缩一点，别把头留在框外只剩脖子 */
-  const RUST=Math.min(u*2.26,Math.max(u*1.02,(gy-H*.10)*.82));   /* 龙首离地高度 */
-  const drg=clamp(RUST/(u*2.26),.58,1);                          /* 收到多高就缩多少，比例不走形 */
-  const hx=A.x+dir*u*1.04, hy=gy-RUST;              /* 龙首：人的斜上方 */
-  const uD=u*.64*drg;                               /* 按六折画：比迎敌那条真龙小一圈，别遮住人 */
-  /* 骨架（首节 → 尾，尾没入云）。头的朝向取的是首节的切线，所以首节怎么走、脸就怎么仰。
-     旧写法 y 按 k^0.76 直接抬，首节与尾成了六十多度——那张脸被这条切线带得整颗朝下扎，
-     看着像俯冲扑人。这里改成按角度积分：贴着头那一段几乎平着往后（12°），
-     越往尾越立（到 70°），颈背自然拱起，脸也就朝前了 */
-  const SPINE=[];
-  {
-    const NS=24, seg=u*3.20*drg/(NS-1);
-    let px=hx, py=hy;
-    for(let i=0;i<NS;i++){
-      if(i>0){
-        const kk=(i-.5)/(NS-1);
-        const th=(12+58*Math.pow(kk,.88))*Math.PI/180;
-        px-=dir*Math.cos(th)*seg;
-        py-=Math.sin(th)*seg;
-      }
-      SPINE.push({bx:px,by:py,k:i/(NS-1)});
-    }
-  }
-  const hd0=SPINE[0], nk0=SPINE[1];
-  /* 口的坐标必须跟 renderDragon 画出来的那张脸对上：头是 translate(pts[0])→rotate(hang)→scale(1.2,.9) 画的，
-     口腔中心在头的局部 (S*.35,S*.10)（S=uD*.94）。旧算法拿首两节往外推，落点在下巴底下还偏出半个头，
-     息流就像从脖子下面凭空冒出来——这里照着头的那套变换反算口的真实位置 */
-  const hang=Math.atan2(hd0.by-nk0.by,hd0.bx-nk0.bx);
-  const SH=uD*.94, hc=Math.cos(hang), hs=Math.sin(hang), yF=dir<0?-1:1;
-  const mox=SH*.52, moy=SH*.14*yF;   /* 口裂中心；龙首另带 scale(1.2,.9)，这里一并算进去 */
-  const mx=hd0.bx+(mox*hc-moy*hs), my=hd0.by+(mox*hs+moy*hc);   /* 口腔中心 */
-  /* 息流不许倒着喷：双息相抵的会合点在两人中间，可能正好落在口后面；
-     这里只把「方向」掰回身前，不去改 aim —— 命中特效还要用原来那个点 */
-  const ax=dir>0?Math.max(aim.x,mx+u*.40):Math.min(aim.x,mx-u*.40);
-  const ay=clamp(aim.y,my-u*.90,my+u*.90);
-  const life=1750,P_IN=.20,P_HIT=.42,P_OUT=.74;
-  addFx('breath',life,(g,t,e)=>{
-    const tt=vnow();
-    const inK=easeOut(clamp(t/P_IN,0,1));
-    const fade=1-clamp((t-P_OUT)/(1-P_OUT),0,1);
-    const al=Math.min(inK,fade);
-    if(al<=.02){e.kill();return;}
-    const drop=(1-inK)*u*1.0+fade*u*.62;             /* 自云里落下；收场再退回云里 */
-    const pts=[];
-    for(let i=0;i<SPINE.length;i++){
-      const k=SPINE[i].k;
-      const sway=u*.10*Math.min(1,k*3.0)*Math.sin(tt*.0042-i*.66);
-      pts.push({x:SPINE[i].bx+sway*.4+ (i===0?0:0), y:SPINE[i].by+drop+sway});
-    }
-    const jaw=.12+.38*clamp((t-P_IN*.55)/(P_HIT-P_IN*.55),0,1);
-    renderDragon(g,pts,uD,dir,tt,jaw,al,pal);
-    /* ---- 息流 ---- */
-    const grow=clamp((t-P_IN*.86)/(P_HIT-P_IN*.86),0,1);
-    /* 长度与方向都按「这一刻的口」现算：龙还在往上升时口是随 drop 移动的，
-       拿建特效那刻的定值会出现「火从半空/脖子底下冒出来」，尾梢也够不到人 */
-    const spn=Math.max(u*.5,Math.hypot(ax-mx,ay-(my+drop)));
-    const reach=spn*easeOut(grow);
-    if(reach<u*.08)return;
-    g.save();g.translate(mx,my+drop);g.rotate(Math.atan2(ay-(my+drop),ax-mx));   /* 口随龙升降，方向现算，尾梢永远落在瞄点上 */
-    const W0=u*(isIce?.11:.09), W1=u*(isIce?.40:.44);
-    const wOf=k=>W0+(W1-W0)*Math.pow(k,.62);
-    g.globalAlpha=al;
-    if(isIce){
-      /* 锥：一团霜气兜底 */
-      g.beginPath();g.moveTo(0,-wOf(0));
-      for(let i=1;i<=18;i++){const k=i/18;g.lineTo(reach*k,-wOf(k));}
-      for(let i=18;i>=0;i--){const k=i/18;g.lineTo(reach*k,wOf(k));}
-      g.closePath();
-      const cg=g.createLinearGradient(0,0,reach,0);
-      cg.addColorStop(0,'rgba(214,236,244,.30)');
-      cg.addColorStop(.55,'rgba(150,190,208,.13)');
-      cg.addColorStop(1,'rgba(150,190,208,0)');
-      g.fillStyle=cg;g.fill();
-      /* 口边一团白雾：把息流和嘴连上，别让锥簇凭空浮在前头 */
-      for(let i=0;i<3;i++){
-        const k=.05+i*.055;
-        g.globalAlpha=al*.52*(1-i*.14);
-        g.fillStyle='rgba(244,252,255,1)';
-        g.beginPath();
-        g.ellipse(reach*k,-wOf(0)*.08+Math.sin(i*2.1+tt*.006)*u*.02,
-                  u*(.10+i*.024),u*(.072+i*.016),0,0,TAU);g.fill();
-      }
-      /* 冰锥：沿息流分五道站，一道二到四枚，横向撑满锥宽、各自偏一点角。
-         锥身细长，尾巴按距离夹住，绝不退回嘴里 */
-      const RANK=[[.19,3,1.00],[.40,3,.92],[.60,4,.82],[.79,4,.70],[.93,3,.56]];
-      for(let r=0;r<RANK.length;r++){
-        const q=clamp(RANK[r][0],0,1), cnt=RANK[r][1], sc=RANK[r][2];
-        const x0=reach*q, coneW=wOf(q);
-        for(let i=0;i<cnt;i++){
-          const t=cnt===1?0:(i/(cnt-1))*2-1;
-          const y=t*coneW*.84+Math.sin((r*3+i)*2.1)*u*.022;
-          const L0=u*(.30-.15*q)*sc*(1-.26*Math.abs(t))*(.84+.30*((i*7+r*3)%5)/5);
-          const L=Math.min(L0,Math.max(0,(x0+u*.10)*.90));
-          if(L<u*.05)continue;
-          const W=L*(.145+.05*((i+r*2)%3)/2);
-          const rot=t*.44+Math.sin((r*5+i)*1.7)*.10;
-          g.save();g.translate(x0,y);g.rotate(rot);
-          g.globalAlpha=al*(.88-.22*q)*(1-.16*Math.abs(t));
-          /* 尾后拖一道霜丝 */
-          g.beginPath();g.moveTo(-L*.24,0);g.lineTo(-L*.24-u*.16,t*.014*u);
-          g.strokeStyle='rgba(226,242,248,.46)';g.lineWidth=u*.005;g.stroke();
-          g.beginPath();
-          g.moveTo(L,0);
-          g.lineTo(-L*.24,-W);
-          g.lineTo(-L*.40,-W*.10);
-          g.lineTo(-L*.24,W);
-          g.closePath();
-          g.fillStyle=(i+r)%3===0?'rgba(176,208,226,.95)':'rgba(232,247,252,.97)';g.fill();
-          g.strokeStyle='rgba(24,34,42,.88)';g.lineWidth=u*.0075;g.lineJoin='miter';g.stroke();
-          /* 白尖：一条细高光从尖往里收 */
-          g.beginPath();g.moveTo(L*.90,0);g.lineTo(-L*.04,-W*.38);
-          g.strokeStyle='rgba(255,255,252,.95)';g.lineWidth=u*.006;g.stroke();
-          g.restore();
-        }
-      }
-      g.globalAlpha=al;
-      for(let j=0;j<5;j++){
-        const k=(j+.5)/5;
-        g.globalAlpha=al*.10*(1-k*.6);
-        g.fillStyle='rgba(214,234,242,1)';
-        g.beginPath();g.ellipse(reach*k*.9,Math.sin(j*2.1+tt*.002)*u*.10,u*.18*(.4+k),u*.09*(.5+k*.7),0,0,TAU);g.fill();
-      }
-      g.globalAlpha=1;
-    }else{
-      /* 火：先铺一片舌身，再压几条带尖的火舌——外层是烟，里层是纸白的芯 */
-      const edge=(k,ph)=>u*(.055+.26*Math.pow(k,.55))*(1-.45*Math.pow(k,7))
-                        +u*.055*Math.sin(k*11+tt*.016+ph)*Math.pow(k,.6);
-      const M=26,up=[],dn=[];
-      for(let i=0;i<=M;i++){
-        const k=i/M,x=reach*k;
-        up.push([x,-edge(k,0)]);
-        dn.push([x,edge(k,2.4)]);
-      }
-      g.beginPath();g.moveTo(up[0][0],up[0][1]);
-      for(let i=1;i<up.length;i++)g.lineTo(up[i][0],up[i][1]);
-      for(let i=dn.length-1;i>=0;i--)g.lineTo(dn[i][0],dn[i][1]);
-      g.closePath();
-      const fg=g.createLinearGradient(0,0,reach,0);
-      fg.addColorStop(0,'rgba(255,252,238,.97)');
-      fg.addColorStop(.13,'rgba(255,214,136,.94)');
-      fg.addColorStop(.38,'rgba(232,112,48,.88)');
-      fg.addColorStop(.70,'rgba(176,48,32,.62)');
-      fg.addColorStop(1,'rgba(92,28,22,0)');
-      g.fillStyle=fg;g.fill();
-      /* 上缘一道焦墨：火也有骨 */
-      g.beginPath();g.moveTo(up[0][0],up[0][1]);
-      for(let i=1;i<up.length;i++)g.lineTo(up[i][0],up[i][1]);
-      g.strokeStyle='rgba(58,26,18,.30)';g.lineWidth=u*.013;g.lineJoin='round';g.stroke();
-      /* 带尖的火舌：基部厚，梢上收成尖 */
-      for(let j=0;j<6;j++){
-        const kk=(j-2.5)/2.5;
-        const swing=Math.sin(tt*.013+j*1.37)*.04;
-        const sp=kk*.13+swing;
-        const L0=reach*(.82+.18*Math.cos(kk*1.15));
-        inkTaper(g,[0,kk*u*.06],[L0*.55,Math.tan(sp)*L0*.55+kk*u*.10],[L0,Math.tan(sp)*L0+kk*u*.14],
-                 u*.15,u*.008,j%2?'rgba(250,190,110,.34)':'rgba(228,86,44,.32)');
-      }
-      /* 纸白的芯：贴着口那一段最亮 */
-      const core=g.createLinearGradient(0,0,reach*.58,0);
-      core.addColorStop(0,'rgba(255,255,252,.95)');
-      core.addColorStop(.42,'rgba(255,238,186,.55)');
-      core.addColorStop(1,'rgba(255,220,150,0)');
-      g.fillStyle=core;
-      g.beginPath();g.moveTo(0,-u*.045);g.lineTo(reach*.58,-u*.012);g.lineTo(reach*.58,u*.012);g.lineTo(0,u*.045);g.closePath();g.fill();
-      /* 烟：两道薄薄的，压在火背后 */
-      for(let j=0;j<2;j++){
-        const ph=j*2.4;
-        inkTaper(g,[reach*.38,Math.sin(ph)*u*.06],[reach*.74,Math.sin(ph+1)*u*.16],[reach*1.0,Math.sin(ph+2)*u*.20],
-                 u*.13,u*.04,'rgba(46,38,30,.085)');
-      }
-      /* 火星 */
-      for(let j=0;j<16;j++){
-        const q=(tt*.0013+j*.137)%1;
-        const x=reach*q;
-        const y=Math.sin(j*3.7+tt*.004)*u*.30*q;
-        g.globalAlpha=al*.62*(1-q);
-        g.fillStyle='rgba(246,186,104,.95)';
-        g.beginPath();g.arc(x,y,u*(.010+.009*((j*5)%3)/3),0,TAU);g.fill();
-      }
-      g.globalAlpha=1;
-    }
-    g.restore();
-  });
-}
 /* ---------------- 终极防御：身前一棵全息坚果 ----------------
    照用户给的两张图取形：一颗青蓝的坚果——壳板层叠的边、两只白眼、一张小嘴——悬在人身前，
    底下是一台小投影器（金属机身、顶上玻璃台、正面黄黑警示条、红灯、左边一根拨杆、机脚四片草叶），
@@ -18923,6 +18672,7 @@ function triAiMove(self){
   const others=['pl','me','ai'].filter(k=>k!==self&&(k==='pl'?G.pl.hp>0:G[k].hp>0));
   const reach=others.map(k=>reachInfo(k==='pl'?G.pl:G[k],'tri',st.hp));
   const nAtk=reach.filter(r=>r.atk).length;                   /* 有几个人这一合真劈得过来 */
+  const soloAtk=(nAtk===1)?reach.filter(r=>r.atk)[0]:null;    /* 只有一个能劈过来时，就是他 */
   const anyAn=reach.some(r=>r.an);
   /* 场上除自己还剩几个人：只剩一位时，双刀那两格气只落得到一个人身上，
      等于两格气换一格，比普攻还亏——这一手此时不上桌 */
@@ -18946,7 +18696,7 @@ function triAiMove(self){
     put('sh',1.9);
     put('hp',anyAn?1.6:.9);                                   /* 有人捏着安：横劈专穿 */
     put('fy',1.0);
-    put('ft',nAtk===1?1.1:.3);                                /* 只一个人劈得过来时反弹才回得去 */
+    put('ft',soloAtk?((soloAtk.max||0)<=1?1.6:.5):.3);         /* 只一个人劈得过来、且他至多拿得出一格，门才吞得下 */
     put('xi',st.qi<2?1.6:.6);
   }
   return aiTbl(t,'tri')||'fy';
@@ -19322,7 +19072,7 @@ function fxTriSelf(id,toWho){
     });
     return;
   }
-  /* 反弹：一面镜门立在眼前，环内一顺一逆两股气对着转，来多少还多少 */
+  /* 反弹：一面镜门立在眼前，环内一顺一逆两股气对着转，来一格还一格（两格的轰吞不下） */
   if(id==='ft'){
     addFx('tri',1000,(g,p)=>{
       const q=easeOut(clamp(p/.38,0,1));
@@ -19687,283 +19437,6 @@ function fxTriDagger(fromWho,tgts){
 }
 
 /* ---------- 核爆：两种特效——喷火龙 / 掀巨浪，都对着另外两个人 ---------- */
-function fxTriBoom(fromWho,tgts,kind){
-  const u=geo.unit();
-  const from=fromWho==='pl'?{x:W*.5,y:H*.855}:anchor(fromWho);
-  /* 朝镜头来的那一份（自己）不进世界坐标：龙与浪只走另外两人，镜头那一下另画 */
-  const ends=tgts.filter(k=>k!=='pl').map(k=>{const a=triSpot(k);return {x:a.x,y:a.y-u*.40};});
-  const hitMe=fromWho!=='pl'&&tgts.indexOf('pl')>=0;
-  if(kind==='dragon'){
-    /* 喷火龙：一条墨底朱鳞的龙自出手处腾起，先俯冲咬左首，再翻身咬右首 */
-    addFx('tri',1150,(g,p)=>{
-      const q=easeOut(p);
-      const A=ends[0]||{x:W*.38,y:H*.42},B=ends[ends.length-1]||A;
-      /* 一条串联的脊线：起手处 → 腾空 → 左首眉心 → 翻身 → 右首眉心 */
-      let K;
-      if(ends.length>=2){
-        K=[
-          {x:from.x,y:from.y+u*.05},
-          {x:from.x+(A.x-from.x)*.32,y:from.y-u*.36},
-          {x:A.x+u*.10,y:Math.max(H*.14,A.y-u*.78)},
-          {x:(A.x+B.x)*.5,y:Math.max(H*.10,Math.min(A.y,B.y)-u*.92)},
-          {x:B.x-u*.14,y:B.y-u*.60},
-          {x:B.x+u*.08,y:B.y-u*.12},
-          {x:B.x,y:B.y+u*.02}
-        ];
-      }else if(ends.length===1){
-        /* 场上只剩一位：龙只咬他一口，收在颌口上 */
-        K=[
-          {x:from.x,y:from.y+u*.05},
-          {x:from.x+(A.x-from.x)*.36,y:from.y-u*.40},
-          {x:A.x+u*.12,y:Math.max(H*.16,A.y-u*.72)},
-          {x:A.x-u*.06,y:A.y-u*.30},
-          {x:A.x,y:A.y+u*.02}
-        ];
-      }else{
-        K=[{x:from.x,y:from.y+u*.05},{x:from.x,y:from.y-u*.40}];
-      }
-      const N=132,pts=[];
-      for(let i=0;i<=N;i++){
-        const t=(i/N)*(K.length-1);
-        const k=Math.min(K.length-2,Math.floor(t)),f=t-k;
-        const p0=K[Math.max(0,k-1)],p1=K[k],p2=K[k+1],p3=K[Math.min(K.length-1,k+2)];
-        const cr=(a,b,c,d)=>{
-          const f2=f*f,f3=f2*f;
-          return .5*((2*b)+(-a+c)*f+(2*a-5*b+4*c-d)*f2+(-a+3*b-3*c+d)*f3);
-        };
-        pts.push({x:cr(p0.x,p1.x,p2.x,p3.x),y:Math.max(H*.045,cr(p0.y,p1.y,p2.y,p3.y))});
-      }
-      /* 把尖角磨圆：几步平滑，免得龙身在颌口处折成一个硬拐 */
-      for(let it=0;it<3;it++){
-        const cp=pts.map(o=>({x:o.x,y:o.y}));
-        for(let i=1;i<pts.length-1;i++){
-          pts[i].x=cp[i].x*.46+(cp[i-1].x+cp[i+1].x)*.27;
-          pts[i].y=Math.max(H*.045,cp[i].y*.46+(cp[i-1].y+cp[i+1].y)*.27);
-        }
-      }
-      const front=Math.max(2,Math.round(q*N));
-      const head=pts[front];
-      const back=pts[Math.max(0,front-5)];
-      const ang=Math.atan2(head.y-back.y,head.x-back.x);
-      const wOf=i=>{
-        const s=i/N;
-        const belly=Math.sin(Math.min(1,s*1.05)*Math.PI);
-        return u*(.028+.062*Math.pow(belly,.65)+.030*Math.pow(s,2));
-      };
-      g.save();
-      g.lineCap='round';g.lineJoin='round';
-      /* 身子：墨底、朱鳞、脊上一线高光；尾梢自手边生出来，故淡入 */
-      for(let pass=0;pass<3;pass++){
-        for(let i=1;i<=front;i++){
-          const a=pts[i-1],b=pts[i];
-          const w=(wOf(i-1)+wOf(i))*.5;
-          const fade=clamp(i/14,0,1);
-          g.globalAlpha=fade*(1-p*.30)*(pass===2?.55:.96);
-          if(pass===0){g.strokeStyle='rgba(24,20,15,.95)';g.lineWidth=w*1.10;}
-          else if(pass===1){g.strokeStyle='rgba(172,42,32,.96)';g.lineWidth=w*.74;}
-          else{g.strokeStyle='rgba(246,178,124,.55)';g.lineWidth=Math.max(.6,w*.20);}
-          g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
-        }
-      }
-      /* 鳞：沿脊背压一排短弧，免得身子成一条光带 */
-      g.globalAlpha=.55*(1-p*.4);
-      g.strokeStyle='rgba(96,20,18,.85)';g.lineWidth=Math.max(.8,u*.008);
-      for(let i=6;i<front;i+=3){
-        const a=pts[i-1],b=pts[i];
-        const w=wOf(i);
-        const nx=-(b.y-a.y),ny=(b.x-a.x);
-        const nl=Math.max(.001,Math.hypot(nx,ny));
-        const cx=b.x+nx/nl*w*.30,cy=b.y+ny/nl*w*.30;
-        g.beginPath();g.arc(cx,cy,w*.55,ang-.6,ang+.6);g.stroke();
-      }
-      /* 背鳍 */
-      g.globalAlpha=.85*(1-p*.35);g.fillStyle='rgba(140,32,28,.92)';
-      for(let i=8;i<front-4;i+=5){
-        const a=pts[i-1],b=pts[i];
-        const w=wOf(i);
-        const nx=-(b.y-a.y),ny=(b.x-a.x);
-        const nl=Math.max(.001,Math.hypot(nx,ny));
-        const bx=b.x+nx/nl*w*.55,by=b.y+ny/nl*w*.55;
-        const h=w*.9;
-        g.beginPath();
-        g.moveTo(bx-Math.cos(ang)*w*.55,by-Math.sin(ang)*w*.55);
-        g.lineTo(bx+nx/nl*h+Math.cos(ang)*w*.10,by+ny/nl*h+Math.sin(ang)*w*.10);
-        g.lineTo(bx+Math.cos(ang)*w*.55,by+Math.sin(ang)*w*.55);
-        g.closePath();g.fill();
-      }
-      /* 龙首 */
-      const L=u*.34;
-      g.globalAlpha=1-p*.28;
-      g.save();g.translate(head.x,head.y);g.rotate(ang);
-      /* 颈后的鬃 */
-      g.fillStyle='rgba(140,32,28,.90)';
-      for(let s=0;s<4;s++){
-        const bx2=-L*.10-s*L*.16;
-        g.beginPath();
-        g.moveTo(bx2,-u*.050);
-        g.lineTo(bx2-L*.10,-u*.155+s*u*.012);
-        g.lineTo(bx2+L*.09,-u*.070);
-        g.closePath();g.fill();
-      }
-      /* 头颅与吻 */
-      g.fillStyle='rgba(24,20,15,.97)';
-      g.beginPath();
-      g.moveTo(L*.52,-u*.040);
-      g.quadraticCurveTo(L*.30,-u*.116,-L*.14,-u*.098);
-      g.quadraticCurveTo(-L*.42,-u*.052,-L*.44,u*.028);
-      g.quadraticCurveTo(-L*.10,u*.096,L*.28,u*.082);
-      g.quadraticCurveTo(L*.60,u*.066,L*.58,u*.016);
-      g.closePath();g.fill();
-      /* 张口：上颚不动，下颚往下掀 */
-      g.save();
-      g.rotate(.20+q*.10);
-      g.fillStyle='rgba(24,20,15,.97)';
-      g.beginPath();
-      g.moveTo(L*.02,u*.020);g.quadraticCurveTo(L*.34,u*.060,L*.55,u*.048);
-      g.quadraticCurveTo(L*.36,u*.130,L*.04,u*.088);
-      g.closePath();g.fill();
-      g.restore();
-      /* 口内 */
-      g.fillStyle='rgba(126,26,24,.95)';
-      g.beginPath();g.moveTo(L*.46,u*.010);g.lineTo(L*.06,u*.040);g.lineTo(L*.44,u*.062);g.closePath();g.fill();
-      /* 牙 */
-      g.fillStyle='rgba(250,246,232,.96)';
-      for(let s=0;s<3;s++){
-        const tx=L*.42-s*L*.14;
-        g.beginPath();g.moveTo(tx,u*.020);g.lineTo(tx-L*.05,u*.058);g.lineTo(tx+L*.02,u*.046);g.closePath();g.fill();
-      }
-      /* 角 */
-      g.strokeStyle='rgba(30,24,18,.95)';g.lineWidth=Math.max(1,u*.017);g.lineCap='round';
-      g.beginPath();g.moveTo(-L*.10,-u*.092);g.quadraticCurveTo(-L*.34,-u*.24,-L*.72,-u*.20);g.stroke();
-      g.beginPath();g.moveTo(-L*.20,-u*.078);g.quadraticCurveTo(-L*.52,-u*.19,-L*.86,-u*.10);g.stroke();
-      /* 须 */
-      g.lineWidth=Math.max(.8,u*.009);g.strokeStyle='rgba(48,36,26,.78)';
-      g.beginPath();g.moveTo(L*.50,u*.030);g.quadraticCurveTo(L*1.02,u*.14,L*.66,u*.26);g.stroke();
-      g.beginPath();g.moveTo(L*.46,u*.046);g.quadraticCurveTo(L*.92,u*.22,L*.52,u*.30);g.stroke();
-      /* 眼 */
-      g.fillStyle='rgba(252,246,230,.98)';
-      g.beginPath();g.ellipse(L*.04,-u*.042,u*.026,u*.020,-.2,0,TAU);g.fill();
-      g.fillStyle='rgba(154,24,22,1)';
-      g.beginPath();g.arc(L*.052,-u*.042,u*.011,0,TAU);g.fill();
-      g.restore();
-      /* 龙到之处：各自炸开一圈朱红 */
-      const marks=ends.length>=2?[{x:A.x,y:A.y,at:.52},{x:B.x,y:B.y,at:.86}]
-                                 :[{x:A.x,y:A.y,at:.52}];
-      for(const m of marks){
-        if(p<m.at)continue;
-        const k2=clamp((p-m.at)/.30,0,1);
-        g.globalAlpha=(1-k2)*.88;
-        g.strokeStyle='rgba(206,75,43,1)';g.lineWidth=Math.max(1,u*.022*(1-k2));
-        g.beginPath();g.arc(m.x,m.y,u*(.10+k2*.46),0,TAU);g.stroke();
-        for(let s=0;s<8;s++){
-          const a2=s/8*TAU+k2*1.1,r=u*(.08+k2*.40);
-          g.globalAlpha=(1-k2)*.72;
-          g.fillStyle='rgba(228,112,52,1)';
-          g.beginPath();g.arc(m.x+Math.cos(a2)*r,m.y+Math.sin(a2)*r,u*.009*(1-k2)+.6,0,TAU);g.fill();
-        }
-      }
-      g.restore();
-    });
-    /* 这一记也冲自己来：龙在咬完那两位之后掉头扑到镜面上 */
-    if(hitMe){const e2=fxTriMaw(from);e2.t0+=360;}
-  }else{
-    /* 掀巨浪：一整面水墙自远侧压过来，浪头翻卷、拍在两人身上 */
-    addFx('tri',1150,(g,p)=>{
-      const q=easeOut(Math.min(1,p*1.10));
-      const yFoot=(ends.length?Math.max.apply(null,ends.map(e=>e.y)):H*.62)+u*.16;
-      const topY=H*.10+ (1-q)*(yFoot-H*.10)*.86;      /* 浪脊自下往上推 */
-      const crest=x=>Math.sin(x*.0086+p*3.0)*u*.075
-                    +Math.sin(x*.0201-p*2.2)*u*.036
-                    +Math.sin(x*.0038+p*1.4)*u*.055;
-      g.save();
-      /* 水墙本体 */
-      const grd=g.createLinearGradient(0,topY,0,H);
-      grd.addColorStop(0,'rgba(58,116,138,'+(.60*(1-p*.35)).toFixed(3)+')');
-      grd.addColorStop(.34,'rgba(74,132,150,'+(.44*(1-p*.40)).toFixed(3)+')');
-      grd.addColorStop(.72,'rgba(112,152,158,'+(.26*(1-p*.50)).toFixed(3)+')');
-      grd.addColorStop(1,'rgba(150,176,176,'+(.12*(1-p*.60)).toFixed(3)+')');
-      g.fillStyle=grd;
-      g.beginPath();
-      g.moveTo(-W*.06,H+u*.2);
-      for(let x=-W*.06;x<=W*1.06;x+=W*.03)g.lineTo(x,topY+crest(x));
-      g.lineTo(W*1.06,H+u*.2);g.closePath();g.fill();
-      /* 浪脊一条白线，压住水墙的边 */
-      g.globalAlpha=.92*(1-p*.35);
-      g.strokeStyle='rgba(252,250,242,1)';g.lineWidth=Math.max(2,u*.026);
-      g.beginPath();
-      for(let x=-W*.06;x<=W*1.06;x+=W*.02){
-        const y2=topY+crest(x);
-        if(x<=-W*.05)g.moveTo(x,y2);else g.lineTo(x,y2);
-      }
-      g.stroke();
-      /* 浪脊上的碎沫与飞珠 */
-      for(let i=0;i<26;i++){
-        const x=-W*.04+(i/26)*W*1.08;
-        const hh=crest(x);
-        g.globalAlpha=(.30+.45*((i*7)%5)/5)*(1-p);
-        g.fillStyle='rgba(252,250,242,.96)';
-        g.beginPath();g.arc(x+Math.sin(i*2.1+p*5)*W*.012,topY+hh-u*(.02+((i*3)%4)*.026)*(1-p*.6),u*(.008+.005*(i%3)),0,TAU);g.fill();
-      }
-      /* 卷起来的浪头：右侧一个钩，钩心留白 */
-      const cx=W*.52, R=u*(.62+.34*q);
-      g.globalAlpha=.90*(1-p*.35);
-      g.lineWidth=Math.max(1.6,u*.034);
-      g.strokeStyle='rgba(252,250,242,.98)';
-      g.beginPath();
-      g.moveTo(cx-R*1.05,topY+u*.06);
-      g.bezierCurveTo(cx-R*.52,topY-R*.66,cx+R*.46,topY-R*.82,cx+R*.54,topY-R*.10);
-      g.bezierCurveTo(cx+R*.58,topY+R*.22,cx+R*.20,topY+R*.34,cx+R*.02,topY+R*.10);
-      g.stroke();
-      /* 钩里侧的暗水 */
-      g.globalAlpha=.42*(1-p*.4);
-      g.fillStyle='rgba(38,92,112,1)';
-      g.beginPath();
-      g.moveTo(cx-R*1.02,topY+u*.04);
-      g.bezierCurveTo(cx-R*.50,topY-R*.58,cx+R*.42,topY-R*.74,cx+R*.50,topY-R*.08);
-      g.bezierCurveTo(cx+R*.30,topY-R*.20,cx-R*.10,topY-R*.16,cx-R*.30,topY+u*.10);
-      g.closePath();g.fill();
-      /* 浪里下垂的水线 */
-      g.globalAlpha=.34*(1-p*.5);
-      g.strokeStyle='rgba(250,248,240,.9)';g.lineWidth=Math.max(1,u*.010);
-      for(let i=0;i<18;i++){
-        const x=-W*.02+(i/18)*W*1.05+Math.sin(i*1.3)*W*.012;
-        const y0=topY+crest(x)+u*.06;
-        const len=u*(.18+.30*(1-p))*(0.6+((i*5)%4)/4);
-        g.beginPath();g.moveTo(x,y0);g.lineTo(x+Math.sin(i+p*4)*u*.03,y0+len);g.stroke();
-      }
-      /* 拍到两位身上：各起一根水柱，柱头散成水花 */
-      if(p>.40){
-        const k2=(p-.40)/.60;
-        for(const e of ends){
-          const hh=u*(.78*Math.min(1,k2*1.9));
-          const cg=g.createLinearGradient(0,e.y+u*.10,0,e.y-hh);
-          cg.addColorStop(0,'rgba(118,166,178,'+(.80*(1-k2*.6)).toFixed(3)+')');
-          cg.addColorStop(.62,'rgba(168,200,206,'+(.55*(1-k2*.7)).toFixed(3)+')');
-          cg.addColorStop(1,'rgba(250,248,240,0)');
-          g.globalAlpha=1;
-          g.fillStyle=cg;
-          const w0=u*.24*(1-k2*.45);
-          g.beginPath();
-          g.moveTo(e.x-w0,e.y+u*.10);
-          g.quadraticCurveTo(e.x-w0*.35,e.y-hh*.62,e.x,e.y-hh);
-          g.quadraticCurveTo(e.x+w0*.35,e.y-hh*.62,e.x+w0,e.y+u*.10);
-          g.closePath();g.fill();
-          /* 柱头的水花 */
-          for(let s=0;s<9;s++){
-            const a2=-Math.PI/2+(s-4)/4*.95;
-            const d=u*(.10+k2*.44);
-            g.globalAlpha=(1-k2*.9)*.75;
-            g.fillStyle='rgba(252,250,242,.98)';
-            g.beginPath();g.arc(e.x+Math.cos(a2)*d,e.y-hh*.66+Math.sin(a2)*d*.62,u*.009+.6,0,TAU);g.fill();
-          }
-        }
-      }
-      g.restore();
-    });
-    /* 浪头越过那两位，接着拍在镜面上 */
-    if(hitMe){const e2=fxTriSplash();e2.t0+=220;}
-  }
-}
 /* ---------- 轰 · 竹叶风暴 ----------
    三足鼎立里所有的「轰」都走这一式：先自四面竹林与人手前方涌起漫天竹叶，
    于空中拧成一股，扑向被瞄的那一位；到了人身上并不散，绕着人身旋切，
@@ -20147,19 +19620,19 @@ function fxTriLeaf(fromWho,toWho,lethal){
    三人同时出手，各自不知道别人瞄谁；每一记先过守方那一手（安免 / 闪避），
    再按「这一合另外两人打过来的总和」一次减防：
      · 防御 挡 1 格 · 大防 挡 2 格（都是挡总和，不是每记各挡一次）
-     · 反弹 只认「唯一的那一击」：两人同时打过来，反弹就不成立，两记照落
-     · 双刀 / 核爆 无视标靶，同时打另外两个人 */
+     · 反弹 只认「唯一的那一击」，且那一击至多一格：两人同时打过来不成立，两格的轰也吞不下
+     · 双刀 无视标靶，同时打另外两个人；互指的两记按格数相减，一样才两记俱消 */
 function triSim(mv,tg){
   const F={pl:G.pl,me:G.me,ai:G.ai};
   const out={dmg:{pl:0,me:0,ai:0},ref:{pl:0,me:0,ai:0},ban:{pl:[],me:[],ai:[]},
-             voided:{pl:false,me:false,ai:false},support:false,
+             voided:{pl:false,me:false,ai:false},
              block:{pl:0,me:0,ai:0},reflect:{pl:false,me:false,ai:false},
              hits:[],boom:[],cancel:[]};
   /* 1) 落招：单靶的只打瞄的那一位；双刀 / 核爆同时打另外两位 */
   for(const atk of ['pl','me','ai']){
     const id=mv[atk];if(!id)continue;
     const M=MOVES[id];
-    if(!M.dmg){out.support=true;continue;}
+    if(!M.dmg)continue;
     if(M.boom)out.boom.push(atk);
     const tgts=M.aoe?['pl','me','ai'].filter(k=>k!==atk):[tg[atk]];
     for(const dfd of tgts){
@@ -20167,35 +19640,50 @@ function triSim(mv,tg){
       out.hits.push({atk:atk,dfd:dfd,id:id,dmg:M.dmg});
     }
   }
-  /* 1.5) 两记相抵：单靶的攻招若彼此对指，两记在半途对撞，双方都落空 */
+  /* 1.5) 两记相抵：单靶的攻招若彼此对指，按格数相减——重的余下几格照落，
+     一样的才两记俱消（与五气、终极同一口径：同数值互抵） */
+  const met=new Set();
   for(const h of out.hits){
     if(h.dmg<=0||MOVES[h.id].aoe)continue;
     const back=out.hits.find(k=>k.dmg>0&&!MOVES[k.id].aoe&&k.atk===h.dfd&&k.dfd===h.atk);
     if(!back)continue;
-    h.dmg=0;back.dmg=0;
-    out.cancel.push([h.atk,h.dfd]);
+    const key=h.atk<h.dfd?h.atk+'>'+h.dfd:h.dfd+'>'+h.atk;
+    if(met.has(key))continue;met.add(key);
+    const net=h.dmg-back.dmg;
+    if(net>0){h.dmg=net;back.dmg=0;}
+    else if(net<0){back.dmg=-net;h.dmg=0;}
+    else{h.dmg=0;back.dmg=0;out.cancel.push([h.atk,h.dfd]);}
   }
   /* 2) 逐人结算：安免、闪避、按总和减防 */
   for(const d of ['pl','me','ai']){
     const mine=out.hits.filter(h=>h.dfd===d);
-    if(!mine.length)continue;
     const dmv=mv[d];
+    /* 安与闪要先于「有没有人打过来」判定：安还要去封对面这一合出的无伤招 */
     if(dmv==='an'){
       for(const h of mine){
         if(h.id==='hp')continue;              /* 横劈破甲：唯一穿安的一击 */
         h.dmg=0;out.voided[h.atk]=true;
         if(!MOVES[h.id].unban)out.ban[h.atk].push(h.id);
       }
+      /* 安封的是「对面这一合所出之招」：吸气、防御、大防、反弹这类没有伤害的也一并封住，
+         只留两道口子——横劈穿得过去，闪封不到。当回合该得的那口气照得 */
+      for(const atk of ['pl','me','ai']){
+        if(atk===d)continue;
+        const id=mv[atk];if(!id||id==='sh')continue;
+        const Mm=MOVES[id];if(!Mm||Mm.dmg||Mm.unban)continue;
+        if(out.ban[atk].indexOf(id)<0){out.ban[atk].push(id);out.voided[atk]=true;}
+      }
     }else if(dmv==='sh'){
       for(const h of mine)h.dmg=0;
-      out.voided[d]=false;
     }
+    if(!mine.length)continue;
     let tot=mine.reduce((a,h)=>a+h.dmg,0);
     if(dmv==='df'&&tot>0){const b=Math.min(tot,2);out.block[d]=b;tot-=b;}
     else if(dmv==='fy'&&tot>0){const b=Math.min(tot,1);out.block[d]=b;tot-=b;}
     else if(dmv==='ft'){
       const real=mine.filter(h=>h.dmg>0);
-      if(real.length===1){                    /* 唯一的那一击才反弹得回去 */
+      const cap=MOVES.ft.reflect||1;          /* 门就有这么大：一格 */
+      if(real.length===1&&real[0].dmg<=cap){  /* 唯一的那一击、且吞得下，才原样送回去 */
         const h=real[0];
         out.ref[d]=h.dmg;out.reflect[d]=true;
         out.dmg[h.atk]+=h.dmg;h.dmg=0;tot=0;
@@ -20242,16 +19730,15 @@ async function triResolve(){
     selfPose(sp[0],sp[1],(!M.aoe&&tg.pl)?((mv.pl==='hp'?1:-1)*(tg.pl==='me'?-1:1)):0);
   }
   const ANIM={xi:'gather',fy:'block',sg:'throw',ft:'summon',an:'seal',hp:'slash',
-              hg:'beam',sh:'dodge',sd:'throw',nb:'beam',df:'block'};
+              hg:'beam',sh:'dodge',sd:'throw',df:'block'};
   for(const who of ['me','ai']){
     const id=mv[who];if(!id)continue;
-    const long=id==='hg'||id==='nb';
+    const long=id==='hg';
     playAnim(who,ANIM[id]||'cast',long?900:(r.voided[who]?420:660));
     if(id==='sh'){try{fxGhost(who,900,(MATCHFORM[who]||{}).sh);}catch(e){}}
     else if(id==='xi'){try{fxPetal(who,(MATCHFORM[who]||{}).xi);}catch(e){}}
     else holdsTri(who,id);
     if(id==='sd')try{fxAlt('sd')?fxTriCross(who,['pl','me','ai'].filter(k=>k!==who)):fxTriDagger(who,['pl','me','ai'].filter(k=>k!==who),0);}catch(e){}
-    if(id==='nb')try{fxTriBoom(who,['pl','me','ai'].filter(k=>k!==who),Math.random()<.5?'dragon':'wave');}catch(e){}
     if(id==='hg'&&!r.voided[who]){
       const tt=tg[who]||TRI.tgt;
       const hpL=tt==='pl'?G.pl.hp:G[tt].hp;
@@ -20262,7 +19749,6 @@ async function triResolve(){
   if(mv.pl&&!r.voided.pl&&MOVES[mv.pl]&&MOVES[mv.pl].dmg){
     const M=MOVES[mv.pl];
     if(mv.pl==='sd'){try{fxAlt('sd')?fxTriCross('pl',['me','ai']):fxTriDagger('pl',['me','ai'],0);}catch(e){}}
-    else if(mv.pl==='nb'){try{fxTriBoom('pl',['me','ai'],Math.random()<.5?'dragon':'wave');}catch(e){}}
     else if(mv.pl==='hg'){
       const hpL=tg.pl==='pl'?G.pl.hp:G[tg.pl].hp;
       if(!r.cancel.some(pr=>(pr[0]==='pl'&&pr[1]===tg.pl)||(pr[0]===tg.pl&&pr[1]==='pl')))try{fxTriLeaf('pl',tg.pl,r.dmg[tg.pl]>=hpL);}catch(e){}
@@ -20407,6 +19893,23 @@ async function triResolve(){
       await w(300);
     }
   }
+  /* 气路全断：场上还在的人都吸不动气、气又不够出任何一记有伤害的招，
+     再打下去只是互相干看——照五气那条老规矩，就此作和（观战的两位也一样） */
+  {
+    const aliveK=['pl','me','ai'].filter(k=>(k==='pl'?G.pl.hp>0:G[k].hp>0));
+    const dead=!aliveK.some(k=>{
+      const st=k==='pl'?G.pl:G[k];
+      if(!(st.banned&&st.banned.has('xi')))return true;      /* 还吸得动气，往后就有刀 */
+      return reachSet(st,'tri').some(id=>MOVES[id]&&MOVES[id].dmg);
+    });
+    if(dead){
+      G.phase='over';
+      try{floatWord('气 路 全 断　作 和');}catch(e){}
+      await w(760);
+      if(EPOCH!==ep)throw ABORT;
+      endGame('even');return;
+    }
+  }
   if(myDead&&foesAlive>=2&&TRI.watch){
     G.round++;await w(70);startRound();return;
   }
@@ -20529,7 +20032,7 @@ function drawBeacon(g,t){
 const HAND={pose:'idle',at:-1e9,dur:620,lead:1};
 const SELF_POSE={xi:['gather',780],fy:['block',740],sg:['throw',640],ft:['summon',840],
   an:['seal',840],hp:['slash',580],hg:['beam',900],sh:['dodge',580],hui:['gather',620],
-  sd:['throw',660],nb:['beam',1000],df:['block',800],sw:['throw',640]};
+  sd:['throw',660],df:['block',800],sw:['throw',640]};
 function selfPose(pose,dur,lead){
   HAND.pose=pose||'idle';
   HAND.at=(typeof VT==='number'?VT:0);
@@ -21496,27 +20999,6 @@ function funCv(cv){
   g.clearRect(0,0,w,h);
   return {g,w,h};
 }
-function inkFigure(g,x,gy,hh,dir,tone){
-  const ink=tone||'rgba(28,24,18,.95)';
-  g.save();g.translate(x,0);g.scale(dir||1,1);
-  g.strokeStyle=ink;g.fillStyle=ink;g.lineCap='round';g.lineJoin='round';
-  /* 腿 */
-  g.lineWidth=hh*.058;
-  g.beginPath();g.moveTo(0,gy-hh*.46);g.lineTo(-hh*.135,gy);g.stroke();
-  g.beginPath();g.moveTo(0,gy-hh*.46);g.lineTo(hh*.150,gy);g.stroke();
-  /* 躯干 */
-  g.lineWidth=hh*.082;
-  g.beginPath();g.moveTo(0,gy-hh*.46);g.lineTo(hh*.012,gy-hh*.755);g.stroke();
-  /* 臂 */
-  g.lineWidth=hh*.046;
-  g.beginPath();g.moveTo(hh*.008,gy-hh*.715);g.lineTo(-hh*.165,gy-hh*.545);g.stroke();
-  g.beginPath();g.moveTo(hh*.008,gy-hh*.715);g.lineTo(hh*.175,gy-hh*.575);g.stroke();
-  /* 头 · 肩 */
-  g.beginPath();g.arc(hh*.014,gy-hh*.845,hh*.081,0,Math.PI*2);g.fill();
-  g.lineWidth=hh*.030;
-  g.beginPath();g.moveTo(-hh*.055,gy-hh*.755);g.lineTo(hh*.070,gy-hh*.755);g.stroke();
-  g.restore();
-}
 function funScene(g,w,h){
   const gy=h*.845;
   /* 远山：两笔淡墨，越远越虚 */
@@ -21564,56 +21046,8 @@ function funSeal(g,w,h,ch){
   g.fillText(ch,w-sw*.5-w*.028,h*.055+sw*.53);
   g.restore();
 }
-function funOrb(g,x,y,r){
-  const rg=g.createRadialGradient(x-r*.32,y-r*.32,0,x,y,r*1.75);
-  rg.addColorStop(0,'rgba(255,248,222,1)');
-  rg.addColorStop(.34,'rgba(226,190,110,.98)');
-  rg.addColorStop(.68,'rgba(170,132,58,.62)');
-  rg.addColorStop(1,'rgba(158,122,52,0)');
-  g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
-}
 /* 三足鼎立：石板广场、四面竹林，第一人称。右边那位头顶悬一枚朱环——
    谁被标中，就看这枚环落在谁头上；底边伸进来两只手。 */
-function funBamboo(g,x,h,lean){
-  /* 一竿竹：一条连续的竿（竹节处略收），节上一道朱墨横线，半腰挂两簇叶。
-     lean=+1 往右斜，-1 往左斜；幅度只取 h*.11，免得整竿飞出场外。 */
-  const drift=lean*h*.085;
-  const nodeAt=t=>[x+drift*(1-t),h*(1.04-t*1.02)]; /* t=0 在画面外下沿，t=1 到顶端 */
-  g.save();
-  g.lineCap='round';g.lineJoin='round';
-  g.strokeStyle='rgba(46,60,44,1)';
-  g.globalAlpha=.40;
-  g.lineWidth=Math.max(1.6,h*.018);
-  g.beginPath();
-  for(let i=0;i<=8;i++){
-    const [px,py]=nodeAt(i/8);
-    if(i===0)g.moveTo(px,py);else g.lineTo(px,py);
-  }
-  g.stroke();
-  /* 竹节：一道短横，兼作竿上的收束 */
-  for(let i=1;i<8;i++){
-    const t=i/8,[px,py]=nodeAt(t);
-    g.globalAlpha=.50;g.lineWidth=Math.max(1.2,h*.013);
-    g.beginPath();g.moveTo(px-h*.020,py+h*.004);g.lineTo(px+h*.020,py-h*.004);g.stroke();
-  }
-  /* 竹叶：两簇，每簇三片，长短不一，往外撇 */
-  g.strokeStyle='rgba(44,58,42,1)';
-  const clumps=[[.60,1.00],[.80,.86]];
-  for(let c=0;c<clumps.length;c++){
-    const t=clumps[c][0],spread=clumps[c][1],[bx,by]=nodeAt(t);
-    for(let k=0;k<3;k++){
-      const dir=lean*(k===1?-1:1);
-      const len=h*(.085-k*.016)*spread, lift=h*(.045+k*.012);
-      g.globalAlpha=.32-k*.03;
-      g.lineWidth=Math.max(1.2,h*(.014-k*.002));
-      g.beginPath();
-      g.moveTo(bx,by);
-      g.quadraticCurveTo(bx+dir*len*.55,by-lift*.85,bx+dir*len,by-lift);
-      g.stroke();
-    }
-  }
-  g.restore();
-}
 /* ---- 四张择局大图：这一局是什么，就只画那一件事 ----
    同一张素纸、同一笔墨；不取场上景，不画人，不题印。 */
 function funPlate(g,w,h){
@@ -21630,17 +21064,6 @@ function funPlate(g,w,h){
   g.fillStyle=v;g.fillRect(0,0,w,h);
 }
 /* 一笔墨带：按点连段，逐段给线宽，两头细中间粗，才不是一根等粗的管子 */
-function inkRibbon(g,pts,wf,color,alpha){
-  g.save();
-  g.strokeStyle=color;g.globalAlpha=alpha==null?1:alpha;
-  g.lineCap='round';g.lineJoin='round';
-  for(let i=0;i<pts.length-1;i++){
-    const t=pts.length<3?.5:i/(pts.length-2);
-    g.lineWidth=Math.max(.8,wf(t));
-    g.beginPath();g.moveTo(pts[i][0],pts[i][1]);g.lineTo(pts[i+1][0],pts[i+1][1]);g.stroke();
-  }
-  g.restore();
-}
 /* 一条笔迹一笔填成：按中心线左右各偏半个宽，围成一个闭合多边形，一次 fill。
    逐段 stroke 会在每处接缝叠一层 alpha（出深点）并在内侧留一条亮缝 */
 function inkBand(g,pts,wf,color,alpha,cap){
@@ -21684,19 +21107,6 @@ function inkBand(g,pts,wf,color,alpha,cap){
   g.restore();
 }
 /* 整笔一划：一条路连到底，不逐段上帽（逐段会拉出一串珠点） */
-function inkLine(g,pts,wd,color,alpha){
-  g.save();
-  g.strokeStyle=color;g.globalAlpha=alpha==null?1:alpha;
-  g.lineWidth=wd;g.lineCap='round';g.lineJoin='round';
-  g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
-  for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);
-  g.stroke();g.restore();
-}
-function cubicAt(p0,c1,c2,p1,t){
-  const m=1-t;
-  return [m*m*m*p0[0]+3*m*m*t*c1[0]+3*m*t*t*c2[0]+t*t*t*p1[0],
-          m*m*m*p0[1]+3*m*m*t*c1[1]+3*m*t*t*c2[1]+t*t*t*p1[1]];
-}
 /* 一枚金珠：珠身实金、外沿一线深金、左上一点高光，外头一层淡晕 */
 function funBead(g,x,y,r){
   const halo=g.createRadialGradient(x,y,r*.60,x,y,r*1.9);
@@ -21799,23 +21209,6 @@ function funArtUlt(g,w,h){
   }
 }
 /* 敬请期待：同一片江、同一条船，只是还没人上船 */
-function funArtWait(g,w,h){
-  const gy=funScene(g,w,h);
-  g.save();
-  /* 一层薄帘：整幅压淡，像还没题字的一张纸 */
-  const v=g.createLinearGradient(0,0,0,h);
-  v.addColorStop(0,'rgba(250,245,232,.36)');
-  v.addColorStop(.5,'rgba(248,241,226,.18)');
-  v.addColorStop(1,'rgba(243,234,212,.52)');
-  g.fillStyle=v;g.fillRect(0,0,w,h);
-  g.restore();
-  /* 船心一枚空白的小圈，像一枚还没落款的印 */
-  g.save();
-  g.globalAlpha=.28;g.strokeStyle='rgba(60,52,36,1)';g.lineWidth=Math.max(1,h*.012);
-  g.beginPath();g.arc(w*.5,gy-h*.10,h*.082,0,Math.PI*2);g.stroke();
-  g.restore();
-  funSeal(g,w,h,'待');
-}
 function drawFunArt(){
   const list=[['artSix',funArtQ6],['artInf',funArtInf],['artTri',funArtTri],['artUlt',funArtUlt]];
   for(const [id,fn] of list){
