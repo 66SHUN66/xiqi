@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.32</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.33</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>三足鼎立</b>的「<b>轰</b>」换成<b>竹叶风暴</b>：四面竹林的叶子先涌起漫天一片，拧成一股扑向被瞄的那一位；到了人身上并不散，绕着身子一刀接一刀旋切，直到人倒下才失力落地。<b>第一人称</b>两套画法：打别人时叶子越远越小、压在信标之下；<b>别人拿这招打你</b>时整股叶流朝镜面来，叶子越飞越大，贴脸那几片只留虚影，割在身上的是身前几道长刃，不铺满屏、也不压白。消耗、伤害、判定、AI 一行没动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.32</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>终极战争教程第 5 张卡（终极反弹那张）换成一句：<b>终极反弹</b>也是<b>防御系</b>一个分支的<b>最终技能</b>；每个系统最多选<b>四次</b>。规则一行没动。</li>
       </ul>
@@ -4799,7 +4803,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.32';
+const VERSION='2.12.33';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -19382,6 +19386,185 @@ function fxTriBoom(fromWho,tgts,kind){
     if(hitMe){const e2=fxTriSplash();e2.t0+=220;}
   }
 }
+/* ---------- 轰 · 竹叶风暴 ----------
+   三足鼎立里所有的「轰」都走这一式：先自四面竹林与人手前方涌起漫天竹叶，
+   于空中拧成一股，扑向被瞄的那一位；到了人身上并不散，绕着人身旋切，
+   一刀接一刀，直到人倒下才失力落地。
+   第一人称两套画法：打别人走世界坐标，叶子越远越小、压在信标之下；
+   打自己时整股叶流朝镜面来，叶子越飞越大，贴脸那几片只留虚影，
+   割在身上的是身前几道长刃，不铺满屏、也不压白。 */
+function fxTriLeaf(fromWho,toWho,lethal){
+  const u=geo.unit();
+  const toPl=toWho==='pl';
+  const eye={x:W*.5,y:H*.545};
+  const dst=toPl?eye:triSpot(toWho);
+  const cx=dst.x, cy=toPl?dst.y-u*.02:Math.max(H*.12,dst.y-u*.38);
+  const src=fromWho==='pl'
+    ?handTip(HAND.lead,VT)
+    :(function(){const a=anchor(fromWho);return {x:a.x+a.dir*u*.10,y:a.y-u*.30};})();
+  /* 一片竹叶：细长、一头尖，身中一道浅脉；墨底、纸光缘 */
+  const leafMark=(g,lx,ly,ln,ang,wd,fill,edge)=>{
+    g.save();g.translate(lx,ly);g.rotate(ang);
+    g.beginPath();
+    g.moveTo(0,0);
+    g.quadraticCurveTo(ln*.30,-wd*.80,ln,-wd*.06);
+    g.quadraticCurveTo(ln*.34,wd*1.00,0,0);
+    g.closePath();
+    g.fillStyle=fill;g.fill();
+    if(edge){
+      g.strokeStyle=edge;g.lineWidth=Math.max(.5,wd*.09);g.stroke();
+      g.globalAlpha*=.30;
+      g.beginPath();g.moveTo(ln*.06,0);
+      g.quadraticCurveTo(ln*.55,wd*.11,ln*.94,-wd*.02);g.stroke();
+    }
+    g.restore();
+  };
+  /* 叶群：每一片自己一条弧、一处相位、一个旋向、一片大小，全部现算，不用图 */
+  const N=toPl?96:84, L=[];
+  for(let i=0;i<N;i++){
+    const r1=srnd(i*7.13+3.1),r2=srnd(i*3.77+11.7),r3=srnd(i*5.31+27.3),
+          r4=srnd(i*9.19+41.1),r5=srnd(i*2.59+63.7);
+    /* 起处：三成自指尖前后，其余自左右两侧的竹林与画面上沿斜插进来 */
+    let s0;
+    if(r1<.34)s0={x:src.x+(r2-.5)*u*.50,y:src.y+(r3-.5)*u*.34};
+    else if(r1<.74)s0={x:(r4<.5?-W*.06:W*1.06)+(r2-.5)*W*.18,y:H*(.06+r3*.72)};
+    else s0={x:W*(.02+r2*.96),y:-H*.08+r3*H*.14};
+    const vx=cx-src.x, vy=cy-src.y, vl=Math.max(1,Math.hypot(vx,vy));
+    const qj=.14+r2*.52, band=(r3-.5)*u*.42;
+    L.push({
+      s0:s0,
+      j:{x:src.x+vx*qj-(vy/vl)*band,y:src.y+vy*qj+(vx/vl)*band},
+      a0:r4*TAU,
+      rA:toPl?u*(.55+r2*1.35):u*(.17+r2*.58),
+      rB:toPl?u*(.90+r3*1.50):u*(.10+r3*.26),
+      sq:toPl?(.90+r5*.50):(.85+r5*.75),
+      len:u*(.085+r2*.085), wid:u*(.020+r3*.014),
+      spin:(r3<.5?-1:1)*(2.2+r2*4.2),
+      lag:r2*.24, big0:toPl?(2.2+r5*1.6):1, red:r4>.82
+    });
+  }
+  const DUR=lethal?1520:(toPl?1280:1160), fly=.56;
+  const e=addFx('tri',DUR,(g,p)=>{
+    /* 1) 起势：叶未散开，气先在手前拧成一小团旋 */
+    if(p<.50){
+      const k=clamp(p/.26,0,1);
+      g.save();
+      g.globalAlpha=.34*k*(1-clamp((p-.28)/.20,0,1));
+      g.strokeStyle='rgba(24,30,22,.90)';g.lineWidth=Math.max(1,u*.010);
+      for(let s2=0;s2<3;s2++){
+        const a0=-1.1+s2*1.7;
+        g.beginPath();g.arc(src.x,src.y,u*(.09+k*.40)+s2*u*.08,a0,a0+2.5);g.stroke();
+      }
+      g.restore();
+    }
+    /* 2) 叶：先扑过去（身后带一道拖痕），再绕人旋切；人倒了就散、就坠 */
+    for(const f of L){
+      const q=clamp((p-f.lag)/(fly-f.lag),0,1);
+      let x,y,ang,big=1,al=.95,mblur=false;
+      if(q<1){
+        const qq=q*q*(3-2*q);
+        const ex=cx+Math.cos(f.a0)*f.rA, ey=cy+Math.sin(f.a0)*f.rA*1.15*f.sq;
+        const ax=f.s0.x,ay=f.s0.y,bx=f.j.x,by=f.j.y;
+        const q0=Math.max(0,qq-.16);
+        const x0=(1-q0)*(1-q0)*ax+2*(1-q0)*q0*bx+q0*q0*ex;
+        const y0=(1-q0)*(1-q0)*ay+2*(1-q0)*q0*by+q0*q0*ey;
+        x=(1-qq)*(1-qq)*ax+2*(1-qq)*qq*bx+qq*qq*ex;
+        y=(1-qq)*(1-qq)*ay+2*(1-qq)*qq*by+qq*qq*ey;
+        ang=Math.atan2(ey-by,ex-bx)+qq*f.spin*.5+Math.sin(p*11+f.a0)*.26;
+        al=clamp(q*5,0,1)*.95;
+        if(toPl){big=1+2.8*Math.pow(qq,2.2);mblur=q>.55;}
+        /* 拖痕：一道淡墨，看出这是一股射出去的叶流 */
+        g.save();
+        g.globalAlpha=al*.28;
+        g.strokeStyle='rgba(30,36,26,.9)';g.lineWidth=Math.max(1,u*.010*big);
+        g.beginPath();g.moveTo(x0,y0);g.lineTo(x,y);g.stroke();
+        g.restore();
+      }else{
+        const cp=clamp((p-fly)/(1-fly),0,1);
+        const rad=f.rA+(f.rB-f.rA)*cp;
+        const a2=f.a0+f.spin*cp*2.6;
+        x=cx+Math.cos(a2)*rad;
+        y=cy+Math.sin(a2)*rad*1.15*f.sq;
+        ang=a2+Math.PI*.5*(f.spin>0?1:-1)+Math.sin(p*13+f.a0)*.07;
+        al=.95;
+        if(toPl){big=f.big0*(.74+.34*Math.sin(p*15+f.a0));mblur=true;}   /* 贴在镜前的那几片一直是大叶子 */
+        if(lethal&&cp>.34){
+          const ff=(cp-.34)/.66;                 /* 人已倒了：叶散、往下坠，坠到哪里淡到哪里 */
+          y+=u*ff*ff*2.4; x+=(x-cx)*ff*1.2;
+          al=.95*(1-ff*.88); big*=(1-ff*.35);
+        }
+      }
+      if(big>1.5)al*=.46;                        /* 贴脸的只留一抹影子，不糊住整屏 */
+      const fill=f.red?('rgba(150,40,32,'+al.toFixed(3)+')'):('rgba(30,36,26,'+al.toFixed(3)+')');
+      const edge=f.red?null:('rgba(250,246,232,'+(al*.42).toFixed(3)+')');
+      if(mblur){
+        /* 近处拖影：同一片再画一遍，略偏一点、更淡 */
+        leafMark(g,x-Math.cos(ang)*u*.05,y-Math.sin(ang)*u*.05,
+          f.len*big*.94,ang,f.wid*big*.94,f.red?'rgba(150,40,32,'+(al*.5).toFixed(3)+')':'rgba(30,36,26,'+(al*.5).toFixed(3)+')',null);
+      }
+      leafMark(g,x,y,f.len*big,ang,f.wid*big,fill,edge);
+    }
+    /* 3) 割：到了身上，一刀接一刀，一道白、朱芯一闪 */
+    if(p>.40){
+      const bw=toPl?W*.92:u*.80, bh=toPl?H*.78:u*1.02, nc=toPl?14:16;
+      for(let k=0;k<nc;k++){
+        const ct=.42+k*(.52/nc), age=(p-ct)/.20;
+        if(age<0||age>1)continue;
+        const rx=srnd(k*4.71+2.3),ry=srnd(k*2.31+9.7),ra=srnd(k*6.11+15.1);
+        const px=cx+(rx-.5)*bw, py=cy+(ry-.5)*bh;
+        const ln=toPl?u*(.24+srnd(k*3.31+5.9)*.34):u*(.12+srnd(k*3.31+5.9)*.22);
+        const aa=ra*TAU;
+        g.save();
+        g.lineCap='round';
+        g.globalAlpha=(1-age)*.92;
+        g.strokeStyle='rgba(252,248,238,.96)';g.lineWidth=Math.max(1.2,u*.013);
+        g.beginPath();
+        g.moveTo(px-Math.cos(aa)*ln*.5,py-Math.sin(aa)*ln*.5);
+        g.lineTo(px+Math.cos(aa)*ln*.5,py+Math.sin(aa)*ln*.5);
+        g.stroke();
+        g.globalAlpha=(1-age)*.55;
+        g.strokeStyle='rgba(190,42,40,.92)';g.lineWidth=Math.max(.8,u*.006);
+        g.beginPath();
+        g.moveTo(px-Math.cos(aa)*ln*.22,py-Math.sin(aa)*ln*.22);
+        g.lineTo(px+Math.cos(aa)*ln*.30,py+Math.sin(aa)*ln*.30);
+        g.stroke();
+        g.restore();
+      }
+    }
+    /* 4) 朝自己来的：贴到镜面的那一下，横过两三道长刃，只擦过、不压白 */
+    if(toPl&&p>.44&&p<.76){
+      const k2=clamp((p-.44)/.30,0,1);
+      g.save();g.lineCap='round';
+      for(let s2=0;s2<3;s2++){
+        const aa=(s2===0?-.22:(s2===1?.30:-.04))*Math.PI;
+        const ln=W*(.34+k2*.34);
+        const px=W*(.5+(s2===1?.05:-.02)), py=H*(.44+s2*.09);
+        g.globalAlpha=(1-k2)*(s2===1?.55:.45);
+        g.strokeStyle=s2===1?'rgba(190,42,40,.90)':'rgba(252,248,238,.95)';
+        g.lineWidth=Math.max(1.4,u*(.014-.006*k2));
+        g.beginPath();
+        g.moveTo(px-Math.cos(aa)*ln*.5,py-Math.sin(aa)*ln*.5);
+        g.lineTo(px+Math.cos(aa)*ln*.5,py+Math.sin(aa)*ln*.5);
+        g.stroke();
+      }
+      g.restore();
+    }
+    /* 5) 收：叶落成地上一圈碎叶 */
+    if(p>.86){
+      const k3=clamp((p-.86)/.14,0,1), gy=toPl?H*.985:geo.ground()+H*.006;
+      g.save();
+      for(let i=0;i<12;i++){
+        const rx=srnd(i*2.71+6.1),ry=srnd(i*5.13+2.7);
+        leafMark(g,cx+(rx-.5)*u*1.3,gy-ry*u*.07,u*(.062+rx*.05),(ry-.5)*TAU,u*.014,
+          'rgba(30,36,26,'+(k3*.60*(1-p*.22)).toFixed(3)+')',null);
+      }
+      g.restore();
+    }
+  });
+  if(toPl)e.front=true;                        /* 打自己：叶子越过手掌，压在镜前那一层 */
+  return e;
+}
+
 /* ---------- 三方结算 ----------
    三人同时出手，各自不知道别人瞄谁；每一记先过守方那一手（安免 / 闪避），
    再按「这一合另外两人打过来的总和」一次减防：
@@ -19491,11 +19674,20 @@ async function triResolve(){
     else holdsTri(who,id);
     if(id==='sd')try{fxAlt('sd')?fxTriCross(who,['pl','me','ai'].filter(k=>k!==who)):fxTriDagger(who,['pl','me','ai'].filter(k=>k!==who),0);}catch(e){}
     if(id==='nb')try{fxTriBoom(who,['pl','me','ai'].filter(k=>k!==who),Math.random()<.5?'dragon':'wave');}catch(e){}
+    if(id==='hg'&&!r.voided[who]){
+      const tt=tg[who]||TRI.tgt;
+      const hpL=tt==='pl'?G.pl.hp:G[tt].hp;
+      if(!r.cancel.some(pr=>(pr[0]===who&&pr[1]===tt)||(pr[0]===tt&&pr[1]===who)))try{fxTriLeaf(who,tt,r.dmg[tt]>=hpL);}catch(e){}
+    }
   }
   if(mv.pl&&!r.voided.pl&&MOVES[mv.pl]&&MOVES[mv.pl].dmg){
     const M=MOVES[mv.pl];
     if(mv.pl==='sd'){try{fxAlt('sd')?fxTriCross('pl',['me','ai']):fxTriDagger('pl',['me','ai'],0);}catch(e){}}
     else if(mv.pl==='nb'){try{fxTriBoom('pl',['me','ai'],Math.random()<.5?'dragon':'wave');}catch(e){}}
+    else if(mv.pl==='hg'){
+      const hpL=tg.pl==='pl'?G.pl.hp:G[tg.pl].hp;
+      if(!r.cancel.some(pr=>(pr[0]==='pl'&&pr[1]===tg.pl)||(pr[0]===tg.pl&&pr[1]==='pl')))try{fxTriLeaf('pl',tg.pl,r.dmg[tg.pl]>=hpL);}catch(e){}
+    }
     else triCastPlayer(mv.pl,tg.pl);
   }
   await w(250);
