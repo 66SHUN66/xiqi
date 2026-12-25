@@ -1569,7 +1569,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.10.0</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.10.1</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>教程末尾「看榜」那张卡换成一句：<b>所有人的排位模式战绩一览无余。一定要在首页给自己取一个独一无二的名字啊！！！！！！！！</b></li>
+        <li>原来那两句（谁连胜最长 / 断网先存着 / 连胜转铜银鎏金）撤下；「去 看 榜」那颗钮照旧。</li>
+      </ul>
+      <div class="logrow"><b>v2.10.0</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>教程末尾「调键」那张卡改成一句：<b>点击按钮去调节成自己喜欢的键位吧！</b></li>
         <li>原来那段「默认 A S D F G H J K 排成两排……大小用滑杆调」与底下「诀窍：吸气、防御、普攻 放拇指放松时的落点……」一并撤下；「去 调 键」那颗钮照旧。</li>
@@ -2118,8 +2123,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       </div>
       <div class="tuneCard" id="tutCardBoard">
         <h4>第 九 课 · 看 榜</h4>
-        <p>首屏点 <b>排 行 榜</b>：谁连胜最长、谁赢了几场，一目了然；你自己那一行是<b>朱色底</b>。</p>
-        <p>每打完一局自动记账，断网也先存着，连上再补；连胜三 / 六 / 九局，名号依次转<b>铜、银、鎏金</b>。</p>
+        <p>所有人的排位模式战绩一览无余。一定要在首页给自己取一个独一无二的名字啊！！！！！！！！</p>
         <div class="tb"><button class="btn ghost" id="tutBoard">去 看 榜</button></div>
       </div>
     </div>
@@ -3810,7 +3814,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.10.0';
+const VERSION='2.10.1';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
