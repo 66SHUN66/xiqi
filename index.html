@@ -1569,7 +1569,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.10.6</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.10.7</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>键位面板的画面上，切到哪一套局制就换哪一局的景：三足鼎立那套换成竹林石广场，不再一律是那条船。</li>
+        <li>面板说明改口：那是<b>按这套局制模拟出来的对战取景</b>，不谎称是开局实录。</li>
+        <li>五套默认键位照定版设计图重新定死，旧存档拖过的位子作废（点「改回默认」即回这一版）。</li>
+      </ul>
+      <div class="logrow"><b>v2.10.6</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>启动页第一条小贴士换成一句：<b>请你再等、再等、再等一下下！</b></li>
       </ul>
@@ -2650,6 +2656,8 @@ const ALLIDS = ORDER.concat(['hui','df','sd','fy2','fy3','ft1','ft2','hg1','hg2'
    出了面板就还给局制本身——摆位只是摆位，不碰正在打的那一局。 */
 let KEYEDIT=false,KEYMODEL='rank';
 const KEYMODES=['rank','q6','inf','tri','ult'];
+/* 面板开着的时候，画面上那张「模拟图」也按正在摆的那一套取景：切到三足就换成竹林广场 */
+const scnMode=()=>KEYEDIT?KEYMODEL:MODE;
 const previewModel=()=>KEYEDIT?KEYMODEL:(MODE==='ult'?'ult':(MODE==='inf'?'inf':(MODE==='tri'?'tri':(MODE==='q6'?'q6':'rank'))));
 /* 终极战争：手上有什么就挂什么，次序只管渲染（不出招的排在前面，出手的排后面） */
 const MODEL_ULT_ORDER=['xi','fy','ft1','ft2','fy2','fy3','lk','an','sh','sg','hg1','hg2','hp','hp2'];
@@ -2720,8 +2728,9 @@ const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,pos:{rank:{},q6:{},inf:{},tri
            scale:{rank:{},q6:{},inf:{},tri:{},ult:{}}};
 const posBag=()=>{const k=previewModel();return SET.pos[k]||(SET.pos[k]={});};
 const SETKEY='yige.settings.v1';
-/* 摆位格式：改一次默认排布就抬一版，旧版存下的拖拽位子当废纸放过，免得新默认被旧手位顶掉 */
-const POSVER=3;
+/* 摆位格式：改一次默认排布就抬一版，旧版存下的拖拽位子当废纸放过，免得新默认被旧手位顶掉。
+   4：五套默认照定版设计图重新定死，旧存档手位一并作废 */
+const POSVER=4;
 function loadSettings(){
   try{
     const j=JSON.parse(localStorage.getItem(SETKEY)||'null');
@@ -2742,7 +2751,7 @@ function loadSettings(){
       }
     }
     if(j.pos&&j.posVer===POSVER){
-      /* 3：五套各一份 */
+      /* 4：五套各一份 */
       for(const m of KEYMODES){
         const bag=j.pos[m];if(!bag)continue;
         for(const k in bag){
@@ -3834,7 +3843,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.10.6';
+const VERSION='2.10.7';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -14601,9 +14610,10 @@ function loop(){
 
   const gy=geo.ground();
   const INKC=inkTone();
-  if(MODE==='tri')drawTriStage(ctx,t);   /* 三足：石板广场，四周竹林 */
+  const SC=scnMode();                    /* 面板里摆哪一套，就取哪一局的景 */
+  if(SC==='tri')drawTriStage(ctx,t);     /* 三足：石板广场，四周竹林 */
   else drawScenery(ctx,t,gy);
-  if(MODE!=='tri')drawLife(ctx,t,0);     /* 广场上没有水，自然没有鱼 */
+  if(SC!=='tri')drawLife(ctx,t,0);       /* 广场上没有水，自然没有鱼 */
 
   if(!PAUSED&&!EDIT){lifeTick(t);worldTick();}
   if((t|0)%12===0)renderAlmanac();
@@ -14694,9 +14704,9 @@ function loop(){
   }
   /* 气阵先画、近舷后压：人站在船里，脚下这点光也该在舷板后面 */
   drawQiFloor(ctx);
-  if(MODE!=='tri')drawBoatRail(ctx,t);   /* 三足在广场上，没有船舷 */
+  if(SC!=='tri')drawBoatRail(ctx,t);     /* 三足在广场上，没有船舷 */
   drawMarks(ctx,gy-H*.815);
-  if(MODE!=='tri')drawLife(ctx,t,1);
+  if(SC!=='tri')drawLife(ctx,t,1);
   for(let i=FX.length-1;i>=0;i--){
     const e=FX[i];
     if(isDeckFx(e)||e.front)continue;
@@ -18472,7 +18482,7 @@ function setKeyPhase(live){
   const hint=document.getElementById('keyEditHint');
   if(hint)hint.textContent=live
     ? '点一个键名选中它，再在画面上按住拖动摆位；大小用滑杆调。上方五枚标签各是一套局制的键位，摆哪套就点哪枚。'
-    : '这是开局时的真实画面。点「开始」，或直接点画面上任意一个键，就能拖着摆；上方可换摆哪一套局制。';
+    : '这是按当前局制模拟出来的一幅对战取景。点「开始」，或直接点画面上任意一个键，就能拖着摆；上方可换摆哪一套局制。';
   if(live){if(!EDIT)enterEdit();}else if(EDIT)exitEdit();
   syncSettingsUI();
 }
