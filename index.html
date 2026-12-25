@@ -6073,7 +6073,12 @@ function ballOn(who,ms){
   f.ballT=Date.now()+life;f.ballLife=life;
   f.ballDent=0;f.ballDentA=null;f.ballDeflate=0;
 }
-function ballOff(who){const f=F[who];if(f){f.ballT=Date.now()+240;f.ballLife=240;}}
+function ballOff(who){
+  const f=F[who];if(!f)return;
+  const t=Date.now();
+  if(!f.ballT||f.ballT<=t){f.ballT=0;f.ballLife=0;f.ballDent=0;f.ballDentA=null;f.ballDeflate=0;return;}
+  f.ballT=t+240;f.ballLife=240;f.ballDent=0;f.ballDentA=null;
+}
 function ballOffAll(){ballOff('me');ballOff('ai');}
 function isBall(who){const f=F[who];return !!(f&&f.ballT&&f.ballT>Date.now());}
 function ballAlpha(who){
