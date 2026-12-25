@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.18</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.19</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>无限乱斗</b>教程里「闪」那张卡缩成一句：<b>闪</b>可以<b>规避所有伤害</b>，但是初始<b>只有一次</b>。规则一行没动，只换了这段话。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.18</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>无限乱斗</b>教程里「安」那张卡换个说法：<b>安</b>可以<b>无视对方该回合所有效果</b>，还可以<b>封禁对方技能</b>，但初始<b>只有一次机会</b>。如果你<b>四个技能都没了</b>，那就只能不出招了……规则一行没动，只换了这段话。</li>
       </ul>
@@ -4731,7 +4735,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.18';
+const VERSION='2.12.19';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16731,7 +16735,7 @@ const TUT_STEPS={
   {pick:'an',ai:'hg',me:99,aiQ:99,
    say:'<b>安</b>在这里面可以<b>无视对方该回合所有效果</b>，还可以<b>封禁对方技能</b>，但初始<b>只有一次机会</b>。如果你<b>四个技能都没了</b>，那就只能不出招了......'},
   {pick:'sh',ai:'hg',me:99,aiQ:99,
-   say:'<b>闪</b>是身法：只避伤害，别的照旧（他按回，血照回）。一局也只得一次，留着在最要紧的一记上使。'},
+   say:'<b>闪</b>可以<b>规避所有伤害</b>，但是初始<b>只有一次</b>。'},
   {pick:'hg',ai:'an',me:99,aiQ:99,
    say:'安只作废「没发出来的那一手」，作废不了已经落到身上的。所以别把安当墙——墙要自己打回来。'},
   {pick:'hui',ai:'hui',me:99,aiQ:99,
