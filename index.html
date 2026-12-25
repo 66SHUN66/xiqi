@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.27</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.28</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>终极战争教程首卡换成一句话：开局大家只有<b>吸气、防御、普攻</b>，每一个对应一个<b>成长树</b>；择了哪棵树，后续才加强得上那一支、解锁更多特效。规则一行没动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.27</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>三足鼎立教程第五张卡（反弹那张）换成一句话：如果<b>两个人都打你</b>的话，那很可惜，<b>反弹不会生效</b>。规则一行没动，演示照旧两人一起打你。</li>
       </ul>
@@ -4779,7 +4783,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.27';
+const VERSION='2.12.28';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16787,7 +16791,7 @@ const TUT_STEPS={
   ],
   ult:[
   {pick:'xi',ai:'xi',me:0,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg'],aiOwn:['fy','xi','sg'],
-   say:'终极战争：各 <b>一格血、一条命</b>，起手只有三个钮——<b>普通防御 / 吸气 / 普攻</b>。气从零起，先按 <b>吸气</b>：不耗气，气 +1。开局还要各 <b>择一系</b>（防御 · 特殊 · 攻击），此后只在自己那一系里往上养。' },
+   say:'开局的时候大家都只有<b>吸气、防御、普攻</b>，每一个对应着一个<b>成长树</b>。开局选了<b>对应的成长树</b>，后续才可以<b>加强对应技能</b>，<b>解锁更多特效</b>！' },
   {pick:'sg',ai:'xi',me:1,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg'],aiOwn:['fy','xi','sg'],
    say:'按 <b>普攻</b>：1 气打 1 格。<b>一格血就是一条命</b>，挨上就倒，所以这一局里没有「换血」这件事。' },
   {pick:'fy2',ai:'sg',me:1,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','fy2'],aiOwn:['fy','xi','sg'],
