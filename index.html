@@ -8569,9 +8569,9 @@ function drawHoloNut(g,o){
   const A=fade*(sl?1-bt*.9:1);
   if(A<=0)return;
   const grow=easeOut(clamp(t/240,0,1));
-  const cx=o.x, nx=cx, ny=gy-u*.410+Math.sin(t/520)*u*.007;
+  const cx=o.x, nx=cx, ny=gy-u*.418+Math.sin(t/520)*u*.007;
   const hw=u*.170, hh=u*.222;
-  const bw=u*.168,bh=u*.108;
+  const bw=u*.205,bh=u*.118;
   const CY0='#4ddfee',CY1='#23bfd6',CY2='#0e93ae',CY3='#0a6c82',RIM='rgba(150,244,255,';
   /* 全息的那种「偶尔一顿」：幅度压到很小，不做闪 */
   const flick=1-.05*Math.pow(Math.max(0,Math.sin(t/430)),14);
@@ -8615,8 +8615,8 @@ function drawHoloNut(g,o){
   g.strokeStyle='rgba(16,20,22,.95)';g.lineWidth=Math.max(.6,u*.0046);g.stroke();
   /* 台面：一块斜玻璃 */
   g.beginPath();
-  g.moveTo(cx-bw*.86,gy-bh*1.08);g.lineTo(cx+bw*.86,gy-bh*1.08);
-  g.lineTo(cx+bw*.62,gy-bh*1.46);g.lineTo(cx-bw*.62,gy-bh*1.46);g.closePath();
+  g.moveTo(cx-bw*.78,gy-bh*1.08);g.lineTo(cx+bw*.78,gy-bh*1.08);
+  g.lineTo(cx+bw*.60,gy-bh*1.46);g.lineTo(cx-bw*.60,gy-bh*1.46);g.closePath();
   g.fillStyle='rgba(124,180,192,.74)';g.fill();
   g.strokeStyle='rgba(24,30,32,.88)';g.lineWidth=Math.max(.5,u*.0046);g.stroke();
   g.beginPath();g.moveTo(cx-bw*.50,gy-bh*1.375);g.lineTo(cx+bw*.34,gy-bh*1.375);
@@ -9569,7 +9569,7 @@ function holdShield(who,form,mat,opt){
     g.restore();
   });
   h.low=true;
-  h.point = form==='盾' ? {x:sxc,y:syc} : (form==='坚果' ? {x:cx,y:gy-u*.410} : {x:cx,y:a.y});
+  h.point = form==='盾' ? {x:sxc,y:syc} : (form==='坚果' ? {x:cx,y:gy-u*.418} : {x:cx,y:a.y});
   return h;
 }
 // #endregion
