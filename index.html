@@ -1569,7 +1569,16 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.10</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.11</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>终极反弹</b>不再是「两道门并排立着」——用出这一手，人当场<b>鼓成一只球</b>：一颗纸白的墨球把胸腹整段裹住，头与手脚露在球外，球身两道球缝、上左一道月牙高光。</li>
+        <li>来招撞在球上，<b>球被顶凹一边</b>：先压进去 0.12 秒、停在坑里 0.26 秒、再用 0.30 秒缓缓鼓回原样，凹口两侧被挤得鼓一点，凹口里留两道折痕、边上两道挤压短线。凹的是<b>出手那人那一边</b>，跟着来招<b>原路送回</b>。</li>
+        <li>球扣在人形最上一层：躯干与手臂整个裹进球里；这一合葫芦吸吐、回旋踢让位给球，只走「吞下 → 原路弹回」这一条。</li>
+        <li>三格的重手（横劈这种带穿透的、开天辟地这种破门的）撞不进去，球<b>当场泄气</b>——横向撑扁、半透明快速化掉，配一记墨爆。</li>
+        <li>容量口径照教学里的话对齐：<b>两格以内都吞</b>，来一格就返一格；原先只认「恰好两格」，一格普攻会误判成打穿。</li>
+        <li>球只在这一合：回合收尾、重开、认输、切局一律清，不留到下一合。结算、气、判定、AI、时长、键位一行未动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.10</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>终极装甲</b>不再只是几片甲叶落的虚招——用出这一手，人身上<b>真的穿起那副银甲</b>：三尖盔（中间一柄长锋、两侧各挑一尖、颌下再挑两尖）、黄绿复眼、面中一道绿缝、两层肩甲各挑三尖、胸甲压 V 带中脊、黑腰带上一枚圆盘带扣（银环 + 绿芯 + 红角）、大腿一道绿缝、膝头一尖、胫甲上挑一刺、包踝银靴。</li>
         <li>甲<b>只穿这一合</b>：定招一落就着甲，回合收尾当场卸下；下一合、重开、认输、切局都不留残影。甲的生命期改按墙钟算（不跟子弹时间的虚时钟走，免得慢放时卡在半透明）。</li>
@@ -2711,6 +2720,8 @@ const formFor=(who,id)=>{
   const pool=poolFor(who,id),v=MATCHFORM[who][id];
   return pool.indexOf(v)>=0?v:(pool[0]||v);
 };
+/* 反弹这一手「眼睛看见的是什么」：人鼓成球的那一合不看门形（葫芦、回旋踢都让位给球） */
+const ftLook=w=>(F[w]&&F[w].ballT)?'球':formFor(w,'ft');
 const ORDER = ['fy','xi','sg','ft','an','sh','hp','hg'];
 /* 无限乱斗四钮：左 回 / 安，右 轰 / 闪。攻守各占一手，暗影与你同一套 */
 const INF_ORDER = ['hui','an','hg','sh'];
@@ -3066,7 +3077,7 @@ const ULT_NODE={
   fy2:{name:'终 极 防 御',from:1,v:2,u:'格',tip:'1 气 · 同一枚盾叠两层，共挡两格'},
   fy3:{name:'终 极 装 甲',v:1,u:'格',tip:'2 气 · 挡住一刀，反手再补一刀'},
   ft1:{name:'普 通 反 弹',v:1,u:'格',tip:'0 气 · 恰一格来招，原样送回'},
-  ft2:{name:'终 极 反 弹',from:1,v:2,u:'格',tip:'2 气 · 两道门并立，来几格返几格，最多两格'},
+  ft2:{name:'终 极 反 弹',from:1,v:2,u:'格',tip:'2 气 · 人鼓成一只球，来几格返几格，最多两格'},
   sh: {name:'闪',from:0,v:1,u:'次',tip:'不耗气 · 多一次闪'},
   shx:{name:'闪 · 再 刷',from:1,v:2,u:'次',tip:'不耗气 · 闪再多一次，不另立钮'},
   an: {name:'安',from:0,v:1,u:'次',tip:'2 气 · 免这一记，并永封对面一手'},
@@ -3160,7 +3171,7 @@ async function ultWake(who){
 }
 /* ================= 娱乐模式新招：每招两式，交替出场 =================
    一 盾甲：终极防御 / 终极装甲
-   二 门：  普通反弹 / 终极反弹
+   二 门球：普通反弹（两道门）/ 终极反弹（人鼓成球）
    三 锁：  解封
    四 斧：  开天辟地
    五 三足：大防 / 双刀
@@ -3298,7 +3309,7 @@ function fxShieldVar(who,id){
 }
 
 /* 门：普通反弹（返一格）——甲式三道回风弧荡出去，乙式身前立一面小铜镜，把来招照回去；
-   终极反弹（返两格以内）——甲式上下两扇对开的风弧，乙式双线门框套着内框，门里两层水纹 */
+   ft2 的两重门样式留作旧素材（终极反弹已改成人鼓成球，见 drawBall），idtone 仍取金/朱 */
 function fxPortalVar(who,id){
   const a=anchor(who),u=geo.unit(),v=fxAlt(id),two=(id==='ft2');
   const tone=(who==='me')?C.gold:C.red,dir=a.dir||1;
@@ -4463,7 +4474,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.10';
+const VERSION='2.12.11';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -6050,6 +6061,137 @@ function armorAlpha(who){
   const dn=left<260?clamp(left/260,0,1):1;
   return Math.min(up,dn);
 }
+
+/* ---------------- 终极反弹：人鼓成一只球 ----------------
+   用出「终极反弹」的那一合，人自己鼓成一只纸白的墨球，把胸腹整段裹住，头与手脚露在球外。
+   来招撞在球上：被撞的那一边先陷进去一块，跟着抖两下弹回来，球把来招原样送回；
+   三格的重手撞不进去，球被捅穿——一下泄气、瘪下去、化掉。
+   与终极装甲一样走墙钟（Date.now()），不跟子弹时间的虚时钟；回合收尾一律清。 */
+function ballOn(who,ms){
+  const f=F[who];if(!f)return;
+  const life=(ms||4800);
+  f.ballT=Date.now()+life;f.ballLife=life;
+  f.ballDent=0;f.ballDentA=null;f.ballDeflate=0;
+}
+function ballOff(who){const f=F[who];if(f){f.ballT=Date.now()+240;f.ballLife=240;}}
+function ballOffAll(){ballOff('me');ballOff('ai');}
+function isBall(who){const f=F[who];return !!(f&&f.ballT&&f.ballT>Date.now());}
+function ballAlpha(who){
+  const f=F[who];if(!f||!f.ballT)return 0;
+  const t=Date.now(),left=f.ballT-t;
+  if(left<=0){f.ballT=0;f.ballLife=0;return 0;}
+  const born=f.ballT-(f.ballLife||0);
+  const up=clamp((t-born)/170,0,1);
+  const dn=left<420?clamp(left/420,0,1):1;
+  return Math.min(up,dn);
+}
+/* 球心：取身子中段，来招瞄的也是这一点 */
+function ballCore(who){
+  const a=anchor(who),u=geo.unit();
+  return {x:a.x,y:a.y-u*.48};
+}
+/* 撞一下：沿着来招的方向把球压进去一块 */
+function ballHit(who,ang){
+  const f=F[who];if(!f||!f.ballT)return;
+  f.ballDent=Date.now();f.ballDentA=ang;
+  tone(268,.20,'sine',.05,-240);
+}
+/* 凹哪一边：朝着出手那人的方向凹（用两人的脚位算，横向为主） */
+function ballFace(who,foeWho){
+  const A=anchor(who),B=anchor(foeWho),u=geo.unit();
+  return Math.atan2(B.y-A.y,B.x-A.x);
+}
+/* 被捅穿：泄气、瘪掉 */
+function ballPop(who){
+  const f=F[who];if(!f||!f.ballT)return;
+  f.ballDeflate=Date.now();f.ballT=Date.now()+560;f.ballLife=560;
+  tone(180,.34,'sine',.06,-420);
+}
+function drawBall(g,who,u,J,A){
+  if(!(A>.01))return;
+  const f=F[who]||{},t=Date.now();
+  const neck=J.neckP||{x:J.head.x,y:J.head.y+J.headR};
+  const cx=(J.chest.x+J.pelvis.x)*.5;
+  const R=u*.255;
+  const cy=neck.y+u*.014+R;                 /* 球顶压在颌下：身子整段裹在球里，头露在外面 */
+  let defl=0;
+  if(f.ballDeflate)defl=clamp((t-f.ballDeflate)/340,0,1);
+  let dent=0,dA=(f.ballDentA==null?Math.PI:f.ballDentA);
+  if(f.ballDent){
+    /* 压进去 0.12 秒 → 停 0.26 秒 → 鼓回 0.30 秒；峰值要停够长，不然眼睛抓不到 */
+    const ms=t-f.ballDent;
+    if(ms<120)dent=.42*Math.sin(Math.PI*.5*clamp(ms/120,0,1));
+    else if(ms<380)dent=.42;
+    else{
+      const q=clamp((ms-380)/300,0,1);
+      dent=.42*(1-q)*(1-q)+.09*Math.sin(q*Math.PI*2)*(1-q);
+    }
+    dent=clamp(dent,-.04,.54);
+  }
+  const br=1+Math.sin(t/310)*.008;
+  const sx=(1+defl*.20)*br, sy=(1-defl*.44)*br;
+  const N=96,pts=[];
+  for(let i=0;i<N;i++){
+    const th=i/N*TAU;
+    let r=R*(1+.004*Math.sin(th*5+t/560)*(1+defl*3));
+    if(dent>.001){
+      const dd=Math.atan2(Math.sin(th-dA),Math.cos(th-dA));   /* 与撞击方向差多少角 */
+      r-=R*dent*Math.exp(-(dd*dd)/.34);                       /* 那一侧整片陷进去 */
+      r+=R*dent*.26*Math.exp(-Math.pow((Math.abs(dd)-.80)/.38,2));  /* 两侧被挤得鼓一点 */
+    }
+    pts.push([Math.cos(th)*r,Math.sin(th)*r]);
+  }
+  const path=()=>{g.beginPath();
+    for(let i=0;i<N;i++){const p=pts[i];if(i===0)g.moveTo(p[0],p[1]);else g.lineTo(p[0],p[1]);}
+    g.closePath();};
+  g.save();g.globalAlpha=A;g.translate(cx,cy);g.scale(sx,sy);
+  /* 球下的落影 */
+  g.save();g.globalAlpha=A*.14;g.fillStyle='rgba(24,20,14,1)';
+  g.beginPath();g.ellipse(0,R*1.02,R*.88,R*.14,0,0,TAU);g.fill();g.restore();
+  /* 球身：纸白起、边上一圈淡青，最外压一道墨 */
+  path();
+  const gr=g.createRadialGradient(-R*.36,-R*.44,R*.06,0,0,R*1.16);
+  gr.addColorStop(0,'#fdfefe');gr.addColorStop(.40,'#f2f6f7');
+  gr.addColorStop(.78,'#dbe3e6');gr.addColorStop(1,'#b3bfc4');
+  g.fillStyle=gr;g.fill();
+  /* 右下压一层淡墨：纸扎的球，不是塑料球 */
+  g.save();path();g.clip();
+  const ws=g.createRadialGradient(R*.30,R*.46,R*.10,0,0,R*1.05);
+  ws.addColorStop(0,'rgba(56,62,66,.17)');ws.addColorStop(.62,'rgba(56,62,66,.06)');
+  ws.addColorStop(1,'rgba(56,62,66,0)');
+  g.fillStyle=ws;g.fillRect(-R*1.2,-R*1.2,R*2.4,R*2.4);
+  g.restore();
+  path();g.lineJoin='round';g.strokeStyle='rgba(26,22,16,.92)';
+  g.lineWidth=Math.max(.6,u*.0082);g.stroke();
+  /* 球里的两道缝：一颗纸扎的球 */
+  g.save();path();g.clip();
+  g.strokeStyle='rgba(26,22,16,.20)';g.lineWidth=Math.max(.5,u*.0046);
+  g.beginPath();g.ellipse(0,0,R*.44,R*.99,0,0,TAU);g.stroke();
+  g.beginPath();g.ellipse(0,0,R*.99,R*.42,0,0,TAU);g.stroke();
+  /* 撞凹处的一道折痕 */
+  if(dent>.05){
+    const kd=Math.min(1,dent/.44);
+    g.strokeStyle='rgba(26,22,16,'+(.46*kd).toFixed(3)+')';
+    g.lineWidth=Math.max(.5,u*.0052);
+    const kx=Math.cos(dA)*R*.46,ky=Math.sin(dA)*R*.46;
+    g.beginPath();g.arc(kx,ky,R*.30,dA+Math.PI*.58,dA+Math.PI*1.42);g.stroke();
+    g.beginPath();g.arc(kx,ky,R*.15,dA+Math.PI*.66,dA+Math.PI*1.34);g.stroke();
+    /* 凹口边上两道挤压短线：一眼看出是「被顶进去」而不是球本来就是扁的 */
+    for(let s=-1;s<=1;s+=2){
+      const an=dA+s*.60;
+      g.beginPath();
+      g.moveTo(Math.cos(an)*R*.80,Math.sin(an)*R*.80);
+      g.lineTo(Math.cos(an)*R*(.80+.16*kd),Math.sin(an)*R*(.80+.16*kd));
+      g.stroke();
+    }
+  }
+  g.restore();
+  /* 上左一道月牙高光 */
+  g.save();g.strokeStyle='rgba(255,255,255,.90)';g.lineWidth=Math.max(.7,u*.013);
+  g.lineCap='round';g.beginPath();g.arc(0,0,R*.72,Math.PI*1.05,Math.PI*1.42);g.stroke();
+  g.restore();
+  g.restore();
+}
 function drawUltArmor(g,who,pose,u,J,A){
   if(!(A>.01))return;
   const {LL,LR,hipY,pelvis,chest,shL,shR,neckP,head,AL,AR,hipW}=J;
@@ -6848,6 +6990,9 @@ function drawStick(g,who,pose,opt){
   }
   /* 甲扣在最上一层 */
   if(armA>.01)drawUltArmor(g,who,pose,u,J,armA);
+  /* 球也扣在最上一层：整段身子裹在球里，头与手脚露在球外 */
+  {const ballA=(opt&&opt.noBall)?0:ballAlpha(who);
+   if(ballA>.01)drawBall(g,who,u,J,ballA);}
   g.restore();
 }
 /* 四尖手里剑：银身、薄墨缘、中孔 */
@@ -8034,7 +8179,42 @@ function holdTwinShield(who,form){
   const B=holdAt(holdShield(who,form,mat),-d*.10,-.44);
   return holdTwin(A,B);
 }
-/* 终极反弹：两道不同的门——前排正对来招，后排退到身后半步 */
+/* 终极反弹：人自己鼓成一只球——不给门，只留一个状态锚点，
+   让来招记着「这人这一合是球」，球身由 drawStick 叠在最上一层画 */
+function holdBall(who){
+  ballOn(who,4800);
+  const h=holdFx((g,t,e)=>{
+    if(e.state==='fade'&&e.age()>200)e.kill();
+  });
+  Object.defineProperty(h,'point',{get(){const A=anchor(who),uu=geo.unit();return {x:A.x,y:A.y-uu*.48};}});
+  h.ball=true;
+  return h;
+}
+/* 终极反弹起手：人一鼓——身周迸出一圈气、几道短墨，球就是这一下鼓起来的 */
+function fxBallPuff(who){
+  const a=anchor(who),u=geo.unit();
+  addFx('aura',700,(g,p)=>{
+    const q=easeOut(clamp(p*1.5,0,1)),al=1-Math.max(0,(p-.55)/.45);
+    const cy=a.y-u*.48;
+    g.save();
+    for(let i=0;i<3;i++){
+      g.globalAlpha=al*(.46-i*.12);g.strokeStyle=FXI;g.lineWidth=Math.max(1,u*.010);
+      g.beginPath();g.arc(a.x,cy,u*(.24+.18*i+.30*q),0,TAU);g.stroke();
+    }
+    g.globalAlpha=al*.58;g.strokeStyle=C.gold;g.lineWidth=Math.max(1,u*.009);
+    for(let i=0;i<6;i++){
+      const th=-Math.PI*(i+.5)/6,r0=u*(.30+.22*q),r1=r0+u*.10*(1-q);
+      g.beginPath();
+      g.moveTo(a.x+Math.cos(th)*r0,cy+Math.sin(th)*r0);
+      g.lineTo(a.x+Math.cos(th)*r1,cy+Math.sin(th)*r1);g.stroke();
+    }
+    g.globalAlpha=al*.34;g.strokeStyle=C.gold;
+    const rr=u*(.22+.30*q);
+    g.beginPath();g.ellipse(a.x,a.y+u*.52,rr,rr*.26,0,0,TAU);g.stroke();
+    g.restore();
+  });
+}
+/* 旧法：两道不同的门——前排正对来招，后排退到身后半步（ft1 仍走这套，ft2 已改球） */
 function holdTwinPortal(who,form){
   const a=anchor(who),pool=FORMS.ft||[form];
   const i=pool.indexOf(form);
@@ -15773,7 +15953,7 @@ const TUT_STEPS={
   {pick:'fy3',ai:'sg',me:2,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','fy2','fy3'],aiOwn:['fy','xi','sg'],
    say:'<b>终极装甲</b>（2 气）：两层盾挡下这一刀，再<b>反手补一记普攻</b>。盾若被对方一刀劈穿，反手就落不下去——挡得住，才反得回。' },
   {pick:'ft2',ai:'sg',me:2,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','ft1','ft2'],aiOwn:['fy','xi','sg'],
-   say:'<b>终极反弹</b>（2 气）：<b>两道不同</b>的门并排立着，<b>两格以内都吞</b>——来一格就返一格，来两格才返两格，原样送回，不多返；三格的重手它拦不住。防与反弹是防御系的两条支，中间有近路，走哪条由你。' },
+   say:'<b>终极反弹</b>（2 气）：人当场<b>鼓成一只球</b>，把来招整个吞进去——<b>两格以内都吞</b>，来一格就返一格，来两格才返两格，原路送回，不多返；球被顶得凹进一边，随即弹回原样。三格的重手它拦不住，球会当场泄气瘪掉。防与反弹是防御系的两条支，中间有近路，走哪条由你。' },
   {pick:'lk',ai:'xi',me:2,aiQ:1,meSys:'spc',aiSys:'spc',meOwn:['fy','xi','sg','an','lk'],aiOwn:['fy','xi','sg'],meBan:['fy'],
    say:'特殊系管的是<b>次数</b>与<b>封禁</b>：闪只是<b>多一次机会</b>，不另立钮；被安封掉的那一手会挂在顶栏朱记上。<br>按 <b>锁</b>（0 气）：人 <b>飞到半空、四肢一张</b>，被封的招<b>当场全解回来</b>。' },
   {pick:'hg2',ai:'fy',me:4,aiQ:1,meSys:'atk',aiSys:'def',meOwn:['fy','xi','sg','hg1','hg2'],aiOwn:['fy','xi','sg'],
@@ -16076,7 +16256,7 @@ function startRound(){
   if(SINK.on){SINK.on=false;SINK.sp=0;SINK.crk=0;SINK.up=0;F.me.hidden=false;F.ai.hidden=false;}
   else{F.me.hidden=false;F.ai.hidden=false;}
   F.me.hideT=0;F.ai.hideT=0;
-  armorOffAll();
+  armorOffAll();ballOffAll();
   /* 金身只护它被请出来的那一回合：新回合一律卸下，免得下一局同一回合号凭空又镀一层 */
   GOLDBODY.me=0;GOLDBODY.ai=0;
   mvReset();hideTags();worldRound(G.round);renderAlmanac();
@@ -16400,7 +16580,7 @@ function boostPick(){
 async function resolveRound(){
   /* 三足鼎立是三方结算，自成一套：走 triResolve，不在这条双人对撞的路上分枝 */
   if(MODE==='tri')return triResolve();
-  G.phase='resolve';SFX.lock();armorOffAll();
+  G.phase='resolve';SFX.lock();armorOffAll();ballOffAll();
   if(TUT.on)$('#tutPanel').classList.remove('on');
   cdEl.classList.add('off');setPhase('定 招');
   {const _c=cdEl.parentNode;if(_c)_c.classList.add('off');}
@@ -16518,15 +16698,15 @@ async function resolveRound(){
                  :(f==='回旋踢'?'block':'portal')));
   if(a==='ft'){playAnim('me',ftAnim(fMe.ft),950);holds.me=holdPortal('me',fMe.ft);}
   if(b==='ft'){playAnim('ai',ftAnim(fAi.ft),950);holds.ai=holdPortal('ai',fAi.ft);}
-  /* 终极防御 / 终极装甲：同一枚盾叠两层；终极反弹：两道不同的门 */
+  /* 终极防御 / 终极装甲：同一枚盾叠两层；终极反弹：人鼓成一只球 */
   if(a==='fy3')armorOn('me');
   if(b==='fy3')armorOn('ai');
   if(a==='fy2'||a==='fy3'){playAnim('me',defAnim(fMe[a]),900);holds.me=holdTwinShield('me',fMe[a]);try{fxShieldVar('me',a);}catch(e){}}
   if(b==='fy2'||b==='fy3'){playAnim('ai',defAnim(fAi[b]),900);holds.ai=holdTwinShield('ai',fAi[b]);try{fxShieldVar('ai',b);}catch(e){}}
   if(a==='ft1'){playAnim('me',ftAnim(fMe.ft1),950);holds.me=holdPortal('me',fMe.ft1);try{fxPortalVar('me','ft1');}catch(e){}}
   if(b==='ft1'){playAnim('ai',ftAnim(fAi.ft1),950);holds.ai=holdPortal('ai',fAi.ft1);try{fxPortalVar('ai','ft1');}catch(e){}}
-  if(a==='ft2'){playAnim('me',ftAnim(fMe.ft2),950);holds.me=holdTwinPortal('me',fMe.ft2);try{fxPortalVar('me','ft2');}catch(e){}}
-  if(b==='ft2'){playAnim('ai',ftAnim(fAi.ft2),950);holds.ai=holdTwinPortal('ai',fAi.ft2);try{fxPortalVar('ai','ft2');}catch(e){}}
+  if(a==='ft2'){playAnim('me','cast',760);holds.me=holdBall('me');try{fxBallPuff('me');}catch(e){}}
+  if(b==='ft2'){playAnim('ai','cast',760);holds.ai=holdBall('ai');try{fxBallPuff('ai');}catch(e){}}
   /* 回：一手沉住气，把血补回来。它不出招、不挡招，只是当回合的调息 */
   if(a==='hui'&&!r.voidA){playAnim('me','gather',760);fxPetal('me',fMe.hui);}
   if(b==='hui'&&!r.voidB){playAnim('ai','gather',760);fxPetal('ai',fAi.hui);}
@@ -16587,7 +16767,8 @@ async function resolveRound(){
     if((foeId==='ft'||foeId==='ft1'||foeId==='ft2')&&foeHold){
       const rf=(MOVES[foeId]&&MOVES[foeId].reflect)||1;
       const breakIt=!!(MOVES[myId]&&MOVES[myId].breakRef);   /* 开天辟地：门挡不住 */
-      return (dmg===rf&&!breakIt)?{stop:'portal',mode:'absorb'}:{stop:'portal',mode:'break'};
+      /* 容量口径：来招不超过门能返的格数就吞（一格返一格、两格返两格），超了才打穿 */
+      return (dmg<=rf&&!breakIt)?{stop:'portal',mode:'absorb'}:{stop:'portal',mode:'break'};
     }
     if(foeId==='an'&&foeHold){
       return (myId==='hp'||myId==='hp2')?{stop:'book',mode:'pierce'}:{stop:'book',mode:'null'};
@@ -17368,10 +17549,10 @@ async function resolveRound(){
     muzzleFx(look,from,me2.dir,who);
     const dist=Math.hypot(to.x-from.x,to.y-from.y);
     const flyMs=look==='bullet'?115:(look==='crow'?150:(look==='crescent'?clamp(dist/u*70,140,250):clamp(dist/u*82,80,230)));
-    const gourdIn=(plan.stop==='portal'&&formFor(foe,'ft')==='葫芦');
+    const gourdIn=(plan.stop==='portal'&&ftLook(foe)==='葫芦');
     /* 对方是回旋踢时，让这一发在踢点停住 390ms，等腿扫过来再被吞——否则弹丸一落地就消失，
        接着对方空转半秒才出腿，看着像打空了 */
-    const spinMeet=(plan.stop==='portal'&&plan.mode==='absorb'&&formFor(foe,'ft')==='回旋踢');
+    const spinMeet=(plan.stop==='portal'&&plan.mode==='absorb'&&ftLook(foe)==='回旋踢');
     const holdMs=spinMeet?390:0;
     const dur=launch(look,who,from,to,{fly:flyMs,hold:holdMs,
       usc:gourdIn?(q=>1-.84*clamp((q-.40)/.56,0,1)):null});
@@ -17426,7 +17607,7 @@ async function resolveRound(){
       await w(150);if(moved&&!slain[who]&&!lethal[foe])await w(moveTo(who,0,0,170));return;
     }
     if(plan.stop==='portal'){
-      const ftFoe=formFor(foe,'ft');
+      const ftFoe=ftLook(foe);
       if(plan.mode==='absorb'){
         if(ftFoe==='葫芦'){
           /* 一、从背后摸出葫芦；二、子弹越飞越小，被吸进嘴里 */
@@ -17456,7 +17637,8 @@ async function resolveRound(){
           hitStop(70);camPunch(1.012,7);
           SFX.slash();
         }
-        H.set('swallow');                      // 门吞入
+        if(isBall(foe)){try{ballHit(foe,ballFace(foe,who));}catch(e){}}   // 球朝着来招那一边凹进去
+        H.set('swallow');                      // 来招被球吃进去
         burstAt(to.x,to.y,C.gold,1);
         camPunch(1.014,6);hitStop(80);SFX.guard();
         await w(240);
@@ -17468,13 +17650,14 @@ async function resolveRound(){
         if(lethal[who])slay(who);
         await w(140);if(moved&&!slain[who]&&!lethal[foe])await w(moveTo(who,0,0,170));return;
       }
-      if(formFor(foe,'ft')==='回旋踢'){        // 一脚踢不回去，被打穿
+      if(ftLook(foe)==='回旋踢'){              // 一脚踢不回去，被打穿
         fxPivot(foe,700);
         playAnim(foe,'rspin',660);
         await w(330);
         fxRoundKick(foe,to.x,to.y,true);
         hitStop(60);
       }
+      if(isBall(foe)){try{ballPop(foe);burstAt(to.x,to.y,INK,2);}catch(e){}}  // 球被捅穿，一下泄光
       H.set('shatter');                        // 轰穿门
       burstAt(to.x,to.y,C.gold,2);
       camPunch(1.017,9);hitStop(110);
@@ -17641,7 +17824,7 @@ async function resolveRound(){
     return;
   }
   tagAi.classList.remove('on','sealed');tagMe.classList.remove('on','sealed');
-  armorOffAll();          /* 甲只穿这一合 */
+  armorOffAll();ballOffAll();   /* 甲与球都只穿这一合 */
   if(TUT.on){
     TUT.step++;
     if(TUT.step>=TUT.steps.length){await w(140);tutFinish();return;}
@@ -19167,7 +19350,7 @@ async function boardPush(){
 window.addEventListener('online',()=>{boardFlush();});
 function endGame(res){
   $('#pauseBtn').classList.add('off');
-  armorOffAll();
+  armorOffAll();ballOffAll();
   /* 只有排位才记账：连胜、场次、云柜排行、当场战绩一律不接娱乐局 */
   const ranked=IS_RANK();
   if(ranked){if(res==='win')G.score.w++;else G.score.l++;}
