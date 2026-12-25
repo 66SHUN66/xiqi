@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.17</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.18</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>无限乱斗</b>教程里「安」那张卡换个说法：<b>安</b>可以<b>无视对方该回合所有效果</b>，还可以<b>封禁对方技能</b>，但初始<b>只有一次机会</b>。如果你<b>四个技能都没了</b>，那就只能不出招了……规则一行没动，只换了这段话。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.17</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>无限乱斗</b>教程第二张卡（回血那张）换成一句话：你也可以按<b>回血</b>，初始每次回复<b>两格</b>，因为这个模式伤害不能互相抵消，回血也是个不错的想法。注意哦血量是名字旁边的<b>红色五角星</b>！规则一行没动，只换了这段话。</li>
       </ul>
@@ -4727,7 +4731,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.17';
+const VERSION='2.12.18';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16725,7 +16729,7 @@ const TUT_STEPS={
   {pick:'hui',ai:'hg',me:99,aiQ:99,
    say:'你也可以按<b>回血</b>，初始每次回复<b>两格</b>，因为这个模式伤害不能互相抵消，回血也是个不错的想法。注意哦血量是名字旁边的<b>红色五角星</b>！'},
   {pick:'an',ai:'hg',me:99,aiQ:99,
-   say:'对面要再落一记。按 <b>安</b>：这一记免掉，<b>还要连着作废他这一手</b>——他按了轰，也发不出来。一局只此一次，钮上写着余次。'},
+   say:'<b>安</b>在这里面可以<b>无视对方该回合所有效果</b>，还可以<b>封禁对方技能</b>，但初始<b>只有一次机会</b>。如果你<b>四个技能都没了</b>，那就只能不出招了......'},
   {pick:'sh',ai:'hg',me:99,aiQ:99,
    say:'<b>闪</b>是身法：只避伤害，别的照旧（他按回，血照回）。一局也只得一次，留着在最要紧的一记上使。'},
   {pick:'hg',ai:'an',me:99,aiQ:99,
