@@ -1569,7 +1569,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.9</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.10</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>终极装甲</b>不再只是几片甲叶落的虚招——用出这一手，人身上<b>真的穿起那副银甲</b>：三尖盔（中间一柄长锋、两侧各挑一尖、颌下再挑两尖）、黄绿复眼、面中一道绿缝、两层肩甲各挑三尖、胸甲压 V 带中脊、黑腰带上一枚圆盘带扣（银环 + 绿芯 + 红角）、大腿一道绿缝、膝头一尖、胫甲上挑一刺、包踝银靴。</li>
+        <li>甲<b>只穿这一合</b>：定招一落就着甲，回合收尾当场卸下；下一合、重开、认输、切局都不留残影。甲的生命期改按墙钟算（不跟子弹时间的虚时钟走，免得慢放时卡在半透明）。</li>
+        <li>着甲时原本的装束与头带<b>让位</b>，甲扣在人形最上一层；这一手的两式手笔也一并换成扣甲的样子——甲式是银甲叶自肩外飞扣、一道银光自上扫下；乙式是两圈银环自脚边收到胸口、肩头与盔顶依次亮绿。</li>
+        <li>银甲在浅底水墨上压深一档，四肢各留一道暗棱与一道亮棱，看着是金属而不是一片白；肩甲三尖朝外上挑，不再冲着脑袋。</li>
+        <li>只在<b>终极战争</b>里出现（其余局制没有这一手）。结算、气、判定、AI、时长与键位一行未动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.9</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>五套默认键位照你给的那五幅图<b>一枚一枚量位重排</b>：排位与五气的八枚本就与图一致，未动；<b>无限乱斗</b>改成两枚一列——主键在下、副键正在它正上方；<b>三足鼎立</b>主键贴边、四枚沿弧扇开，两枚换靶箭头从底角收进两侧；<b>终极战争</b>的四把交椅从画面上缘下移到三成到五成高度，分到左右两侧。</li>
         <li>照图落位后五套逐对量过：<b>零重叠</b>、无一枚出框（三足最窄处 4.7px、其余 4~6px，与旧版相当）。真正出问题的是摆位面板——它拿常规局直径去摆缩号后的三足与终极，预览里才一片叠盘。</li>
@@ -3216,75 +3224,74 @@ function fxShieldVar(who,id){
     }
     return;
   }
-  /* 装甲（挡一刀、自己一格没落才补一刀）——甲式三片叶甲沿肩外侧叠扣（位置逐片照实机截图量的：
-     上片压在颈侧、中片鼓到臂上、下片扣在胸前）；乙式同一套叶形排密一层、合成一副整甲，
-     扣定后反手补一刀 */
+  /* 装甲（挡一刀、自己一格没落才补一刀）——甲式三片银甲叶自肩外飞扣上身，扣定后一身银光扫下去；
+     乙式两圈银光自脚边往上收到胸口，肩头与盔顶依次亮起绿光。两式都只是「扣甲」那一下的手笔，
+     真正穿在身上的那身银甲见 drawUltArmor（挂到这一合收尾就散）。 */
+  const plate=(bx,by,w,hh,rot,al)=>{
+    g.save();g.globalAlpha=al;g.translate(bx,by);g.rotate(rot);
+    g.beginPath();
+    g.moveTo(0,-hh);
+    g.lineTo(w*.92,-hh*.30);g.lineTo(w*.62,hh*.58);g.lineTo(0,hh);
+    g.lineTo(-w*.62,hh*.58);g.lineTo(-w*.92,-hh*.30);
+    g.closePath();
+    g.fillStyle='rgba(214,224,229,.97)';g.fill();
+    g.strokeStyle='rgba(32,38,42,.92)';g.lineWidth=Math.max(.7,u*.005);g.lineJoin='round';g.stroke();
+    g.globalAlpha=al*.85;g.strokeStyle=ARM.glow;g.lineWidth=Math.max(.6,u*.0042);
+    g.beginPath();g.moveTo(-w*.28,-hh*.62);g.lineTo(-w*.14,hh*.44);g.stroke();
+    g.restore();
+  };
   if(v===0){
-    addFx('aura',900,(g,p)=>{
-      const q=easeOut(clamp(p*1.35,0,1)),al=1-Math.max(0,(p-.74)/.26);
-      const leafs=[[.100,-.177,.058,.090,-.16],[.163,-.088,.066,.115,.06],[.079,.052,.068,.127,.30]];
+    addFx('aura',980,(g,p)=>{
+      const q=easeOut(clamp(p*1.45,0,1)),al=1-Math.max(0,(p-.80)/.20);
+      const spots=[[.100,-.150,.050,.078,-.18],[.152,-.048,.054,.090,.10],[.082,.046,.056,.098,.28]];
       for(let i=0;i<3;i++){
-        const ph=clamp(q-i*.16,0,1);if(ph<=0)continue;
-        const sc=.62+.38*easeOut(ph);
-        const ew=u*leafs[i][2]*sc,eh=u*leafs[i][3]*sc;
-        g.save();g.globalAlpha=al*.95*Math.min(1,ph*2.4);
-        g.translate(a.x+dir*u*leafs[i][0],a.y+u*leafs[i][1]);g.rotate(dir*leafs[i][4]);
-        g.beginPath();g.moveTo(0,-eh);
-        g.quadraticCurveTo(ew*.96,-eh*.46,ew*.56,eh*.62);
-        g.quadraticCurveTo(0,eh*1.08,-ew*.56,eh*.62);
-        g.quadraticCurveTo(-ew*.96,-eh*.46,0,-eh);
-        g.fillStyle='rgba(56,49,40,.95)';g.fill();
-        g.strokeStyle=tone;g.globalAlpha=al*.66;g.lineWidth=Math.max(.8,u*.006);g.stroke();
-        g.globalAlpha=al*.34;g.lineWidth=Math.max(.8,u*.005);g.beginPath();g.moveTo(0,-eh*.72);g.lineTo(0,eh*.66);g.stroke();
+        const ph=clamp((q-i*.18)/.56,0,1);if(ph<=0)continue;
+        const e=easeOut(ph);
+        const fx0=spots[i][0]+.28,fy0=spots[i][1]-.10;
+        plate(a.x+dir*u*(fx0+(spots[i][0]-fx0)*e),a.y+u*(fy0+(spots[i][1]-fy0)*e),
+              u*spots[i][2],u*spots[i][3],dir*spots[i][4]*(1-e*.5),al*.96*Math.min(1,ph*2.2));
+      }
+      const sq=clamp((q-.55)/.42,0,1);
+      if(sq>0&&sq<1){
+        const sy=a.y-u*(.22-.34*sq);
+        g.save();
+        const gr=g.createLinearGradient(a.x+dir*u*.28,0,a.x-dir*u*.28,0);
+        gr.addColorStop(0,'rgba(246,251,252,0)');
+        gr.addColorStop(.5,'rgba(246,251,252,.86)');
+        gr.addColorStop(1,'rgba(246,251,252,0)');
+        g.globalAlpha=al*.52*(1-sq);g.fillStyle=gr;
+        g.fillRect(a.x-u*.32,sy-u*.028,u*.64,u*.046);
+        g.globalAlpha=al*.80*(1-sq);g.strokeStyle=ARM.glow;g.lineWidth=Math.max(.8,u*.0055);
+        g.beginPath();g.moveTo(a.x-u*.24,sy+u*.028);g.lineTo(a.x+u*.24,sy+u*.022);g.stroke();
         g.restore();
       }
     });
   }else{
-    addFx('aura',980,(g,p)=>{
-      const q=easeOut(clamp(p*1.26,0,1)),al=1-Math.max(0,(p-.82)/.18);
-      const cx=a.x,cy=a.y;
-      /* 同一套叶形排密：五片沿肩线叠上去，上片压下片，合成一条袖甲 */
-      const leafs=[[.100,-.196,.054,.078,-.18],[.152,-.132,.058,.094,.00],
-                   [.150,-.052,.060,.104,.12],[.112,.030,.064,.112,.24],[.078,.112,.064,.116,.32]];
-      for(let i=0;i<5;i++){
-        const ph=clamp((q-i*.07)/.34,0,1);if(ph<=0)continue;
-        const sc=.66+.34*easeOut(ph);
-        const ew=u*leafs[i][2]*sc,eh=u*leafs[i][3]*sc;
-        g.save();g.globalAlpha=al*.96*Math.min(1,ph*2.4);
-        g.translate(cx+dir*u*leafs[i][0],cy+u*leafs[i][1]);g.rotate(dir*leafs[i][4]);
-        g.beginPath();g.moveTo(0,-eh);
-        g.quadraticCurveTo(ew*.96,-eh*.46,ew*.56,eh*.62);
-        g.quadraticCurveTo(0,eh*1.08,-ew*.56,eh*.62);
-        g.quadraticCurveTo(-ew*.96,-eh*.46,0,-eh);
-        g.fillStyle='rgba(54,47,38,.96)';g.fill();
-        g.strokeStyle=tone;g.globalAlpha=al*.68;g.lineWidth=Math.max(.8,u*.006);g.stroke();
-        g.globalAlpha=al*.32;g.lineWidth=Math.max(.8,u*.005);g.beginPath();g.moveTo(0,-eh*.72);g.lineTo(0,eh*.66);g.stroke();
+    addFx('aura',940,(g,p)=>{
+      const q=easeOut(clamp(p*1.40,0,1)),al=1-Math.max(0,(p-.84)/.16);
+      for(let i=0;i<2;i++){
+        const rq=clamp(q-i*.12,0,1);
+        const yy=a.y+u*(.56-.66*rq),rw=u*(.32-.13*rq);
+        g.save();g.globalAlpha=al*(i?.38:.60);
+        g.strokeStyle='rgba(246,251,252,.92)';g.lineWidth=Math.max(1,u*.010-i*u*.002);
+        g.beginPath();g.ellipse(a.x,yy,rw,rw*.30,0,0,TAU);g.stroke();
+        g.globalAlpha=al*(i?.28:.44);g.strokeStyle=ARM.glow;g.lineWidth=Math.max(.5,u*.0048);
+        g.beginPath();g.ellipse(a.x,yy+u*.012,rw*.92,rw*.26,0,0,TAU);g.stroke();
         g.restore();
       }
-      /* 扣定之后反手一刀：墨边 + 纸白刃 + 朱砂尖（有宽度的刃身） */
-      const bq=easeOut(clamp((q-.52)/.48,0,1));
-      if(bq>0){
-        const bx=cx+dir*u*.19,by=cy+u*.05;
-        const tx=bx+dir*u*.40*bq,ty=by-u*.09*bq;
-        const nx=-(ty-by),ny=(tx-bx),nl=Math.hypot(nx,ny)||1;
-        const th=Math.max(2.8,u*.036);
-        const atip=Math.max(1.6,u*.010);
-        g.globalAlpha=al*.96;g.fillStyle=FXI;
-        g.beginPath();
-        g.moveTo(bx+nx/nl*th,by+ny/nl*th);
-        g.lineTo(tx+nx/nl*atip,ty+ny/nl*atip);
-        g.lineTo(tx+dir*u*.03*bq,ty-u*.012*bq);
-        g.lineTo(tx-nx/nl*atip,ty-ny/nl*atip);
-        g.lineTo(bx-nx/nl*th,by-ny/nl*th);
-        g.closePath();g.fill();
-        g.globalAlpha=al*.88;g.strokeStyle='rgba(250,244,230,.95)';
-        g.lineWidth=Math.max(1,u*.011);g.lineCap='round';
-        g.beginPath();
-        g.moveTo(bx+nx/nl*th*.42,by+ny/nl*th*.42);
-        g.lineTo(tx+nx/nl*atip*.42,ty+ny/nl*atip*.42);
-        g.stroke();
-        g.globalAlpha=al*.95;g.fillStyle='rgba(190,42,40,.95)';
-        g.beginPath();g.arc(tx+dir*u*.008*bq,ty-u*.004*bq,Math.max(1.4,u*.013),0,TAU);g.fill();
+      const lq=clamp((q-.40)/.42,0,1);
+      if(lq>0){
+        const spots=[[.072,-.070],[.072,-.045],[.000,-.420]];
+        for(let i=0;i<3;i++){
+          const lp=clamp(lq-i*.16,0,1);if(lp<=0)continue;
+          const px=a.x+dir*u*spots[i][0],py=a.y+u*spots[i][1],R=u*(.026+.018*lp);
+          const gd=g.createRadialGradient(px,py,0,px,py,R*2.2);
+          gd.addColorStop(0,'rgba(228,249,94,.66)');
+          gd.addColorStop(.55,'rgba(201,239,77,.26)');
+          gd.addColorStop(1,'rgba(201,239,77,0)');
+          g.save();g.globalAlpha=al*Math.min(1,lp*1.6);
+          g.fillStyle=gd;g.beginPath();g.arc(px,py,R*2.2,0,TAU);g.fill();g.restore();
+        }
       }
     });
   }
@@ -4456,7 +4463,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.9';
+const VERSION='2.12.10';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -5205,6 +5212,7 @@ function mvTick(t){
   for(const k of ['me','ai']){
     const f=F[k];
     if(f&&f.hidden&&f.hideT&&vnow()>=f.hideT){f.hidden=false;f.hideT=0;}
+    if(f&&f.armorT&&Date.now()>=f.armorT){f.armorT=0;f.armorLife=0;}
   }
 }
 function mvReset(){for(const k in MV){const m=MV[k];m.x=m.y=m.fx=m.fy=m.tx=m.ty=0;m.t0=0;m.dur=1;}}
@@ -5887,7 +5895,8 @@ function rollAcc(){
   ACC.me=A.acc.slice();ACC.ai=B.acc.slice();
   DRESS.me=A;DRESS.ai=B;
 }
-const has=(who,k)=>ACC[who].indexOf(k)>=0;
+const hasReal=(who,k)=>ACC[who].indexOf(k)>=0;
+const has=hasReal;
 /* 无限乱斗的对面不是人，是江心洇出来的暗影：不抽装束，只一袭墨氅曳在水面上，
    通身是墨、无面，头脸只留两点朱红细眼 */
 const FOE_SHADOW=()=>MODE==='inf'||MODE==='tri';
@@ -6017,6 +6026,264 @@ function lerpPose(a,b,t){
   return P;
 }
 
+/* ---------------- 终极装甲：着甲 ----------------
+   造型照用户给的那两张图取（银亮尖刺甲那一身）：三尖盔（中间一柄长锋、两侧各挑一尖、
+   颌下再挑两尖）、黄绿复眼、面中一道绿缝、肩外两层甲片挑三尖、胸甲压 V 带中脊、
+   腹部两道甲带、腰上一枚圆盘带扣（绿芯 + 红角）、大腿一缝绿光、膝头一尖、
+   胫甲上挑一刺、银靴、小臂后掠三刺、拳上一层银壳。
+   只在用出「终极装甲」的那一合穿在身上：F[who].armorT 到期自清，回合收尾也清。 */
+const ARM={hi:'#fbfdfe',base:'#c0ccd3',mid:'#9fadb6',low:'#7e8d97',dark:'#4e585f',
+  edge:'rgba(32,38,42,.92)',glow:'#c9ef4d',glowD:'#9ed132',eye:'#e4f95e',red:'#c8342c',belt:'#24282d'};
+function armorOn(who,ms){
+  const f=F[who];if(!f)return;
+  const life=(ms||4600);          /* 墙钟：不跟子弹时间的虚时钟走 */
+  f.armorT=Date.now()+life;f.armorLife=life;
+}
+function armorOff(who){const f=F[who];if(f){f.armorT=0;f.armorLife=0;}}
+function armorOffAll(){armorOff('me');armorOff('ai');}
+function armorAlpha(who){
+  const f=F[who];if(!f||!f.armorT)return 0;
+  const t=Date.now(),left=f.armorT-t;
+  if(left<=0){f.armorT=0;f.armorLife=0;return 0;}
+  const born=f.armorT-(f.armorLife||0);
+  const up=clamp((t-born)/150,0,1);
+  const dn=left<260?clamp(left/260,0,1):1;
+  return Math.min(up,dn);
+}
+function drawUltArmor(g,who,pose,u,J,A){
+  if(!(A>.01))return;
+  const {LL,LR,hipY,pelvis,chest,shL,shR,neckP,head,AL,AR,hipW}=J;
+  const r=J.headR,E=ARM.edge,W1=Math.max(.5,u*.0042);
+  const beltTop=pelvis.y-u*.034,beltBot=pelvis.y+u*.002;
+  g.save();g.globalAlpha=A;g.lineJoin='round';g.lineCap='round';
+  const poly=(P,fill,edge)=>{
+    g.beginPath();g.moveTo(P[0][0],P[0][1]);
+    for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);
+    g.closePath();
+    if(fill){g.fillStyle=fill;g.fill();}
+    if(edge!==false){g.strokeStyle=E;g.lineWidth=W1;g.stroke();}
+  };
+  /* 圆头一段甲：一头粗一头细，接缝不硬切 */
+  const cap=(x0,y0,x1,y1,w0,w1,fill)=>{
+    const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1;
+    const a=Math.atan2(dy,dx);
+    g.beginPath();
+    g.arc(x0,y0,w0,a+Math.PI*.5,a-Math.PI*.5);
+    g.arc(x1,y1,w1,a-Math.PI*.5,a+Math.PI*.5);
+    g.closePath();
+    g.fillStyle=fill;g.fill();
+  };
+  const spike=(x0,y0,x1,y1,w,fill)=>{
+    const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+    g.beginPath();
+    g.moveTo(x0+nx*w,y0+ny*w);
+    g.quadraticCurveTo(x0+dx*.50+nx*w*.30,y0+dy*.50+ny*w*.30,x1,y1);
+    g.quadraticCurveTo(x0+dx*.50-nx*w*.30,y0+dy*.50-ny*w*.30,x0-nx*w,y0-ny*w);
+    g.closePath();
+    if(fill){g.fillStyle=fill;g.fill();}
+    g.strokeStyle=E;g.lineWidth=Math.max(.38,u*.0034);g.stroke();
+  };
+  const seam=(x0,y0,x1,y1,w)=>{
+    g.lineCap='round';
+    g.strokeStyle='rgba(201,239,77,.10)';g.lineWidth=w*3.0;
+    g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+    g.strokeStyle='rgba(201,239,77,.78)';g.lineWidth=w;
+    g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+  };
+  const foot=u*.072;
+  /* ---- 腿：大腿 / 小腿各一段圆头甲，接缝藏在膝后 ---- */
+  const leg=(L,hx0,far)=>{
+    const kx=L.k.x,ky=hipY+L.k.y,fx=L.f.x,fy=hipY+L.f.y;
+    const sh=far?ARM.mid:ARM.base;
+    cap(hx0,hipY-u*.004,kx,ky,u*.045,u*.034,sh);
+    cap(kx,ky+u*.004,fx,fy+u*.004,u*.035,u*.029,sh);
+    /* 背侧一道暗棱：甲片才有厚度 */
+    g.strokeStyle='rgba(40,46,50,.28)';g.lineWidth=Math.max(.45,u*.0044);
+    g.beginPath();g.moveTo(hx0-u*.040,hipY);g.lineTo(kx-u*.030,ky);
+    g.lineTo(fx-u*.024,fy-u*.016);g.stroke();
+    g.strokeStyle='rgba(252,255,255,.42)';g.lineWidth=Math.max(.45,u*.0050);
+    g.beginPath();g.moveTo(hx0+u*.026,hipY-u*.008);g.lineTo(kx+u*.018,ky-u*.006);
+    g.lineTo(fx+u*.014,fy-u*.030);g.stroke();
+    /* 膝头一枚圆甲，外加一尖 */
+    g.beginPath();g.ellipse(kx,ky,u*.032,u*.028,L.ang*.35,0,TAU);
+    g.fillStyle=far?ARM.low:ARM.base;g.fill();g.strokeStyle=E;g.lineWidth=W1;g.stroke();
+    spike(kx+u*.004,ky-u*.006,kx+u*.026,ky+u*.006,u*.013,'#e6edf0');
+    /* 胫甲上挑一刺 */
+    spike(kx-u*.002,ky-u*.008,kx+u*.014,ky-u*.052,u*.012,sh);
+    seam(kx+u*.012,ky+u*.012,fx+u*.008,fy-u*.034,u*.0052);
+    /* 银靴：靴筒包踝 + 前掌 */
+    const tilt=clamp(L.ang*.30,-.5,.5);
+    const bx=fx+foot*Math.cos(tilt),by=fy+foot*Math.sin(tilt)*.35;
+    cap(fx,fy-u*.026,bx,by,u*.034,u*.028,sh);
+    cap(bx,by,bx+foot*.20,by+u*.003,u*.027,u*.017,sh);
+    /* 靴口亮箍 */
+    g.strokeStyle='rgba(250,253,254,.62)';g.lineWidth=Math.max(.45,u*.0046);
+    g.beginPath();g.moveTo(fx-u*.030,fy-u*.048);g.lineTo(fx+u*.026,fy-u*.044);g.stroke();
+    /* 鞋底暗沿 */
+    g.strokeStyle='rgba(28,33,37,.50)';g.lineWidth=Math.max(.5,u*.0062);
+    g.beginPath();g.moveTo(bx+foot*.26,by+u*.020);g.lineTo(fx-u*.026,by+u*.016);g.stroke();
+  };
+  leg(LR,-hipW,true);
+  leg(LL,hipW,false);
+  /* ---- 躯干：一整块银壳，从肩到下腹 ---- */
+  const topY=shL.y+u*.012, botY=pelvis.y+u*.026;
+  const tHalf=u*.062, wHalf=u*.042;
+  g.beginPath();
+  g.moveTo(chest.x-tHalf,topY);
+  g.quadraticCurveTo(chest.x-tHalf*1.06,beltTop,chest.x-wHalf*1.10,botY);
+  g.lineTo(chest.x+wHalf*1.10,botY);
+  g.quadraticCurveTo(chest.x+tHalf*1.06,beltTop,chest.x+tHalf,topY);
+  g.quadraticCurveTo(chest.x+u*.008,topY+u*.028,chest.x,topY+u*.036);
+  g.quadraticCurveTo(chest.x-u*.010,topY+u*.026,chest.x-tHalf,topY);
+  g.closePath();
+  g.fillStyle=ARM.base;g.fill();g.strokeStyle=E;g.lineWidth=W1;g.stroke();
+  /* 胸甲中脊：一道窄银棱，从喉下压到腰带 */
+  poly([[chest.x-u*.007,topY+u*.030],[chest.x+u*.010,topY+u*.038],
+        [chest.x+u*.016,beltTop-u*.002],[chest.x-u*.003,beltTop-u*.002]],ARM.mid);
+  /* 甲片分节两道细线（浅压，不做硬边） */
+  g.strokeStyle='rgba(60,70,78,.24)';g.lineWidth=Math.max(.4,u*.0042);
+  for(let i=0;i<2;i++){
+    const yy=topY+u*(.070+i*.046);
+    g.beginPath();g.moveTo(chest.x-wHalf*.98,yy+u*.004);
+    g.quadraticCurveTo(chest.x,yy-u*.004,chest.x+wHalf*.98,yy);g.stroke();
+  }
+  /* 胸侧两道绿缝 */
+  seam(chest.x+u*.030,topY+u*.052,chest.x+u*.018,beltTop-u*.016,u*.0058);
+  seam(chest.x-u*.028,topY+u*.054,chest.x-u*.016,beltTop-u*.016,u*.0058);
+  /* ---- 腰带与圆盘带扣 ---- */
+  poly([[chest.x-u*.060,beltTop],[chest.x+u*.060,beltTop],
+        [chest.x+u*.054,beltBot],[chest.x-u*.054,beltBot]],ARM.belt,true);
+  g.strokeStyle='rgba(226,236,240,.50)';g.lineWidth=Math.max(.45,u*.0040);
+  g.beginPath();g.moveTo(chest.x-u*.058,beltTop+u*.004);g.lineTo(chest.x+u*.058,beltTop+u*.004);g.stroke();
+  const dcx=chest.x+u*.005,dcy=(beltTop+beltBot)*.5;
+  g.beginPath();g.arc(dcx,dcy,u*.044,0,TAU);g.fillStyle=ARM.hi;g.fill();
+  g.strokeStyle=E;g.lineWidth=W1;g.stroke();
+  g.beginPath();g.arc(dcx,dcy,u*.033,0,TAU);g.fillStyle='#2b3137';g.fill();
+  const lg=g.createRadialGradient(dcx-u*.008,dcy-u*.010,u*.002,dcx,dcy,u*.024);
+  lg.addColorStop(0,'#f4ffb6');lg.addColorStop(.55,ARM.glow);lg.addColorStop(1,ARM.glowD);
+  g.beginPath();g.arc(dcx,dcy,u*.023,0,TAU);g.fillStyle=lg;g.fill();
+  g.strokeStyle='rgba(70,84,30,.58)';g.lineWidth=Math.max(.35,u*.0026);g.stroke();
+  g.beginPath();g.moveTo(dcx+u*.013,dcy-u*.018);g.lineTo(dcx+u*.023,dcy-u*.005);
+  g.lineTo(dcx+u*.010,dcy-u*.003);g.closePath();g.fillStyle=ARM.red;g.fill();
+  /* 胯甲：腰带下压一块尖甲 */
+  poly([[chest.x-u*.036,beltBot],[chest.x+u*.036,beltBot],
+        [chest.x+u*.010,pelvis.y+u*.044],[chest.x-u*.010,pelvis.y+u*.044]],ARM.base);
+  seam(chest.x,beltBot+u*.002,chest.x,pelvis.y+u*.038,u*.0050);
+  /* ---- 臂 ---- */
+  const arm=(Aj,S,far)=>{
+    const sh=far?ARM.mid:ARM.base;
+    cap(S.x,S.y,Aj.e.x,Aj.e.y,u*.033,u*.027,sh);
+    cap(Aj.e.x,Aj.e.y,Aj.h.x,Aj.h.y,u*.037,u*.026,sh);
+    g.strokeStyle='rgba(40,46,50,.26)';g.lineWidth=Math.max(.45,u*.0042);
+    g.beginPath();g.moveTo(S.x-u*.030,S.y+u*.004);g.lineTo(Aj.e.x-u*.026,Aj.e.y);
+    g.lineTo(Aj.h.x-u*.022,Aj.h.y);g.stroke();
+    g.strokeStyle='rgba(252,255,255,.40)';g.lineWidth=Math.max(.45,u*.0046);
+    g.beginPath();g.moveTo(S.x+u*.014,S.y-u*.008);g.lineTo(Aj.e.x+u*.012,Aj.e.y-u*.004);
+    g.lineTo(Aj.h.x+u*.010,Aj.h.y-u*.006);g.stroke();
+    /* 腕口一道亮箍 */
+    const wx=Aj.e.x+(Aj.h.x-Aj.e.x)*.84,wy=Aj.e.y+(Aj.h.y-Aj.e.y)*.84;
+    const dx=Aj.h.x-Aj.e.x,dy=Aj.h.y-Aj.e.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+    g.strokeStyle='rgba(250,253,254,.72)';g.lineWidth=Math.max(.45,u*.0050);
+    g.beginPath();g.moveTo(wx-nx*u*.030,wy-ny*u*.030);g.lineTo(wx+nx*u*.030,wy+ny*u*.030);g.stroke();
+    /* 肘头不加件：上臂与前臂自然咬合 */
+    /* 拳 */
+    g.beginPath();g.ellipse(Aj.h.x,Aj.h.y,u*.026,u*.030,-Aj.ang,0,TAU);
+    g.fillStyle=sh;g.fill();g.strokeStyle=E;g.lineWidth=W1;g.stroke();
+  };
+  arm(AR,shR,true);
+  arm(AL,shL,false);
+  /* ---- 肩甲：一块方壳，外角挑起，肩上三尖 ---- */
+  const pauld=(S,far)=>{
+    const o=(S.x>=0?1:-1),px=S.x+o*u*.008,py=S.y+u*.002;
+    const sh=far?ARM.mid:ARM.base;
+    g.beginPath();
+    g.moveTo(px-o*u*.044,py-u*.022);
+    g.quadraticCurveTo(px+o*u*.004,py-u*.056,px+o*u*.044,py-u*.036);
+    g.quadraticCurveTo(px+o*u*.064,py-u*.006,px+o*u*.050,py+u*.026);
+    g.quadraticCurveTo(px+o*u*.014,py+u*.044,px-o*u*.014,py+u*.030);
+    g.quadraticCurveTo(px-o*u*.048,py+u*.006,px-o*u*.044,py-u*.022);
+    g.closePath();
+    g.fillStyle=sh;g.fill();g.strokeStyle=E;g.lineWidth=W1;g.stroke();
+    /* 外角再压一小片，层叠感 */
+    g.beginPath();
+    g.moveTo(px+o*u*.010,py+u*.006);
+    g.quadraticCurveTo(px+o*u*.052,py-u*.004,px+o*u*.058,py+u*.020);
+    g.quadraticCurveTo(px+o*u*.028,py+u*.040,px-o*u*.008,py+u*.028);
+    g.closePath();
+    g.fillStyle=far?ARM.low:ARM.mid;g.fill();g.strokeStyle=E;g.stroke();
+    for(let i=0;i<3;i++){
+      const ang=-1.02-i*.26,len=u*(.102-i*.014);
+      spike(px+o*u*.010,py-u*.026,px+o*u*.010+o*Math.cos(ang)*len,
+            py-u*.026+Math.sin(ang)*len,u*.026-i*.004,i?sh:ARM.hi);
+    }
+    seam(px+o*u*.002,py+u*.020,px+o*u*.030,py-u*.006,u*.0052);
+  };
+  pauld(shR,true);
+  pauld(shL,false);
+  /* ---- 颈护与头盔 ---- */
+  poly([[chest.x-u*.040,chest.y+u*.014],[chest.x+u*.040,chest.y+u*.014],
+        [chest.x+u*.030,chest.y-u*.020],[chest.x-u*.030,chest.y-u*.020]],ARM.mid);
+  cap(chest.x,chest.y+u*.006,head.x,head.y+r*.92,u*.030,u*.026,ARM.base);
+  g.strokeStyle='rgba(46,54,60,.46)';g.lineWidth=Math.max(.45,u*.0042);
+  g.beginPath();g.moveTo(chest.x-u*.030,chest.y-u*.006);
+  g.lineTo(chest.x+u*.030,chest.y-u*.006);g.stroke();
+  const hx=head.x,hy=head.y;
+  g.beginPath();
+  g.moveTo(hx-r*1.00,hy+r*.02);
+  g.quadraticCurveTo(hx-r*1.08,hy-r*.78,hx-r*.40,hy-r*1.04);
+  g.quadraticCurveTo(hx+r*.02,hy-r*1.18,hx+r*.44,hy-r*1.00);
+  g.quadraticCurveTo(hx+r*.96,hy-r*.70,hx+r*1.00,hy+r*.02);
+  g.quadraticCurveTo(hx+r*.94,hy+r*.56,hx+r*.66,hy+r*.90);
+  g.lineTo(hx+r*.22,hy+r*1.14);
+  g.lineTo(hx-r*.34,hy+r*.96);
+  g.quadraticCurveTo(hx-r*.90,hy+r*.60,hx-r*1.00,hy+r*.02);
+  g.closePath();
+  g.fillStyle=ARM.base;g.fill();g.strokeStyle=E;g.lineWidth=W1;g.stroke();
+  /* 面腔：上窄下宽的一块深底 */
+  g.beginPath();
+  g.moveTo(hx-r*.62,hy-r*.46);
+  g.quadraticCurveTo(hx+r*.02,hy-r*.60,hx+r*.66,hy-r*.44);
+  g.quadraticCurveTo(hx+r*.60,hy+r*.34,hx+r*.20,hy+r*.86);
+  g.lineTo(hx-r*.32,hy+r*.80);
+  g.quadraticCurveTo(hx-r*.58,hy+r*.24,hx-r*.62,hy-r*.46);
+  g.closePath();
+  g.fillStyle='#232a2e';g.fill();
+  /* 眉檐：一道银片压在复眼上沿 */
+  g.beginPath();
+  g.moveTo(hx-r*.78,hy-r*.50);
+  g.quadraticCurveTo(hx+r*.02,hy-r*.72,hx+r*.82,hy-r*.46);
+  g.quadraticCurveTo(hx+r*.02,hy-r*.56,hx-r*.78,hy-r*.50);
+  g.closePath();
+  g.fillStyle=ARM.hi;g.fill();g.strokeStyle=E;g.lineWidth=Math.max(.4,u*.0034);g.stroke();
+  /* 复眼：两枚黄绿大眼，内角略低 */
+  for(const s of[-1,1]){
+    const ex=hx+r*.14+s*r*.34,ey=hy-r*.06;
+    g.save();g.translate(ex,ey);g.rotate(s*.20);
+    const eg=g.createRadialGradient(0,0,0,0,0,r*.34);
+    eg.addColorStop(0,'rgba(228,249,94,.42)');
+    eg.addColorStop(.55,'rgba(201,239,77,.16)');
+    eg.addColorStop(1,'rgba(201,239,77,0)');
+    g.fillStyle=eg;g.beginPath();g.ellipse(0,0,r*.34,r*.28,0,0,TAU);g.fill();
+    g.beginPath();g.ellipse(0,0,r*.270,r*.140,0,0,TAU);
+    g.fillStyle=ARM.eye;g.fill();
+    g.strokeStyle='rgba(36,44,26,.80)';g.lineWidth=Math.max(.35,u*.0028);g.stroke();
+    g.beginPath();g.ellipse(r*.02,-r*.02,r*.090,r*.044,0,0,TAU);
+    g.fillStyle='rgba(255,255,214,.75)';g.fill();
+    g.restore();
+  }
+  /* 面中一道绿缝，从眉心走到颏下 */
+  seam(hx+r*.06,hy-r*.30,hx+r*.02,hy+r*.62,r*.032);
+  /* 颊板：两侧各有银片收口 */
+  poly([[hx-r*.98,hy-r*.14],[hx-r*.66,hy-r*.32],[hx-r*.46,hy+r*.60],
+        [hx-r*.70,hy+r*.86],[hx-r*.94,hy+r*.34]],ARM.base);
+  /* 盔上：中间一柄长锋、两侧各挑一尖、颌下再挑两尖 */
+  spike(hx-r*.02,hy-r*1.00,hx-r*.30,hy-r*2.24,r*.24,ARM.hi);
+  g.strokeStyle='rgba(112,124,132,.44)';g.lineWidth=Math.max(.35,u*.0032);
+  g.beginPath();g.moveTo(hx-r*.05,hy-r*1.06);g.lineTo(hx-r*.26,hy-r*2.04);g.stroke();
+  for(const s of[-1,1])spike(hx+s*r*.56,hy-r*.54,hx+s*r*1.50,hy-r*1.62,r*.20,ARM.base);
+  for(const s of[-1,1])spike(hx+s*r*.72,hy+r*.72,hx+s*r*1.04,hy+r*1.14,r*.13,ARM.mid);
+  g.restore();
+}
 function drawStick(g,who,pose,opt){
   const a=anchor(who),u=geo.unit(),dir=a.dir,t=vnow();
   const col=opt.color,acc=opt.accent;
@@ -6026,6 +6293,9 @@ function drawStick(g,who,pose,opt){
   const shoulderW=u*.070*(1+Math.abs(pose.spine)*.55),hipW=u*.052;
   const upper=u*.180,fore=u*.170;
   const lw=u*.058;
+  /* 终极装甲：这一合穿在身上的银甲。着了甲就不再叠装束，免得斗笠广袖从甲缝里穿出来 */
+  const armA=(opt&&opt.noArmor)?0:armorAlpha(who);
+  const has=(w,k)=>armA>.01?false:hasReal(w,k);
 
   g.save();
   /* 站在舱里：脚下的位置比甲板线略高，脚掌才落在舷板背后的舱面上 */
@@ -6448,7 +6718,7 @@ function drawStick(g,who,pose,opt){
       g.beginPath();g.ellipse(ex,ey,headR*.095,headR*.030,0,0,TAU);g.fill();
     }
     g.restore();
-  }else{
+  }else if(!armA){
   g.save();
   g.strokeStyle=acc;g.lineWidth=u*.022;g.lineCap='round';
   g.beginPath();
@@ -6576,6 +6846,8 @@ function drawStick(g,who,pose,opt){
     drawShuriken(g,0,-u*.070,u*.088,vnow()*.004,.98);
     g.restore();
   }
+  /* 甲扣在最上一层 */
+  if(armA>.01)drawUltArmor(g,who,pose,u,J,armA);
   g.restore();
 }
 /* 四尖手里剑：银身、薄墨缘、中孔 */
@@ -12485,8 +12757,8 @@ function fxKickHit(x,y,kind){
 // #region 战斗循环
 /* ---------------- 战斗循环 ---------------- */
 const F={
-  me:{anim:'idle',t0:0,dur:1,trail:[],burst:0,flash:0,hidden:false,hideT:0},
-  ai:{anim:'idle',t0:0,dur:1,trail:[],burst:0,flash:0,hidden:false,hideT:0}
+  me:{anim:'idle',t0:0,dur:1,trail:[],burst:0,flash:0,hidden:false,hideT:0,armorT:0,armorLife:0},
+  ai:{anim:'idle',t0:0,dur:1,trail:[],burst:0,flash:0,hidden:false,hideT:0,armorT:0,armorLife:0}
 };
 /* 姿态相位换算：给了 warp/relP 就表示「relP 那一帧必须在 warp 处收完」，
    之前按比例走，之后定格在 .94（收势）等弹丸命中 */
@@ -15804,6 +16076,7 @@ function startRound(){
   if(SINK.on){SINK.on=false;SINK.sp=0;SINK.crk=0;SINK.up=0;F.me.hidden=false;F.ai.hidden=false;}
   else{F.me.hidden=false;F.ai.hidden=false;}
   F.me.hideT=0;F.ai.hideT=0;
+  armorOffAll();
   /* 金身只护它被请出来的那一回合：新回合一律卸下，免得下一局同一回合号凭空又镀一层 */
   GOLDBODY.me=0;GOLDBODY.ai=0;
   mvReset();hideTags();worldRound(G.round);renderAlmanac();
@@ -16127,7 +16400,7 @@ function boostPick(){
 async function resolveRound(){
   /* 三足鼎立是三方结算，自成一套：走 triResolve，不在这条双人对撞的路上分枝 */
   if(MODE==='tri')return triResolve();
-  G.phase='resolve';SFX.lock();
+  G.phase='resolve';SFX.lock();armorOffAll();
   if(TUT.on)$('#tutPanel').classList.remove('on');
   cdEl.classList.add('off');setPhase('定 招');
   {const _c=cdEl.parentNode;if(_c)_c.classList.add('off');}
@@ -16246,6 +16519,8 @@ async function resolveRound(){
   if(a==='ft'){playAnim('me',ftAnim(fMe.ft),950);holds.me=holdPortal('me',fMe.ft);}
   if(b==='ft'){playAnim('ai',ftAnim(fAi.ft),950);holds.ai=holdPortal('ai',fAi.ft);}
   /* 终极防御 / 终极装甲：同一枚盾叠两层；终极反弹：两道不同的门 */
+  if(a==='fy3')armorOn('me');
+  if(b==='fy3')armorOn('ai');
   if(a==='fy2'||a==='fy3'){playAnim('me',defAnim(fMe[a]),900);holds.me=holdTwinShield('me',fMe[a]);try{fxShieldVar('me',a);}catch(e){}}
   if(b==='fy2'||b==='fy3'){playAnim('ai',defAnim(fAi[b]),900);holds.ai=holdTwinShield('ai',fAi[b]);try{fxShieldVar('ai',b);}catch(e){}}
   if(a==='ft1'){playAnim('me',ftAnim(fMe.ft1),950);holds.me=holdPortal('me',fMe.ft1);try{fxPortalVar('me','ft1');}catch(e){}}
@@ -17366,6 +17641,7 @@ async function resolveRound(){
     return;
   }
   tagAi.classList.remove('on','sealed');tagMe.classList.remove('on','sealed');
+  armorOffAll();          /* 甲只穿这一合 */
   if(TUT.on){
     TUT.step++;
     if(TUT.step>=TUT.steps.length){await w(140);tutFinish();return;}
@@ -18891,6 +19167,7 @@ async function boardPush(){
 window.addEventListener('online',()=>{boardFlush();});
 function endGame(res){
   $('#pauseBtn').classList.add('off');
+  armorOffAll();
   /* 只有排位才记账：连胜、场次、云柜排行、当场战绩一律不接娱乐局 */
   const ranked=IS_RANK();
   if(ranked){if(res==='win')G.score.w++;else G.score.l++;}
