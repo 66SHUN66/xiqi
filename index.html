@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.10.5</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.10.6</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>启动页第一条小贴士换成一句：<b>请你再等、再等、再等一下下！</b></li>
+      </ul>
+      <div class="logrow"><b>v2.10.5</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>娱乐择局「终极战争」卡上那句局制改成一句：<b>三大技能树，超多全新技能等你来解锁！</b></li>
       </ul>
@@ -2767,7 +2771,7 @@ function applyKeyScale(id){
 }
 /* 启动页小贴士：20 条，5 秒一换 */
 const TIPS=[
-  '吸气不耗气，是全局唯一的气源——其余七招全吃气。',
+  '请你再等、再等、再等一下下！',
   '时限逐回合收紧：首回合 2 秒，每回合少 0.1 秒，1.5 秒封底；不按就默认吸气。',
   '普攻１气打１格，命中即死：最便宜，也最好挡。',
   '防御不耗气，刚好削掉１格普攻。',
@@ -3830,7 +3834,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.10.5';
+const VERSION='2.10.6';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
