@@ -1569,7 +1569,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.13</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.14</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>必杀技</b>整段重做。起手先腾身<b>飞到画面正中</b>；身后天幕上摆一只压扁的<b>天盘</b>——一层极淡的底、一道墨环、二十四道刻度随盘慢转，日与月一前一后各在盘的一端，绕盘连转一轮半，读作「时间被拽过去几轮」。</li>
+        <li>接着抬手从自己头顶抽出那柄<b>赛罗头标</b>：一条会拐弯的窄月牙，柄端切平、中段略沉、刃尖向上勾起；通身镜面渐变，刃背一整条<b>黑斜切</b>、背上两枚长方板，脊上一道纯白高光。刃的方向按「手 → 对手胸口」这条实线现算，甲式压着肩颈落下、乙式从腰下撩上去，刃尖一定落在人身上，不会朝空地劈；握着它的那位换成对手，角度也自动翻到另一边。</li>
+        <li>刃光过处<b>人断成两半</b>：先按当下这一帧的姿态烘一张剪影，沿切线裁成两份，各滑开、翻一点、坠下、化墨，断口再落几滴墨。<b>甲式</b>日轮先起（自上劈下），<b>乙式</b>月轮先起（自下撩上），两式交替出；刃光的角度跟着刃口实线走，断口与刀锋对得上。</li>
+        <li>节拍收到一记必杀的量（腾身 240 / 天盘 1500 / 抽刃 240 / 扑 170 / 落刀 260），终结回合被压到 0.24 倍速时也不至于演成十秒；天幕走独立一层，招式一收即清，下一合不留残影。判定、气耗、结算、AI、时长与键位一行未动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.13</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>终极装甲</b>挡下一刀之后反手补的那一格，换成一记<b>金属流体</b>：甲上的银先在手前聚成一小汪（八粒银珠往拳心收），再整条<b>抽出去</b>——起端从甲里抽细、越往前越沉，通身镜面渐变（顶上一道白、三分之一处一道暗谷、靠下再反一层亮、末了压暗边），贴脊一道纯白高光，外加几道液面暗带与挂在身下的银珠。</li>
         <li><b>甲式</b>：一杆液枪直刺过去，枪尖收成针，砸点摊成一枚银饼、迸两圈环、九粒银珠顺着刺的方向泼出去，随后整条往回抽干。<b>乙式</b>：液身先翻上去、再从头顶砸下，顶端坠一大团水银当锤头，银珠往上炸开。</li>
@@ -3098,7 +3105,7 @@ const ULT_NODE={
   an: {name:'安',from:0,v:1,u:'次',tip:'2 气 · 免这一记，并永封对面一手'},
   lk: {name:'锁',v:'解',u:'',tip:'0 气 · 拎到半空，被封的招全解回来'},
   hg1:{name:'轰',from:1,v:2,u:'格',tip:'2 气 · 两格伤害，神龙天降'},
-  hg2:{name:'必 杀 技',from:2,v:3,u:'格',tip:'4 气 · 神龙吐焰 / 吐冰，三格伤害'},
+  hg2:{name:'必 杀 技',from:2,v:3,u:'格',tip:'4 气 · 日月轮转，一道头标斩成两半'},
   hp: {name:'横 劈',v:1,u:'格',tip:'2 气 · 穿安，且不可被封'},
   hp2:{name:'开 天 辟 地',v:1,u:'格',tip:'2 气 · 1 格 · 斧自天降，穿安破反弹；盾挡得住，盾不碎'}
 };
@@ -4701,7 +4708,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.13';
+const VERSION='2.12.14';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -5316,7 +5323,7 @@ function rollSeg(){
   if(el)el.innerHTML=SEG.name.split('').map(c=>'<span>'+c+'</span>').join('');
 }
 /* ---------------- 败相：按致死招式给死法，一帧之差也认得出来 ---------------- */
-const DK_OF={fire:'burn',ice:'freeze',bullet:'pierce',petal:'pierce',crow:'feather',
+const DK_OF={zero:'cut',fire:'burn',ice:'freeze',bullet:'pierce',petal:'pierce',crow:'feather',
   palm:'pierce',sword:'pierce',shieldthrow:'crush',iaido:'cut',wave:'cut',crescent:'cut',bolt:'zap'};
 const DKCOL={burn:'#241c14',zap:'#2c2116',freeze:'#52768c',feather:'#3c3a36',
   pierce:'#1b1811',punt:'#1b1811',cut:'#1b1811',crush:'#1b1811',gulp:'#1b1811'};
@@ -7356,6 +7363,20 @@ function arcPts(cx,cy,r,a0,a1,n){
 /* ---------------- 特效注册表 ---------------- */
 const FX=[];
 function addFx(kind,dur,draw,low){const e={kind,t0:vnow(),dur:dur*TEMPO,draw,low:!!low};FX.push(e);return e;}
+
+/* ---------------- 天幕特效：只铺在景上、人后 ----------------
+   日月轮转这类要压在人身后的东西，走这一层：绘在景之上、人之下，
+   不进 FX 那三遍（那三遍都压在船舷之后，会盖在人脸上）。 */
+const SKYFX=[];
+function addSkyFx(dur,draw){const e={t0:vnow(),dur:dur*TEMPO,draw};SKYFX.push(e);return e;}
+function drawSkyFx(g,t){
+  for(let i=SKYFX.length-1;i>=0;i--){
+    const e=SKYFX[i],p=(t-e.t0)/e.dur;
+    if(p>=1){SKYFX.splice(i,1);continue;}
+    /* 一记天幕画崩了也不该连累整幅画面 */
+    try{e.draw(g,clamp(p,0,1));}catch(err){}
+  }
+}
 /* 每一方在飞的弹丸/龙，对冲时可就地收住，避免与退场龙重影 */
 const SHOT_FX={me:null,ai:null};
 function endShot(who){const e=SHOT_FX[who];if(e){e.dur=Math.max(0,vnow()-e.t0);SHOT_FX[who]=null;}}
@@ -8569,6 +8590,261 @@ const EDGE=[['M',.33,-1.08],['C',.42,-.98,.48,-.82,.475,-.66],
   }
   g.restore();
 }
+/* ===== 必杀技 · 头标：飞到正中，日月轮转几轮，一刀两断 =====
+   三笔：天幕上一只天盘，日与月一前一后绕它转满三轮（读作「时间被拉过去几轮」）；
+   人抬手从自己头顶抽出那柄弯月形的头标（刃背一整条墨，刃身中段两枚长方槽）；
+   扑上去一刀，刃光过处人断成两半，各自滑开、坠下、化墨。 */
+
+/* 日 / 月：仿景里那颗日月的画法——带笔意的圆、外一圈极淡的光、月面几点桂影 */
+function drawSkyBody(g,x,y,r,day,fade){
+  g.save();
+  const hc=day?'198,92,58':'204,214,226';
+  const a1=(day?0.20:0.17)*fade, a2=(day?0.07:0.06)*fade;
+  const rg=g.createRadialGradient(x,y,0,x,y,r*3.4);
+  rg.addColorStop(0,'rgba('+hc+','+a1.toFixed(3)+')');
+  rg.addColorStop(.45,'rgba('+hc+','+a2.toFixed(3)+')');
+  rg.addColorStop(1,'rgba('+hc+',0)');
+  g.fillStyle=rg;g.beginPath();g.arc(x,y,r*3.4,0,TAU);g.fill();
+  g.globalAlpha=(day?0.50:0.62)*fade;
+  g.fillStyle=day?'rgb(198,88,56)':'rgb(246,243,234)';
+  g.beginPath();
+  for(let i=0;i<=32;i++){
+    const a=i/32*TAU,rr=r*(1+Math.sin(a*3+1.7)*.014+Math.sin(a*7+.4)*.009);
+    const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+    i?g.lineTo(px,py):g.moveTo(px,py);
+  }
+  g.closePath();g.fill();
+  /* 同一路径再描一圈暗边：宣纸底太浅，月亮不描边就整颗化进纸里读不出来 */
+  g.globalAlpha=(day?0.30:0.28)*fade;
+  g.strokeStyle=day?'rgba(120,42,24,1)':'rgba(56,54,50,1)';
+  g.lineWidth=Math.max(1,r*.045);g.stroke();
+  if(!day){
+    g.globalAlpha=.14*fade;g.fillStyle=INK;
+    for(const d of[[-.28,-.18,.30],[.22,.10,.22],[-.05,.34,.16]]){
+      g.beginPath();g.arc(x+r*d[0],y+r*d[1],r*d[2],0,TAU);g.fill();
+    }
+  }
+  g.globalAlpha=(day?0.24:0.22)*fade;
+  g.fillStyle='rgba(250,246,236,1)';
+  g.beginPath();g.ellipse(x,y+r*(day?0.42:0.34),r*1.9,r*.24,0,0,TAU);g.fill();
+  g.restore();
+}
+
+/* 天盘：一道细墨环，环上一圈刻度慢慢转；日月各占半圈交替 */
+function fxZeroSky(lead,rounds,ms){
+  addSkyFx(ms,(g,q)=>{
+    const u=geo.unit(),cx=W*.5,cy=H*.335,rx=u*.98,ry=u*.60;
+    const fade=Math.min(1,q/.08)*Math.min(1,(1-q)/.14);
+    const ang=-Math.PI/2+q*TAU*rounds+(lead?Math.PI:0);
+    const P=(a,f)=>[cx+Math.cos(a)*rx*f,cy+Math.sin(a)*ry*f];
+    g.save();
+    /* 天盘：一层极淡的底、一道墨环、环上两圈刻度，刻度随盘慢转 */
+    g.globalAlpha=.045*fade;g.fillStyle='rgba(96,84,70,1)';
+    g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);g.fill();
+    g.strokeStyle=INK;
+    g.globalAlpha=.26*fade;g.lineWidth=1.6;
+    g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);g.stroke();
+    g.globalAlpha=.10*fade;g.lineWidth=1;
+    g.beginPath();g.ellipse(cx,cy,rx*.93,ry*.93,0,0,TAU);g.stroke();
+    for(let i=0;i<24;i++){
+      const a=i/24*TAU+ang*.18;
+      const p0=P(a,.985),p1=P(a,(i%4)?1.014:1.052);
+      g.globalAlpha=((i%4)?.15:.26)*fade;
+      g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.stroke();
+    }
+    /* 日与月一前一后各在盘子一端，绕满几轮就换几轮 */
+    const ps=P(ang,1),pm=P(ang+Math.PI,1);
+    drawSkyBody(g,ps[0],ps[1],u*.315,true,fade);
+    drawSkyBody(g,pm[0],pm[1],u*.255,false,fade);
+    g.restore();
+  });
+}
+
+/* 头标：一柄弯月形的银刃，刃背一整条墨，刃身中段两枚长方槽，脊上一道纯白高光 */
+function drawZeroBlade(g,cx,cy,u,k,rot,al,dir){
+  const X=v=>u*v;
+  g.save();
+  g.globalAlpha=al;
+  g.translate(cx,cy);g.rotate(rot);g.scale((dir||1)*k,k);
+  const INKC='rgba(18,14,10,.96)';
+  /* 刃身：一条会拐弯的窄月牙——柄端切平、中段略沉、刃尖向上勾起 */
+  const FACE=()=>{
+    g.beginPath();
+    g.moveTo(X(0.000),X(-0.030));
+    g.bezierCurveTo(X(0.140),X(-0.062),X(0.300),X(-0.058),X(0.440),X(-0.026));
+    g.bezierCurveTo(X(0.580),X(0.006),X(0.700),X(0.026),X(0.840),X(0.044));
+    g.bezierCurveTo(X(0.940),X(0.056),X(1.000),X(0.070),X(1.035),X(0.104));
+    g.bezierCurveTo(X(0.960),X(0.096),X(0.880),X(0.086),X(0.780),X(0.072));
+    g.bezierCurveTo(X(0.620),X(0.052),X(0.460),X(0.048),X(0.320),X(0.062));
+    g.bezierCurveTo(X(0.180),X(0.076),X(0.060),X(0.078),X(0.000),X(0.050));
+    g.lineTo(X(-0.014),X(0.020));
+    g.closePath();
+  };
+  FACE();
+  /* 镜面：背脊亮白、中段银灰、靠刃口沉成暗面 */
+  const mg=g.createLinearGradient(X(0),X(-0.062),X(0),X(0.104));
+  mg.addColorStop(0,'rgba(255,255,255,.99)');
+  mg.addColorStop(.26,'rgba(236,239,244,.99)');
+  mg.addColorStop(.52,'rgba(176,181,190,.99)');
+  mg.addColorStop(.74,'rgba(214,218,225,.99)');
+  mg.addColorStop(.88,'rgba(108,111,120,.99)');
+  mg.addColorStop(1,'rgba(60,62,70,.99)');
+  g.fillStyle=mg;g.fill();
+  g.save();FACE();g.clip();
+    /* 刃背一整条黑斜切，中段最厚 */
+    g.beginPath();
+    g.moveTo(X(0.000),X(0.014));
+    g.bezierCurveTo(X(0.180),X(0.034),X(0.340),X(0.034),X(0.500),X(0.026));
+    g.bezierCurveTo(X(0.660),X(0.020),X(0.800),X(0.034),X(0.905),X(0.054));
+    g.lineTo(X(1.035),X(0.104));
+    g.bezierCurveTo(X(0.960),X(0.096),X(0.880),X(0.086),X(0.780),X(0.072));
+    g.bezierCurveTo(X(0.620),X(0.052),X(0.460),X(0.048),X(0.320),X(0.062));
+    g.bezierCurveTo(X(0.180),X(0.076),X(0.060),X(0.078),X(0.000),X(0.050));
+    g.closePath();
+    g.fillStyle='rgba(26,24,30,.95)';g.fill();
+    /* 刃背上两枚长方板 */
+    g.fillStyle='rgba(196,201,210,.95)';
+    g.strokeStyle='rgba(26,24,30,.85)';g.lineWidth=X(0.006);
+    const plate=(x0,y0,pw,ph,a)=>{
+      g.save();g.translate(X(x0),X(y0));g.rotate(a);
+      g.fillRect(0,0,X(pw),X(ph));g.strokeRect(0,0,X(pw),X(ph));
+      g.restore();
+    };
+    plate(0.298,0.018,0.090,0.030,-0.05);
+    plate(0.452,0.012,0.072,0.026,-0.02);
+    /* 背脊一道纯白高光，刃尖一点亮 */
+    g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=X(0.010);g.lineCap='round';
+    g.beginPath();
+    g.moveTo(X(0.050),X(-0.040));
+    g.bezierCurveTo(X(0.200),X(-0.058),X(0.340),X(-0.050),X(0.470),X(-0.022));
+    g.bezierCurveTo(X(0.600),X(0.006),X(0.700),X(0.024),X(0.820),X(0.040));
+    g.stroke();
+    g.globalAlpha=al*.9;g.fillStyle='rgba(255,255,255,1)';
+    g.beginPath();g.arc(X(1.008),X(0.090),X(0.010),0,TAU);g.fill();
+  g.restore();
+  FACE();g.strokeStyle=INKC;g.lineWidth=X(0.011);g.lineJoin='round';g.stroke();
+  g.restore();
+}
+
+/* 握在手里：先自头顶抽出滑进掌心，再绕手一转劈下去，末了淡掉 */
+function fxZeroBlade(who,opt){
+  const uu=geo.unit(),o=opt;
+  addFx('zblade',o.dur,(g,t)=>{
+    const p=poseNow(who),J=skeleton(p,uu);
+    const h1=jointWorld(who,p,J.AR.h),h2=jointWorld(who,p,J.AL.h);
+    const hx=(h1.x+h2.x)*.5,hy=(h1.y+h2.y)*.5;
+    const grab=clamp(t/Math.max(.001,o.grab),0,1),ge=easeOut(grab);
+    const head=jointWorld(who,p,J.head);
+    const gx=head.x+(hx-head.x)*ge, gy=head.y+(hy-head.y)*ge;
+    const m=clamp((t-o.s0)/Math.max(.001,o.s1-o.s0),0,1);
+    const mir=who==='me'?1:-1;
+    /* 角度按世界角算：正面朝右那一侧是 0 附近，另一侧整体翻成 π-θ，否则背手的那位会把刀朝身后捅。
+       给了瞄点就干脆指向对手胸口（刃从手到人身这条线永远是实的，不靠 pose 猜） */
+    const A0=mir>0?o.r0:Math.PI-o.r0;
+    let A1=mir>0?o.r1:Math.PI-o.r1;
+    if(o.aim)A1=Math.atan2(o.aim.y-gy,o.aim.x-gx)+(o.aimBias||0);
+    const rot=A0+(A1-A0)*easeIO(m);
+    const al=(t<o.fade?1:clamp(1-(t-o.fade)/Math.max(.001,1-o.fade),0,1))*(.30+.70*grab);
+    const kk=(.58+.42*ge)*(o.k||1);
+    /* 挥砍时刃尖拖一道银弧 */
+    if(m>0&&m<1){
+      const R=uu*1.02*(o.k||1);
+      g.save();
+      g.globalCompositeOperation='lighter';
+      g.globalAlpha=.42*Math.sin(Math.PI*m);
+      g.beginPath();
+      for(let i=0;i<=12;i++){const r=A0+(rot-A0)*(i/12);
+        const px=gx+Math.cos(r)*R,py=gy+Math.sin(r)*R;
+        i?g.lineTo(px,py):g.moveTo(px,py);}
+      for(let i=12;i>=0;i--){const r=A0+(rot-A0)*(i/12);
+        g.lineTo(gx+Math.cos(r)*R*.84,gy+Math.sin(r)*R*.84);}
+      g.closePath();
+      g.fillStyle='rgba(226,236,242,1)';g.fill();
+      g.restore();
+    }
+    drawZeroBlade(g,gx,gy,uu,kk,rot,al,mir);
+  });
+}
+
+/* 刃光：一道极细的亮线横过人身，外侧一层淡银晕，一百多毫秒就收 */
+function fxZeroCut(x,y,ang,len){
+  addFx('zcut',280,(g,q)=>{
+    const u=geo.unit(),a=Math.max(0,1-q);
+    const dx=Math.cos(ang)*len*.5,dy=Math.sin(ang)*len*.5;
+    g.save();
+    g.globalCompositeOperation='lighter';
+    g.lineCap='round';
+    g.globalAlpha=a*.30;g.strokeStyle='rgba(214,226,232,1)';
+    g.lineWidth=u*.085*(1-q*.35);
+    g.beginPath();g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy);g.stroke();
+    g.globalAlpha=a*.95;g.strokeStyle='rgba(255,255,255,1)';
+    g.lineWidth=u*.018*(1-q*.45);
+    g.beginPath();g.moveTo(x-dx*.92,y-dy*.92);g.lineTo(x+dx*.92,y+dy*.92);g.stroke();
+    g.restore();
+  });
+}
+
+/* 两半：把人的剪影烘一张图，沿切线裁成两半，各自滑开、翻一点、坠下、化墨 */
+let _splCv=null,_splG=null;
+function fxBodySplit(who,ang,ms){
+  const f=F[who],u=geo.unit(),a=anchor(who),pose=poseNow(who);
+  const pad=u*.10;
+  const x0=Math.max(0,Math.floor(a.x-u*.62-pad)),y0=Math.max(0,Math.floor(a.y-u*.72-pad));
+  const x1=Math.min(Math.ceil(W),Math.ceil(a.x+u*.62+pad)),y1=Math.min(Math.ceil(H),Math.ceil(a.y+u*.72+pad));
+  const w=Math.max(4,x1-x0),h=Math.max(4,y1-y0);
+  let ok=false;
+  if(!_splCv){_splCv=document.createElement('canvas');_splG=_splCv.getContext('2d');}
+  if(_splCv.width<w||_splCv.height<h){
+    _splCv.width=Math.max(_splCv.width,w);_splCv.height=Math.max(_splCv.height,h);
+    _splG=_splCv.getContext('2d');
+  }
+  _splG.setTransform(1,0,0,1,0,0);
+  _splG.clearRect(0,0,w,h);
+  _splG.save();_splG.translate(-x0,-y0);
+  try{drawStick(_splG,who,pose,{color:'rgba(20,17,13,1)',accent:'rgba(20,17,13,1)'});ok=true;}catch(err){}
+  _splG.restore();
+  f.hidden=true;f.trail.length=0;
+  const nx=-Math.sin(ang),ny=Math.cos(ang);
+  /* 落几滴墨：断口往上溅出去的几点 */
+  const drips=[];
+  for(let i=0;i<7;i++)drips.push({t:rnd(-.5,.5),v:rnd(.2,1),r:rnd(.008,.020),ph:rnd(0,6.28)});
+  addFx('zsplit',ms,(g,q)=>{
+    const e1=easeOut(clamp(q*1.45,0,1)),e2=q*q;
+    const spread=u*.30*e1,fall=u*.72*e2,rot=.11*e1;
+    const al=1-Math.max(0,(q-.52)/.48);
+    if(!ok||al<=0)return;
+    const half=sign=>{
+      const tx=nx*sign,ty=ny*sign,L=u*2.4;
+      g.save();
+      g.globalAlpha=al;
+      /* 沿切线只留本侧 */
+      g.beginPath();
+      g.moveTo(a.x-ty*L,a.y+tx*L);
+      g.lineTo(a.x+ty*L,a.y-tx*L);
+      g.lineTo(a.x+ty*L+tx*L,a.y-tx*L+ty*L);
+      g.lineTo(a.x-ty*L+tx*L,a.y+tx*L+ty*L);
+      g.closePath();g.clip();
+      g.translate(a.x,a.y);g.rotate(sign*rot);g.translate(-a.x,-a.y);
+      g.translate(tx*spread,ty*spread+fall);
+      g.drawImage(_splCv,0,0,w,h,x0,y0,w,h);
+      g.restore();
+    };
+    g.save();half(1);half(-1);g.restore();
+    /* 断口墨点 */
+    if(q<.55){
+      g.save();
+      g.globalAlpha=al*.9;g.fillStyle='rgba(20,17,13,.95)';
+      const kk=easeOut(clamp(q*1.6,0,1));
+      for(const d of drips){
+        const px=a.x+nx*d.t*u*.30+Math.cos(d.ph)*u*.02;
+        const py=a.y+ny*d.t*u*.30-d.v*u*.34*kk+u*.72*q*q;
+        g.beginPath();g.arc(px,py,u*d.r*(1-q*.4),0,TAU);g.fill();
+      }
+      g.restore();
+    }
+  });
+}
+
 /* ===== 必杀技：神龙悬空吐息 =====
    龙只探出半身：头悬在人前上方的半空，颈背拱起没入云里，张口朝对手喷出一道息流——
    要么是火（朱红卷着纸白、飞白四散），要么是一片冰锥（墨青锥身、白尖、带霜雾）。
@@ -16213,6 +16489,7 @@ function loop(){
   if(SC==='tri')drawTriStage(ctx,t);     /* 三足：石板广场，四周竹林 */
   else drawScenery(ctx,t,gy);
   if(SC!=='tri')drawLife(ctx,t,0);       /* 广场上没有水，自然没有鱼 */
+  if(SKYFX.length)drawSkyFx(ctx,t);    /* 天幕：日月轮转之类，压在人后面 */
 
   if(!PAUSED&&!EDIT){lifeTick(t);worldTick();}
   if((t|0)%12===0)renderAlmanac();
@@ -16451,7 +16728,7 @@ const TUT_STEPS={
   {pick:'lk',ai:'xi',me:2,aiQ:1,meSys:'spc',aiSys:'spc',meOwn:['fy','xi','sg','an','lk'],aiOwn:['fy','xi','sg'],meBan:['fy'],
    say:'特殊系管的是<b>次数</b>与<b>封禁</b>：闪只是<b>多一次机会</b>，不另立钮；被安封掉的那一手会挂在顶栏朱记上。<br>按 <b>锁</b>（0 气）：人 <b>飞到半空、四肢一张</b>，被封的招<b>当场全解回来</b>。' },
   {pick:'hg2',ai:'fy',me:4,aiQ:1,meSys:'atk',aiSys:'def',meOwn:['fy','xi','sg','hg1','hg2'],aiOwn:['fy','xi','sg'],
-   say:'攻击系一路加重：<b>轰</b>两格，<b>必杀技</b>（4 气）三格。<br>按必杀技：<b>神龙</b>悬在半空，张口<b>喷出一片火</b>、或<b>吐出一串冰锥</b>，砸向对手，三格血一并抹掉——它不咬人。' },
+   say:'攻击系一路加重：<b>轰</b>两格，<b>必杀技</b>（4 气）三格。<br>按必杀技：人先<b>腾身飞到画面正中</b>，身后的<b>日月绕着一只天盘一直轮换几轮</b>，抬手<b>从自己头顶抽出那柄头标</b>，扑上去一刀——<b>刃光过处人断成两半</b>。甲式劈日、乙式撩月，两式交替。' },
   {pick:'hp2',ai:'fy2',me:2,aiQ:1,meSys:'atk',aiSys:'def',meOwn:['fy','xi','sg','hp','hp2'],aiOwn:['fy','xi','sg','fy2'],
    say:'<b>开天辟地</b>（2 气）：一柄<b>巨斧自天而降</b>，落定只带走 <b>1 格</b>。<b>穿安、破反弹</b>——安免不掉，门也吞不下；<b>盾挡得住它</b>，一层盾就把这一格削平，而且<b>盾不会被劈碎</b>，斧面只留一道痕。想碾盾，先按轰。' }
   ],
@@ -16731,7 +17008,7 @@ function resetMatch(){
   G.history=[];
   $('#aiStyle').textContent=FOE_SHADOW()?'江心':'随招';
   lifeReset();
-  FX.length=0;STAINS.length=0;clearMarks();camReset();mvReset();rollAcc();if(FOE_SHADOW())dressAsShadow();rollForms();worldRoll();worldRound(1);renderAlmanac();BULLET.on=false;BULLET.ramp=false;BULLET.ease=.085;BULLET.snap=.10;TSCALE=1;
+  FX.length=0;SKYFX.length=0;STAINS.length=0;clearMarks();camReset();mvReset();rollAcc();if(FOE_SHADOW())dressAsShadow();rollForms();worldRoll();worldRound(1);renderAlmanac();BULLET.on=false;BULLET.ramp=false;BULLET.ease=.085;BULLET.snap=.10;TSCALE=1;
   for(const k in TAG){TAG[k].text='';TAG[k].on=false;TAG[k].sealed=false;}
   F.me.hidden=false;F.ai.hidden=false;F.me.hideT=0;F.ai.hideT=0;
   F.me.trail.length=0;F.ai.trail.length=0;
@@ -17309,7 +17586,7 @@ async function resolveRound(){
     const killFoe=()=>{ if(lethal[foe])slay(foe,look==='fission'?'fission':(LOOKBEAM?'aurora':false),DK_OF[look]||'fall'); };
     const me=anchor(who),fo=anchor(foe),u=geo.unit();
     const plan=planFor(id,who==='me'?b:a,holds[foe],foe);
-    const look=id==='hp2'?'axe':(id==='hg2'?'breath'
+    const look=id==='hp2'?'axe':(id==='hg2'?'zero'
              :(id==='sg'?(form==='掌气'?'palm':(form==='火球'?'fire':(form==='冰锥'?'ice':(form==='墨鸦'?'crow':(form==='花镖'?'petal':'bullet')))))
              :(id==='hp'?(form==='闪电'?'bolt':(form==='月牙'?'crescent':(form==='尚方剑'?'sword':(form==='飞盾'?'shieldthrow':(form==='居合斩'?'iaido':'wave')))))
              :(form==='金光'?'fission':(form==='神龙天降'?'dragon':(form==='鲲'?'fish':(form==='天降踢'?'kick':(form==='暗影分身'?'shadow':'beam'))))))));
@@ -17321,7 +17598,7 @@ async function resolveRound(){
     const anim=id==='hp2'?'cast'
              :(id==='sg'?((look==='bullet'||look==='petal')?'draw':(look==='ice'?'point':(look==='crow'?'sleeve':(look==='palm'?'beam':'throw'))))
              :(id==='hp'?(look==='bolt'?'boltCall':(look==='iaido'?'iai':(look==='shieldthrow'?'throw':(look==='sword'?'hurl':'slash'))))
-             :(look==='dragon'||look==='breath'?'dragonCall':(look==='fish'?'kunsuck':(look==='shadow'?'split'
+             :(look==='zero'||look==='dragon'||look==='breath'?'dragonCall':(look==='fish'?'kunsuck':(look==='shadow'?'split'
                :(look==='kick'?'gather':'beam'))))));
     /* 时序耦合：手势在「脱手相位」恰好收完，随后定格收势，一直撑到弹丸命中之后才松。
        之前这里是写死的 900，而全局节奏 TEMPO 提速后 900 被缩短成 900*TEMPO，
@@ -17456,82 +17733,121 @@ async function resolveRound(){
       home();playAnim(who,'idle',240);
       return;
     }
-    /* ===== 必杀技：神龙悬空，喷焰 / 吐出一片冰锥 —— 不咬人 ===== */
-    if(look==='breath'){
+    /* ===== 必杀技：飞到正中 · 日月轮转几轮 · 头标一刀两断 ===== */
+    if(look==='zero'){
       const foeHold=holds[foe];
       const uu=geo.unit();
-      const isIce=(Math.random()<.5);
-      await w(Math.max(0,POSE_REL*.78));
-      fxSpeedLines(who);camPunch(1.016,7);
+      const vi=fxAlt('hg2');                 /* 甲式 0 / 乙式 1，两式交替出 */
+      const myB=baseAnchor(who),foeB=baseAnchor(foe);
+      const ddir=who==='me'?1:-1;
       const nullified=(plan.stop==='book'&&plan.mode==='null');
       const absorbed=(plan.stop==='portal'&&plan.mode==='absorb');
       const blocked=(plan.stop==='shield'&&plan.mode==='block');
-      let aim;
-      if(nullified)aim={x:foeHold.point.x,y:foeHold.point.y};
-      else if(plan.stop==='dodge')aim=ghostAt[foe]||{x:fo.x,y:fo.y};
-      else if((plan.stop==='shield'||plan.stop==='portal')&&foeHold)aim={x:foeHold.point.x,y:foeHold.point.y};
-      else if(plan.stop==='mid')aim={x:midX,y:midY};
-      else aim={x:fo.x,y:fo.y-uu*.20};            /* 龙首压低后，息口几乎与人头平高，往胸口喷别往天上喷 */
-      fxDragonBreath(who,aim,isIce);
-      SFX.seal();
-      await w(330);
-      SFX.fire();camPunch(1.020,10);boatKick(.55);
-      await w(470);
+      const dashedOff=(plan.stop==='dodge');
+      /* 甲式：日先起、刃自后上方落下（切线陡，两半左右滑开）
+         乙式：月先起、刃从身前低位翻上去（切线平，两半上下分开） */
+      const aimBias=vi?-0.20:0.12;          /* 甲式压着肩颈落下，乙式从腰下撩上去 */
+      const r0=vi?0.95:-2.36, r1=vi?-0.20:0.12;
+      await w(Math.max(0,POSE_REL*.62));
+      /* 一、腾身飞到画面正中 */
+      fxSpeedLines(who);fxDust(myB.x,myB.dir,10);burst(who,340);
+      camPunch(1.014,6);
+      await w(moveTo(who,W*.5-myB.x,-uu*.17,240));
+      playAnim(who,'idle',260);
+      burstAt(anchor(who).x,anchor(who).y+uu*.52,C.pale,1);
+      boatKick(.7);
+      /* 二、身后的日月一直轮换几轮 */
+      fxZeroSky(vi,1.62,1500);
+      tone(196,1.1,'sine',.05,-30);tone(294,1.0,'triangle',.022,40);
+      setTimeout(()=>{tone(392,.9,'sine',.028,-20);},280);
+      setTimeout(()=>{tone(262,.9,'sine',.024,-24);},620);
+      await w(1500);
+      /* 三、抬手从自己头顶抽出那柄头标 */
+      const p0=poseNow(who),hd=jointWorld(who,p0,skeleton(p0,uu).head);
+      burstAt(hd.x,hd.y-uu*.02,C.silverHi,1);
+      SFX.slash();
+      const grabMs=240,dashMs=170,swingMs=260,bladeDur=grabMs+dashMs+swingMs+460;
+      playAnim(who,'draw',grabMs+140);
+      fxZeroBlade(who,{dur:bladeDur,k:.86,grab:grabMs/bladeDur,
+        s0:(grabMs+dashMs)/bladeDur,s1:(grabMs+dashMs+swingMs)/bladeDur,
+        r0:r0,r1:r1,fade:.74,aim:{x:fo.x,y:fo.y-uu*.02},aimBias:aimBias});
+      await w(grabMs);
+      /* 四、扑到对手身前 */
+      /* 扑的距离要按「现在站在正中」算——原先拿开局位置算，会一头扎进对手身上 */
+      const gap=(foeB.x-ddir*uu*.98)-myB.x;
+      fxSpeedLines(who);fxDust(anchor(who).x,ddir,9);
+      await w(moveTo(who,gap,0,dashMs));
+      /* 五、一刀落下 */
+      playAnim(who,'slash',520);
+      await w(swingMs*.86);   /* 等刃转到刃口对着人这一下才落 */
+      const cx0=fo.x,cy0=fo.y-uu*.02;
+      /* 刃光的角度 = 眼下这只手到断口的实线角度（刃指哪、线就切哪） */
+      let cutAng=r1;
+      try{
+        const pS=poseNow(who),JS=skeleton(pS,uu);
+        const ha=jointWorld(who,pS,JS.AR.h),hb=jointWorld(who,pS,JS.AL.h);
+        cutAng=Math.atan2(cy0-(ha.y+hb.y)*.5,cx0-(ha.x+hb.x)*.5)+aimBias;
+      }catch(err){}
+      fxZeroCut(cx0,cy0,cutAng,uu*1.42);
+      burstAt(cx0,cy0,'#e6eef2',2);
+      hitStop(180);camPunch(1.14,18,true);
+      flash(foe,45);SFX.slash();SFX.hit();
+      floatWord(vi?'月 轮 · 一 刀 两 断':'日 轮 · 一 刀 两 断');
+      waterHit(cx0,'water',1.2);deckSplash(cx0,1.15);boatKick(1.15);
+      await w(70);
+      /* 六、这一刀落在什么上 */
       if(nullified){
         if(foeHold)foeHold.set('pulse');
-        burstAt(aim.x,aim.y,C.gold,2);
-        camPunch(1.014,7);hitStop(85);SFX.guard();
+        burstAt(cx0,cy0,C.gold,2);
+        camPunch(1.014,7);hitStop(80);SFX.guard();
         floatWord('安 · 免');
-        await w(320);playAnim(who,'idle',240);return;
+        await w(300);playAnim(who,'idle',240);return;
       }
       if(plan.stop==='mid'&&plan.draw){
-        burstAt(aim.x,aim.y,C.gold,2);fxImpact(aim.x,aim.y,2);
+        burstAt(midX,midY,C.gold,2);fxImpact(midX,midY,2);
         camPunch(1.024,12);hitStop(100);SFX.guard();
-        sayClash('双 息 相 抵');
-        await w(340);playAnim(who,'idle',240);return;
+        sayClash('双 刃 相 抵');
+        await w(300);playAnim(who,'idle',240);return;
       }
-      if(plan.stop==='dodge'){
-        fxGhostBreak(aim.x,aim.y,foe);fxSpeedLines(foe);
+      if(dashedOff){
+        fxGhostBreak(cx0,cy0,foe);fxSpeedLines(foe);
         floatWord((foe==='me'?'你':'AI')+' 闪 避');
         camPunch(1.014,7);hitStop(80);
-        await w(340);playAnim(who,'idle',240);return;
+        await w(300);playAnim(who,'idle',240);return;
       }
       if(foeHold){
-        /* 门：整道息流被吞进去，原样送回 */
         if(absorbed){
           foeHold.set('swallow');
           burstAt(foeHold.point.x,foeHold.point.y,C.gold,2);
           camPunch(1.02,10);hitStop(110);SFX.guard();
           floatWord('必 杀 · 被 返 回');
-          await w(280);playAnim(who,'idle',240);return;
+          await w(260);playAnim(who,'idle',240);return;
         }
-        /* 盾挡得住：这一记被盾面吃掉，盾只留一道痕 */
         if(blocked){
           burstAt(foeHold.point.x,foeHold.point.y,C.gold,1);
           fxImpact(foeHold.point.x,foeHold.point.y,1);
           foeHold.set('crack');
           camPunch(1.02,10);hitStop(95);SFX.guard();boatKick(.7);
           floatWord((foe==='me'?'你':'AI')+' 挡住了');
-          await w(260);playAnim(who,'idle',240);return;
+          await w(240);playAnim(who,'idle',240);return;
         }
-        /* 挡不住：先裂再碎，息流才落到人身上 */
+        /* 挡不住：盾先裂再碎，刃才落到人身上 */
         foeHold.set('crack');
         burstAt(foeHold.point.x,foeHold.point.y,C.gold,1);
         camPunch(1.016,7);hitStop(70);SFX.guard();
-        await w(110);
+        await w(100);
         foeHold.set('shatter');
         burstAt(foeHold.point.x,foeHold.point.y,C.gold,2);
         camPunch(1.022,12);hitStop(95);SFX.guard();
-        await w(130);
+        await w(120);
       }
-      burstAt(aim.x,aim.y,isIce?'#9fc6d6':'#d4623a',2);
-      fxImpact(aim.x,aim.y,2,isIce?'freeze':'burn');
-      flash(foe,110);hitStop(185);camPunch(1.10,16);
-      addStain(aim.x,2);
-      waterHit(aim.x,'water',1.3);deckSplash(aim.x,1.2);boatKick(1.05);
-      floatWord(isIce?'神 龙 吐 冰':'神 龙 吐 焰');
-      if(lethal[foe])slay(foe,false,isIce?'freeze':'burn');
-      await w(470);
+      if(lethal[foe]){
+        fxBodySplit(foe,cutAng,780);      /* 先按当下这一帧的姿态取样，再断 */
+        slay(foe,'split','cut');
+      }else{
+        fxImpact(cx0,cy0,2,'cut');flash(foe,140);addMark(cx0,cy0,'cut');
+      }
+      await w(480);
       playAnim(who,'idle',240);
       return;
     }
