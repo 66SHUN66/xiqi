@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.21</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.22</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>三足鼎立</b>教程里「两人一起冲你来」那张卡缩成一句：如果<b>两个人都是冲你来的</b>，那么你只能用 <b>大防</b> 了，<b>大防消耗一口气</b>，可以<b>抵挡两格伤害</b>！规则一行没动，只换了这段话。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.21</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>三足鼎立</b>教程首卡改成两句：你将面对<b>两个大人物</b>，在场的每个人<b>初始1格血</b>、<b>0口气</b>；注意敌人头上的<b>红色信标</b>，可以<b>左右倾斜手机</b>更换，或按<b>左右下角的箭头</b>切换攻击目标。规则一行没动，只换了这段话。</li>
       </ul>
@@ -4743,7 +4747,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.21';
+const VERSION='2.12.22';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16771,7 +16775,7 @@ const TUT_STEPS={
   {pick:'sg',ai:'xi',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
    say:'你将面对<b>两个大人物</b>，在场的每个人<b>初始1格血</b>，<b>0口气</b>。注意敌人头上的<b>红色信标</b>，你可以<b>左右倾斜手机</b>更换，或按<b>左右下角的箭头</b>切换攻击目标。'},
   {pick:'df',ai:'sg',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'pl',
-   say:'两位暗影这一合<b>一起冲你来</b>：各打 1 格，<b>合计 2 格</b>。<br>挨打不是一记一记判，而是<b>按两人打过来的总和</b>一次算。<br>按 <b>大防</b>（1 气）：这一合<b>挡掉 2 格</b>，两记普攻正好被抹平。防御不耗气，但只挡 1 格。'},
+   say:'如果<b>两个人都是冲你来的</b>，那么你只能用 <b>大防</b> 了，<b>大防消耗一口气</b>，可以<b>抵挡两格伤害</b>！'},
   {pick:'sd',ai:'fy',meAi:'fy',me:2,aiQ:2,tgt:'me',f1t:'xi',f2t:'xi',
    say:'气不够两头顾的时候，用专属技 <b>双刀</b>（2 气）：两把<b>小李飞刀</b>同时掷出，<b>另外两人各掉 1 格</b>——不想想这一记落在谁身上，就掷两把。<br>双刀也怕安、怕闪，能被反弹。'},
   {pick:'sg',ai:'xi',meAi:'sg',me:2,aiQ:2,tgt:'me',f1t:'pl',f2t:'me',
