@@ -1562,7 +1562,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.8.1</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.8.2</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>终极战争的键位改<b>固定四槽</b>：基础三招（防御 / 吸气 / 普攻）站着不动，每满三合养出来的那一枚不再往弧上挤，而是按<b>第几个养出来</b>依次落进<b>键位 1~4</b>——一左一右、上下错开。全程至多 <b>3 + 4 = 7</b> 枚，四枚养满也不再糊成一团。</li>
+      </ul>
+      <div class="logrow"><b>v2.8.1</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>键位摆位的标签栏从两枚扩到<b>五枚</b>：<b>排位模式 / 五气对决 / 无限战争 / 三足鼎立 / 终极战争</b>，每一局各存<b>一套</b>自己的键位，互不顶掉——五气从前跟排位共用一手位子，如今单开一套。旧版存下的手位照旧认作排位那一套，其余从头摆。</li>
       </ul>
@@ -2567,16 +2571,13 @@ const CLUSTER_TRI = {
 };
 const modelCluster=()=>{const p=previewModel();
   return p==='ult'?ultCluster():(p==='inf'?CLUSTER_INF:(p==='tri'?CLUSTER_TRI:CLUSTER));};
-/* 终极战争怎么排手：左手一律是「守」的一侧（防御 主 · 盾线 反弹线 往外排），
-   右手是「攻」的一侧（吸气 主 · 出手的几枚沿弧排）。守的往上养、攻的往上养，
-   键就一层层往外长，起手三枚时仍是两手各一枚主键加一枚小键，与常局顺手。 */
+/* 终极战争怎么排手：基础三招（防御 / 吸气 / 普攻）照常局站着不动；
+   养上去的那几枚不跟弧走，一律落进四个固定键位——第几个养出来就进第几个位子，
+   位子只在落上去时定，往后仍旧在原处。至多 3 + 4 = 7 枚，左右两对各两枚，绝不挤在一角。 */
+const ULT_SLOT=[{x:.085,y:.492},{x:.921,y:.352},{x:.178,y:.385},{x:.826,y:.242}];
 function ultCluster(){
-  const own=ultOwned(G.me);
-  const has=id=>own.indexOf(id)>=0;
   const left={main:'fy',cy:.64,center:-112,dir:1,subs:[]};
-  const right={main:'xi',cy:.64,center:248,dir:-1,subs:[]};
-  for(const id of ['fy2','fy3','ft1','ft2','sh','an','lk'])if(has(id))left.subs.push(id);
-  for(const id of ['sg','hg1','hg2','hp','hp2'])if(has(id))right.subs.push(id);
+  const right={main:'xi',cy:.64,center:248,dir:-1,subs:['sg']};
   return {left,right};
 }
 const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
@@ -3731,7 +3732,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.8.1';
+const VERSION='2.8.2';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3823,6 +3824,15 @@ function layoutFans(){
     for(const o of items){
       const a=o.ang*Math.PI/180;
       putKey(o.id,mx+Math.cos(a)*o.d,my+Math.sin(a)*o.d,r);
+    }
+  }
+  /* 终极战争：养出来的几枚按「第几个养出来」落进键位 1~4，不进弧 */
+  if(previewModel()==='ult'){
+    const own=ultOwned(G&&G.me),ext=own.filter(id=>ULT_BASE.indexOf(id)<0);
+    for(let i=0;i<ext.length;i++){
+      const at=i<ULT_SLOT.length?i:ULT_SLOT.length-1;
+      const over=i>=ULT_SLOT.length?(i-ULT_SLOT.length+1):0;
+      putKey(ext[i],(ULT_SLOT[at].x+over*.02)*r.width,(ULT_SLOT[at].y+over*.09)*r.height,r);
     }
   }
 }
