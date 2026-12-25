@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.10.3</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.10.4</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>娱乐择局「三足鼎立」卡上那句局制改成三句：<b>三个人同台对局！专有技能————双刀，带你飞！还支持陀螺仪定位目标哦！</b></li>
+      </ul>
+      <div class="logrow"><b>v2.10.3</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>娱乐择局「无限乱斗」卡上那句局制改成四句：<b>无限气！十格血！三局一次强化！集齐神珠直接 KO 对手！</b></li>
       </ul>
@@ -2179,7 +2183,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
           <div class="funArt"><canvas id="artTri"></canvas></div>
           <div class="funSide">
           <div class="funName">三 足 鼎 立</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">三人<b>同合出手</b>、各 <b>一格血</b>；你只打<b>被朱环标中</b>的那位，<b>转手机</b>换靶。八招之外另有 <b>双刀</b>／<b>大防</b>，倒下还能观战。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">三个人<b>同台对局</b>！专有技能<b>————双刀</b>，带你飞！还支持<b>陀螺仪</b>定位目标哦！</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funTri">开 战</button>
             <button class="funGo" id="tutTri">新 手 教 程</button>
@@ -3822,7 +3826,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.10.3';
+const VERSION='2.10.4';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
