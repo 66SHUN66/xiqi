@@ -1581,7 +1581,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.42</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.43</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>开天辟地 · 巨斧照实物重铸</b>：柄一路通到头顶，柄上六道箍、一段蓝晶、一圈朱红，柄尾一朵火；头上左右各一片月牙火焰刃，刃口在外弧、弧背挑三簇火舌，刃里嵌银衬板与蓝晶；正中一圈火环托一颗蓝核。全形压墨线、刃内缘压暗、刃口一线亮，落在宣纸上不像塑料玩具。</li>
+        <li><b>落斧更重</b>：起手抡得更高，前半悬一悬，末了整柄斧一口气砸下去；下坠时带两道墨影，落定后刃口嵌在伤口里抖两下，顿帧与镜头撞感都加了一档。</li>
+        <li><b>落点炸开</b>：白爆硬芯先白透一下，八道毫光扎出画面，三圈冲击环贴着地皮外扩，九条裂纹自落点窜出去，银屑火舌墨渣四散，余烬上浮，最后两道白色斧痕交叉劈开。砸在盾面上则只给一小号火花。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.42</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>三足鼎立 · 自己出的每一招都照形画</b>：镜头是第一人称，人不出画，招却按<b>排位那张侧面图</b>里的形一个个重画——防御、吸气、普攻、反弹、横劈、安、闪七家共三十六个形，各有各的相，不再一律套铁盘盾、螺旋、朱环那几套通用形。</li>
         <li><b>防御六形</b>：<b>土盾</b>一面夯土墙、<b>水盾</b>一壁漾着水光的盾、<b>火墙</b>一排火舌自地缝窜起、<b>风障</b>一道竖风丝的气墙、<b>金钟罩</b>一口铜钟自天扣下、<b>盾</b>一面圆盾自下沿升起。</li>
@@ -4853,7 +4859,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.42';
+const VERSION='2.12.43';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -8620,112 +8626,316 @@ function fxBallPuff(who){
   });
 }
 /* 旧法：两道不同的门——前排正对来招，后排退到身后半步（ft1 仍走这套，ft2 已改球） */
-/* 开天辟地的那柄巨斧：形取战斧实物——柄长、头上垒一块方正锤面、刃口沿头的一侧从上到下甩一弯，
-   色走水墨：柄焦墨、铁面墨色渐变、刃口一线纸白断成飞白、柄上只留一点朱红。落下来越落越快 */
+/* 开天辟地的巨斧：形照实物——柄一路通到头顶，柄上六道箍、一段蓝晶、一圈朱红，柄尾一朵火；
+   头上左右各一片月牙火焰刃，刃口在外弧、弧背挑三簇火舌，刃里嵌银衬板与蓝晶；正中一圈火环托一颗蓝核。
+   墨线压边、刃内缘压暗、刃口一线亮，才在宣纸上立得住，不至于像塑料玩具。 */
 function drawGreatAxe(g,cx,cy,u,k,rot,al,dir,plain){
-const HEAD=[['M',-.22,-.66],['L',-.24,-1.18],['L',.20,-1.14],['L',.33,-1.08],
-  ['C',.42,-.98,.48,-.82,.475,-.66],
-  ['C',.47,-.50,.46,-.40,.42,-.33],
-  ['L',.30,-.36],
-  ['C',.18,-.40,.06,-.47,.00,-.54],
-  ['L',-.22,-.66],['Z']];
-const EDGE=[['M',.33,-1.08],['C',.42,-.98,.48,-.82,.475,-.66],
-  ['C',.47,-.50,.46,-.40,.42,-.33],
-  ['L',.30,-.36]];
   const X=v=>u*v;
   g.save();g.globalAlpha=al;g.translate(cx,cy);g.rotate(rot);g.scale((dir||1)*k,k);
-  const INK='rgba(18,14,10,.97)';
-  const build=cmds=>{
+  const INK='rgba(22,17,12,.95)';
+  const poly=(pts)=>{g.beginPath();for(let i=0;i<pts.length;i++){const p=pts[i];if(i===0)g.moveTo(X(p[0]),X(p[1]));else g.lineTo(X(p[0]),X(p[1]));}g.closePath();};
+  const curve=(pts)=>{ /* 折线 + 圆角 */
     g.beginPath();
-    for(const c of cmds){
-      if(c[0]==='M')g.moveTo(X(c[1]),X(c[2]));
-      else if(c[0]==='L')g.lineTo(X(c[1]),X(c[2]));
-      else if(c[0]==='C')g.bezierCurveTo(X(c[1]),X(c[2]),X(c[3]),X(c[4]),X(c[5]),X(c[6]));
-      else g.closePath();
+    g.moveTo(X(pts[0][0]),X(pts[0][1]));
+    for(let i=1;i<pts.length;i++){
+      const b=pts[i],c=pts[(i+1)%pts.length];
+      const mx=(b[0]+c[0])/2,my=(b[1]+c[1])/2;
+      g.quadraticCurveTo(X(b[0]),X(b[1]),X(mx),X(my));
     }
+    g.closePath();
   };
-  const head=()=>build(HEAD), edge=()=>build(EDGE);
 
-  const halo=g.createRadialGradient(X(.14),X(-.80),X(.06),X(.14),X(-.80),X(.94));
-  halo.addColorStop(0,'rgba(46,38,30,.10)');halo.addColorStop(.55,'rgba(46,38,30,.04)');halo.addColorStop(1,'rgba(46,38,30,0)');
-  g.fillStyle=halo;g.beginPath();g.ellipse(X(.14),X(-.80),X(.80),X(.80),0,0,Math.PI*2);g.fill();
+  /* 光晕 */
+  const halo=g.createRadialGradient(X(0),X(-.92),X(.10),X(0),X(-.92),X(1.10));
+  halo.addColorStop(0,'rgba(226,86,28,.13)');
+  halo.addColorStop(.55,'rgba(226,86,28,.05)');
+  halo.addColorStop(1,'rgba(226,86,28,0)');
+  g.fillStyle=halo;g.beginPath();g.arc(X(0),X(-.92),X(1.05),0,TAU);g.fill();
 
-  /* 柄 */
-  g.lineCap='round';g.lineJoin='round';
-  g.strokeStyle='rgba(58,48,36,.14)';g.lineWidth=X(.114);
-  g.beginPath();g.moveTo(X(.020),X(-1.50));g.quadraticCurveTo(X(.046),X(-.80),X(.000),X(.58));g.stroke();
-  g.strokeStyle=INK;g.lineWidth=X(.056);
-  g.beginPath();g.moveTo(X(-.004),X(-1.52));g.quadraticCurveTo(X(.018),X(-.80),X(-.022),X(.58));g.stroke();
-  g.strokeStyle='rgba(248,242,228,.13)';g.lineWidth=X(.010);
-  g.beginPath();g.moveTo(X(-.014),X(-1.24));g.quadraticCurveTo(X(.004),X(-.80),X(-.028),X(.36));g.stroke();
-  g.strokeStyle='rgba(28,22,16,.68)';g.lineWidth=X(.016);
-  g.beginPath();g.moveTo(X(-.008),X(-1.42));g.lineTo(X(-.076),X(-1.62));g.stroke();
-  g.beginPath();g.moveTo(X(.008),X(-1.44));g.lineTo(X(.074),X(-1.58));g.stroke();
-
-  head();
+  /* ---- 柄 ---- */
+  const haft=[[-.058,.575],[.058,.575],[.046,-.60],[-.046,-.60]];
+  curve(haft);
   if(plain){g.fillStyle='rgba(120,114,104,.95)';}
   else{
-    const mg=g.createLinearGradient(X(-.24),X(-1.0),X(.48),X(-.62));
-    mg.addColorStop(0,'rgba(132,124,110,.99)');
-    mg.addColorStop(.45,'rgba(178,171,156,.99)');
-    mg.addColorStop(1,'rgba(222,216,202,.99)');
-    g.fillStyle=mg;
+    const hg=g.createLinearGradient(X(-.05),0,X(.05),0);
+    hg.addColorStop(0,'#6f757f');hg.addColorStop(.30,'#d5dae2');
+    hg.addColorStop(.55,'#f2f5f9');hg.addColorStop(1,'#8b919b');
+    g.fillStyle=hg;
   }
   g.fill();
   if(!plain){
-    g.save();head();g.clip();
-      /* 背这一竖条压暗（厚度） */
-      g.fillStyle='rgba(42,36,28,.30)';
-      g.beginPath();g.moveTo(X(-.30),X(-1.30));g.lineTo(X(-.04),X(-1.30));g.lineTo(X(.00),X(-.20));g.lineTo(X(-.30),X(-.20));g.fill();
-      /* 锤面顶上一块亮面 */
-      g.fillStyle='rgba(254,251,243,.74)';
-      g.beginPath();g.moveTo(X(-.24),X(-1.18));g.lineTo(X(.20),X(-1.14));g.lineTo(X(.21),X(-1.06));g.lineTo(X(-.24),X(-1.10));g.closePath();g.fill();
-      /* 刃口斜面：沿刃口内插一条亮带 */
-      g.beginPath();
-      g.moveTo(X(.33),X(-1.07));g.bezierCurveTo(X(.40),X(-.98),X(.44),X(-.83),X(.435),X(-.67));
-      g.bezierCurveTo(X(.43),X(-.52),X(.40),X(-.43),X(.34),X(-.37));
-      g.bezierCurveTo(X(.38),X(-.46),X(.39),X(-.55),X(.39),X(-.66));
-      g.bezierCurveTo(X(.39),X(-.81),X(.35),X(-.95),X(.28),X(-1.03));
-      g.closePath();g.fillStyle='rgba(255,253,246,.38)';g.fill();
-      /* 干笔 */
-      g.strokeStyle='rgba(255,252,242,.22)';g.lineWidth=X(.008);
-      g.beginPath();g.moveTo(X(.10),X(-1.02));g.lineTo(X(.08),X(-.50));g.stroke();
-      g.beginPath();g.moveTo(X(.24),X(-.98));g.lineTo(X(.22),X(-.48));g.stroke();
-      g.strokeStyle='rgba(28,22,16,.16)';g.lineWidth=X(.010);
-      g.beginPath();g.moveTo(X(-.02),X(-1.00));g.lineTo(X(-.04),X(-.60));g.stroke();
-    g.restore();
-    /* 锤面下沿那道折痕 */
-    g.strokeStyle='rgba(22,17,12,.70)';g.lineWidth=X(.013);g.lineJoin='round';
-    g.beginPath();g.moveTo(X(-.24),X(-1.04));g.lineTo(X(.21),X(-1.00));g.lineTo(X(.33),X(-1.06));g.stroke();
-    /* 须与背再压一道墨，铁才沉 */
-    g.strokeStyle='rgba(22,17,12,.42)';g.lineWidth=X(.020);
-    g.beginPath();g.moveTo(X(.00),X(-.54));g.quadraticCurveTo(X(.10),X(-.42),X(.22),X(-.37));g.stroke();
-    g.strokeStyle='rgba(22,17,12,.30)';g.lineWidth=X(.016);
-    g.beginPath();g.moveTo(X(-.20),X(-.70));g.lineTo(X(-.21),X(-1.12));g.stroke();
+    curve(haft);g.strokeStyle=INK;g.lineWidth=X(.016);g.lineJoin='round';g.stroke();
+    /* 握把：一节一节的箍 */
+    g.strokeStyle='rgba(34,30,26,.55)';g.lineWidth=X(.010);g.lineCap='round';
+    for(let i=0;i<6;i++){
+      const y=.47-i*.085;
+      g.beginPath();g.moveTo(X(-.050),X(y));g.lineTo(X(.050),X(y));g.stroke();
+    }
+    /* 柄上那块蓝晶条 */
+    const bg=g.createLinearGradient(0,X(-.14),0,X(.02));
+    bg.addColorStop(0,'#8fdcf6');bg.addColorStop(.5,'#2f86c9');bg.addColorStop(1,'#15588c');
+    g.fillStyle=bg;
+    poly([[-.040,-.14],[.040,-.14],[.040,.02],[-.040,.02]]);g.fill();
+    g.strokeStyle='rgba(20,16,12,.75)';g.lineWidth=X(.008);g.stroke();
+    /* 朱红一圈 */
+    g.strokeStyle='rgba(190,42,40,.85)';g.lineWidth=X(.014);
+    g.beginPath();g.moveTo(X(-.052),X(.10));g.lineTo(X(.052),X(.10));g.stroke();
   }
 
-  head();g.strokeStyle=INK;g.lineWidth=X(.030);g.lineJoin='miter';g.stroke();
-  g.save();g.translate(X(.006),X(.004));head();
-  g.strokeStyle='rgba(18,14,10,.28)';g.lineWidth=X(.010);g.stroke();g.restore();
+  /* ---- 柄尾：一朵火 ---- */
+  curve([[0,.50],[-.062,.60],[-.030,.60],[-.040,.72],[0,.64],[.040,.72],[.030,.60],[.062,.60]]);
+  g.fillStyle=plain?'rgba(120,114,104,.95)':'rgba(220,90,28,.95)';
+  g.fill();
+  g.strokeStyle=INK;g.lineWidth=X(.010);g.stroke();
 
+  /* ---- 头：两片月牙火焰刃，刃口在外弧，外弧上挑三簇火 ---- */
+  const bladeEdge=(sx,al2)=>{
+    g.beginPath();
+    g.moveTo(X(.30*sx),X(-1.32));
+    g.bezierCurveTo(X(.46*sx),X(-1.16),X(.50*sx),X(-.96),X(.44*sx),X(-.78));
+    g.bezierCurveTo(X(.38*sx),X(-.64),X(.28*sx),X(-.55),X(.18*sx),X(-.56));
+    g.bezierCurveTo(X(.15*sx),X(-.74),X(.13*sx),X(-.90),X(.14*sx),X(-1.04));
+    g.bezierCurveTo(X(.15*sx),X(-1.18),X(.23*sx),X(-1.29),X(.30*sx),X(-1.32));
+    g.closePath();
+  };
+  const blade=(sx)=>{
+    /* 主刃 */
+    bladeEdge(sx,1);
+    if(plain){g.fillStyle='rgba(120,114,104,.95)';}
+    else{
+      const grad=g.createLinearGradient(X(.10*sx),X(-.60),X(.50*sx),X(-1.28));
+      grad.addColorStop(0,'#7d1f04');grad.addColorStop(.30,'#b6370a');
+      grad.addColorStop(.68,'#d96212');grad.addColorStop(1,'#eda944');
+      g.fillStyle=grad;
+    }
+    g.fill();
+    if(!plain){
+      bladeEdge(sx,1);g.strokeStyle=INK;g.lineWidth=X(.018);g.lineJoin='round';g.stroke();
+      /* 银衬板 */
+      const sg=g.createLinearGradient(0,X(-.70),0,X(-1.24));
+      sg.addColorStop(0,'#f4f7fb');sg.addColorStop(.52,'#c2c9d3');sg.addColorStop(1,'#7b838e');
+      g.beginPath();
+      g.moveTo(X(.27*sx),X(-1.18));
+      g.bezierCurveTo(X(.37*sx),X(-1.06),X(.39*sx),X(-.92),X(.35*sx),X(-.80));
+      g.bezierCurveTo(X(.33*sx),X(-.73),X(.29*sx),X(-.69),X(.26*sx),X(-.68));
+      g.bezierCurveTo(X(.22*sx),X(-.80),X(.20*sx),X(-.92),X(.20*sx),X(-1.00));
+      g.bezierCurveTo(X(.20*sx),X(-1.08),X(.23*sx),X(-1.14),X(.27*sx),X(-1.18));
+      g.closePath();
+      g.fillStyle=sg;g.fill();
+      g.strokeStyle='rgba(24,19,14,.60)';g.lineWidth=X(.009);g.stroke();
+      /* 蓝晶 */
+      const cg=g.createLinearGradient(X(.21*sx),X(-1.14),X(.36*sx),X(-.74));
+      cg.addColorStop(0,'#bdeeff');cg.addColorStop(.42,'#3fa8e0');cg.addColorStop(1,'#114f79');
+      g.beginPath();
+      g.moveTo(X(.265*sx),X(-1.09));
+      g.bezierCurveTo(X(.33*sx),X(-1.01),X(.345*sx),X(-.92),X(.325*sx),X(-.84));
+      g.bezierCurveTo(X(.30*sx),X(-.86),X(.27*sx),X(-.90),X(.255*sx),X(-.96));
+      g.closePath();
+      g.fillStyle=cg;g.fill();
+      g.strokeStyle='rgba(16,44,66,.70)';g.lineWidth=X(.0075);g.stroke();
+      /* 内缘压一道暗，刃才不是一片薄纸 */
+      g.strokeStyle='rgba(120,26,6,.55)';g.lineWidth=X(.020);g.lineCap='round';
+      g.beginPath();
+      g.moveTo(X(.17*sx),X(-1.30));
+      g.bezierCurveTo(X(.14*sx),X(-1.16),X(.12*sx),X(-.96),X(.14*sx),X(-.78));
+      g.stroke();
+      /* 刃口一线亮，沿外弧 */
+      g.strokeStyle='rgba(255,240,210,.90)';g.lineWidth=X(.013);g.lineCap='round';
+      g.beginPath();
+      g.moveTo(X(.31*sx),X(-1.30));
+      g.bezierCurveTo(X(.45*sx),X(-1.15),X(.49*sx),X(-.96),X(.435*sx),X(-.79));
+      g.stroke();
+    }
+    /* 外弧上三簇火：刃背挑出去的火舌（相对偏移，不是绝对坐标） */
+    const licks=[[.470,-.96,.085,-.120,.070],
+                 [.445,-.80,.075,-.100,.060],
+                 [.300,-1.32,.050,-.130,.048]];
+    for(const L of licks){
+      const bx=L[0]*sx,by=L[1],dx=L[2]*sx,dy=L[3],wd=L[4];
+      g.beginPath();
+      g.moveTo(X(bx-wd*.5),X(by+.004));
+      g.quadraticCurveTo(X(bx+dx*.30),X(by+dy*.62),X(bx+dx),X(by+dy));
+      g.quadraticCurveTo(X(bx+dx*.24),X(by+dy*.34),X(bx+wd*.5),X(by+.004));
+      g.closePath();
+      g.fillStyle=plain?'rgba(120,114,104,.95)':'rgba(224,102,26,.96)';
+      g.fill();
+      if(!plain){g.strokeStyle=INK;g.lineWidth=X(.010);g.stroke();}
+    }
+  };
+  /* 刃横向收一档：落定后压在对手头上，不能大到盖住半个人 */
+  g.save();g.scale(.84,1);blade(1);blade(-1);g.restore();
+
+  /* ---- 中央：火环 + 蓝核 ---- */
+  g.save();
+  g.translate(X(0),X(-.88));g.scale(.84,.84);
+  if(plain){g.fillStyle='rgba(120,114,104,.95)';}
+  else{
+    const rg=g.createRadialGradient(0,X(-.02),X(.02),0,0,X(.245));
+    rg.addColorStop(0,'#f7c675');rg.addColorStop(.55,'#dd7a22');rg.addColorStop(1,'#a52d0a');
+    g.fillStyle=rg;
+  }
+  g.beginPath();
+  for(let i=0;i<16;i++){
+    const a=i*TAU/16-Math.PI/2;
+    const rr=(i%2)?X(.238):X(.196);
+    const x=Math.cos(a)*rr,y=Math.sin(a)*rr;
+    if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+  }
+  g.closePath();g.fill();
+  if(!plain){g.strokeStyle=INK;g.lineWidth=X(.014);g.stroke();}
+  g.beginPath();g.arc(0,0,X(.172),0,TAU);
   if(!plain){
-    edge();g.strokeStyle=INK;g.lineWidth=X(.034);g.lineCap='round';g.stroke();
-    g.save();g.setLineDash([X(.072),X(.016),X(.026),X(.012)]);
-    edge();g.strokeStyle='rgba(255,253,246,.92)';g.lineWidth=X(.0105);g.stroke();g.restore();
-    /* 刃脚跟甩两笔 */
-    g.strokeStyle='rgba(24,19,14,.30)';g.lineWidth=X(.014);
-    g.beginPath();g.moveTo(X(.36),X(-.34));g.quadraticCurveTo(X(.24),X(-.26),X(.08),X(-.22));g.stroke();
-    g.beginPath();g.moveTo(X(.14),X(-.52));g.quadraticCurveTo(X(.02),X(-.44),X(-.10),X(-.40));g.stroke();
-    /* 点 */
-    g.fillStyle='rgba(24,19,14,.30)';
-    [[-.10,-1.08,.007],[.04,-.86,.006],[.26,-.78,.006],[.16,-.60,.005]].forEach(q=>{
-      g.beginPath();g.arc(X(q[0]),X(q[1]),X(q[2]),0,Math.PI*2);g.fill();});
-    /* 朱红 */
-    g.strokeStyle='rgba(150,44,36,.90)';g.lineWidth=X(.026);
-    g.beginPath();g.moveTo(X(-.044),X(-.56));g.lineTo(X(.030),X(-.522));g.stroke();
+    const sr=g.createRadialGradient(0,X(-.05),X(.02),0,0,X(.175));
+    sr.addColorStop(0,'#ffffff');sr.addColorStop(.6,'#c6ccd5');sr.addColorStop(1,'#767d88');
+    g.fillStyle=sr;
+  }
+  g.fill();
+  g.strokeStyle=INK;g.lineWidth=X(.012);g.stroke();
+  if(!plain){
+    const br=g.createRadialGradient(-X(.03),-X(.04),X(.012),0,0,X(.140));
+    br.addColorStop(0,'#e8fbff');br.addColorStop(.30,'#7fd4f4');
+    br.addColorStop(.72,'#2b7fbe');br.addColorStop(1,'#0d3f63');
+    g.fillStyle=br;
+    g.beginPath();g.arc(0,0,X(.138),0,TAU);g.fill();
+    g.strokeStyle='rgba(16,44,66,.85)';g.lineWidth=X(.010);g.stroke();
+    g.fillStyle='rgba(255,255,255,.85)';
+    g.beginPath();g.ellipse(-X(.038),-X(.045),X(.030),X(.019),-.5,0,TAU);g.fill();
+  }
+  g.restore();
+
+  /* ---- 头顶：小尖与火 ---- */
+  curve([[0,-1.20],[-.052,-1.34],[-.020,-1.33],[-.026,-1.46],[0,-1.38],[.026,-1.46],[.020,-1.33],[.052,-1.34]]);
+  g.fillStyle=plain?'rgba(120,114,104,.95)':'rgba(222,96,30,.95)';
+  g.fill();
+  g.strokeStyle=INK;g.lineWidth=X(.010);g.stroke();
+
+  /* ---- 连接处的银颈 ---- */
+  curve([[-.088,-.560],[.088,-.560],[.070,-.660],[-.070,-.660]]);
+  if(!plain){
+    const ng=g.createLinearGradient(0,X(-.56),0,X(-.66));
+    ng.addColorStop(0,'#eef2f7');ng.addColorStop(1,'#8b919b');
+    g.fillStyle=ng;
+  }
+  g.fill();
+  g.strokeStyle=INK;g.lineWidth=X(.012);g.stroke();
+
+  /* 火花点 */
+  if(!plain){
+    g.fillStyle='rgba(255,224,166,.9)';
+    [[.352,-.980,.010],[-.352,-.980,.010],[.286,-.760,.007],[-.286,-.760,.007],
+     [.168,-1.210,.006],[-.168,-1.210,.006]].forEach(q=>{
+      g.beginPath();g.arc(X(q[0]),X(q[1]),X(q[2]),0,TAU);g.fill();});
   }
   g.restore();
 }
+
+/* ===== 开天辟地 · 落斧炸开：一圈白爆、三圈冲击环、放射裂地、银屑火星墨渣、余烬上浮、两道白斧痕 ===== */
+function fxAxeBlast(bx,by,u,dir){
+  /* 1 白爆火核：最快最亮，三百多毫秒冲满再收 */
+  addFx('axeBlast',760,(g,t)=>{
+    const q=Math.min(1,t/.36), r=u*(.12+1.42*easeOut(q)), al=(1-q)*(1-q);
+    /* 先砸一记纯白的硬芯：头一帧就白透，才有「炸」 */
+    if(q<.34){g.fillStyle='rgba(255,255,255,'+(.92*(1-q/.34))+')';
+      g.beginPath();g.arc(bx,by,u*(.10+.34*q),0,TAU);g.fill();}
+    /* 八道毫光：短促、根粗梢细，扎出画面 */
+    g.save();g.lineCap='round';
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8+.22, r0=u*(.16+.42*q), r1=r0+u*(.55*(1-q)+.06);
+      const ca=Math.cos(a),sa=Math.sin(a);
+      g.strokeStyle='rgba(255,'+(236-Math.round(40*q))+','+(200-Math.round(90*q))+','+(.75*al)+')';
+      g.lineWidth=u*.030*(1-q)+.6;
+      g.beginPath();g.moveTo(bx+ca*r0,by+sa*r0*u*.72);g.lineTo(bx+ca*r1,by+sa*r1*u*.72);g.stroke();
+    }
+    g.restore();
+    const gr=g.createRadialGradient(bx,by,0,bx,by,r);
+    gr.addColorStop(0,'rgba(255,255,255,'+(.95*al)+')');
+    gr.addColorStop(.30,'rgba(255,208,138,'+(.82*al)+')');
+    gr.addColorStop(.62,'rgba(226,96,30,'+(.46*al)+')');
+    gr.addColorStop(1,'rgba(190,54,8,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(bx,by,r,0,TAU);g.fill();
+  });
+  /* 2 冲击环：三圈错时外扩，贴着地面扁一圈 */
+  addFx('axeRing',1240,(g,t)=>{
+    for(let i=0;i<3;i++){
+      const t0=i*.15, q=clamp((t-t0)/(1-t0),0,1);
+      if(q<=0||q>=1)continue;
+      const r=u*(.16+.95*easeOut(q)), al=(1-q)*(1-q)*(i===0?.85:.50);
+      g.strokeStyle='rgba(38,30,22,'+al+')';
+      g.lineWidth=u*(.028*(1-q)+.004);
+      g.beginPath();g.ellipse(bx,by+u*.02,r,r*.32,0,0,TAU);g.stroke();
+      g.strokeStyle='rgba(255,234,196,'+(al*.75)+')';
+      g.lineWidth=u*(.011*(1-q)+.0022);
+      g.beginPath();g.ellipse(bx,by+u*.02,r*.93,r*.30,0,0,TAU);g.stroke();
+    }
+  });
+  /* 3 放射裂地：九条折线自落点窜出去 */
+  addFx('axeCrack',1400,(g,t)=>{
+    const q=Math.min(1,t/.52), al=1-clamp((t-.44)/.56,0,1);
+    g.strokeStyle='rgba(26,20,15,'+(.82*al)+')';g.lineCap='round';g.lineJoin='round';
+    for(let i=0;i<9;i++){
+      const a=Math.PI*(i+.5)/9;
+      const len=u*(.28+.54*((i*37)%10)/10)*(1-Math.pow(1-q,2.2));
+      g.lineWidth=u*(.019*(1-q*.6));
+      g.beginPath();g.moveTo(bx,by);
+      for(let k=1;k<=4;k++){
+        const rr=len*k/4, jt=Math.sin(i*3.7+k*2.1)*.11;
+        g.lineTo(bx+Math.cos(a+jt)*rr, by+u*.02+Math.sin(a*.34+jt)*rr*.36);
+      }
+      g.stroke();
+    }
+  });
+  /* 4 碎片：银屑 / 火舌 / 墨点，各自抛物线，带转 */
+  addFx('axeDebris',1700,(g,t)=>{
+    const q=t, al=1-q*q;
+    for(let i=0;i<58;i++){
+      const se=i*12.9898, s1=Math.sin(se)*.5+.5, s2=Math.sin(se*3.1)*.5+.5;
+      const a=-Math.PI*.95+s1*Math.PI*1.9;
+      const sp=u*(.42+1.40*s2);
+      const x=bx+Math.cos(a)*sp*q*1.25;
+      const y=by+u*.03+Math.sin(a)*sp*q*1.02+u*1.30*q*q;
+      const sz=u*(.008+.016*s2)*(1-q*.5);
+      g.save();g.translate(x,y);g.rotate(q*6+s1*6);
+      if(i%3===0){
+        g.fillStyle='rgba(246,124,30,'+al+')';
+        g.beginPath();g.moveTo(0,-sz*2.4);g.quadraticCurveTo(sz*1.5,0,0,sz*1.4);
+        g.quadraticCurveTo(-sz*1.5,0,0,-sz*2.4);g.closePath();g.fill();
+        g.strokeStyle='rgba(24,19,14,'+(al*.7)+')';g.lineWidth=Math.max(.7,sz*.30);g.stroke();
+      }else if(i%3===1){
+        g.fillStyle='rgba(228,234,242,'+al+')';
+        g.beginPath();g.moveTo(0,-sz);g.lineTo(sz*1.7,0);g.lineTo(0,sz);g.lineTo(-sz*1.2,0);g.closePath();g.fill();
+        g.strokeStyle='rgba(24,19,14,'+(al*.6)+')';g.lineWidth=Math.max(.7,sz*.28);g.stroke();
+      }else{
+        g.fillStyle='rgba(28,22,16,'+(al*.9)+')';
+        g.beginPath();g.arc(0,0,sz*(1.1+s1),0,TAU);g.fill();
+      }
+      g.restore();
+    }
+  });
+  /* 5 余烬上浮 */
+  addFx('axeEmber',1900,(g,t)=>{
+    const al=1-t;
+    for(let i=0;i<18;i++){
+      const s1=Math.sin(i*7.13)*.5+.5, s2=Math.sin(i*3.77)*.5+.5;
+      const x=bx+(s1-.5)*u*1.15*(1-t*.3);
+      const y=by+u*.05-u*(.10+1.02*t)*(.5+s2*.9);
+      g.fillStyle='rgba(255,'+(168+Math.round(52*s2))+','+(88+Math.round(72*s1))+','+(.72*al)+')';
+      g.beginPath();g.arc(x,y,u*.010*(1-t*.6),0,TAU);g.fill();
+    }
+  });
+  /* 6 两道白色斧痕：一横一竖斜着交叉劈开 */
+  addFx('axeCross',1000,(g,t)=>{
+    const q=Math.min(1,t/.30), al=1-clamp((t-.38)/.62,0,1);
+    g.save();
+    g.lineCap='round';g.shadowColor='rgba(255,198,124,.85)';g.shadowBlur=u*.09;
+    g.strokeStyle='rgba(255,252,244,'+(.90*al)+')';g.lineWidth=u*.032;
+    for(const sg of [1,-1]){
+      const L=u*.92*q;
+      g.beginPath();g.moveTo(bx-L*.55,by-L*.55*sg);g.lineTo(bx+L*.55,by+L*.55*sg);g.stroke();
+    }
+    g.restore();
+  });
+}
+
 /* ===== 必杀技 · 头标：飞到正中，日月轮转几轮，一刀两断 =====
    三笔：天幕上一只天盘，日与月一前一后绕它转满三轮（读作「时间被拉过去几轮」）；
    人抬手从自己头顶抽出那柄弯月形的头标（刃背一整条墨，刃身中段两枚长方槽）；
@@ -17622,17 +17832,20 @@ async function resolveRound(){
       /* 铰链在天上：柄的上端钉死在云里不动，整柄斧绕它甩下来，刃口自天而降劈在对手身上 */
       const hingeX=ax+(who==='me'?1:-1)*uu*.10, hingeY=-uu*.72;   /* 铰链在画框以上（约 0.72 人高），看不见，只当支点；这里不能用 H——本函数后段有同名 holds[foe] */
       burstAt(hingeX+uu*.10,hingeY+uu*.55,C.gold,1);             /* 云里先裂一道口，柄从那道口里垂下来 */
-      const fallMs=520, life=fallMs+700, FALLP=fallMs/life;
+      const fallMs=580, life=fallMs+780, FALLP=fallMs/life;
       const axeHold={bounce:0};                 /* 落在盾面上被弹开时记一笔，刃口反向回弹一截 */
       addFx('axe',life,(g,t,e)=>{
         /* t 是这一记特效的进度（0→1），不是毫秒 */
         const q=clamp(t/FALLP,0,1);
-        const ez=q*q*(3-2*q)*.22+q*q*.78;          /* 先缓后急：甩到半途才有重量 */
+        const ez=q*q*(2-q);                        /* 越落越急：起手悬一悬，末了整柄斧一口气砸下去 */
         const au=uu*1.02;                      /* 整柄斧比一人还高：要够大才砸得出「劈」的分量（刃口落点正好压在对手头上） */
         const rec=axeHold.bounce?clamp((vnow()-axeHold.bounce)/240,0,1):0;
         /* 摆动角：起手 SW0（刃甩在自己这一侧、还没落），落到 0 即柄竖直、刃口咬在对手身上 */
-        const SW0=.82;
-        const swing=SW0*(1-ez)+.11*easeOut(rec);   /* 落定后再往人身上碾一点；被盾弹开则往回退 */
+        const SW0=1.06;                            /* 起手抡得更高，才有「劈」的架势 */
+        /* 落定后刃口嵌在伤口里抖两下，抖幅一路衰减到零 */
+        const land=t>FALLP?Math.min(1,(t-FALLP)/(1-FALLP)):0;
+        const quake=land>0?Math.exp(-land*7.2)*Math.sin(land*46)*.050:0;
+        const swing=SW0*(1-ez)+.11*easeOut(rec)+quake;   /* 落定后再往人身上碾一点；被盾弹开则往回退 */
         const rot=Math.PI+swing;
         /* 柄上端在局部 (0,.58)，绕它转：反算原点，铰链就始终钉在同一处 */
         const ox=hingeX+au*.58*Math.sin(rot), oy=hingeY-au*.58*Math.cos(rot);
@@ -17640,6 +17853,14 @@ async function resolveRound(){
         const HOLD=170/life, H1=FALLP+HOLD;
         const al=t<H1?1:Math.max(0,1-(t-H1)/(1-H1));
         if(al<=0){e.kill();return;}
+        /* 下坠残影：两道墨影顺着甩下的弧落在后头，整柄斧就有了「带风下来」的速度 */
+        if(q<.995&&al>.5){
+          for(let k=2;k>=1;k--){
+            const r2=Math.PI+swing+k*.088;
+            const o2x=hingeX+au*.58*Math.sin(r2), o2y=hingeY-au*.58*Math.cos(r2);
+            drawGreatAxe(g,o2x,o2y,au,1,r2,al*.19*(1-q*.55)*((3-k)/2),who==='me'?1:-1,true);
+          }
+        }
         drawGreatAxe(g,ox,oy,au,1,rot,al,who==='me'?1:-1);
       });
       if(fxAlt('hp2'))try{fxAxeSecond(who,fo.x,fo.y,uu);}catch(e){}
@@ -17663,6 +17884,7 @@ async function resolveRound(){
           burstAt(hp0.x,hp0.y,C.gold,1);
           fxImpact(hp0.x,hp0.y,1);
           if(foeHold.set)foeHold.set('crack');       /* 只裂一道痕，绝不给 shatter */
+          fxAxeBlast(hp0.x,hp0.y,uu*.52,who==='me'?1:-1);   /* 砸在盾面上：小一号的火花 */
           axeHold.bounce=vnow();
           camPunch(1.02,10);hitStop(95);SFX.guard();boatKick(.7);
           floatWord((foe==='me'?'你':'AI')+' 挡住了');
@@ -17695,9 +17917,10 @@ async function resolveRound(){
         await w(220);
         home();playAnim(who,'idle',240);return;
       }
+      fxAxeBlast(ax,ay,uu*1.12,who==='me'?1:-1);
       burstAt(ax,ay,C.gold,2);
       fxImpact(ax,ay,2);
-      flash(foe,100);hitStop(190);camPunch(1.12,16);
+      flash(foe,100);hitStop(230);camPunch(1.16,22);
       addStain(ax,2);
       waterHit(ax,'water',1.5);deckSplash(ax,1.3);boatKick(1.15);
       floatWord('開 天 辟 地');
