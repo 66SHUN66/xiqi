@@ -134,7 +134,7 @@ body{
 .lifeRow{display:flex;align-items:center;gap:0;margin-top:7px;min-height:18px;}
 .hud.right .lifeRow{flex-direction:row-reverse;}
 .qi{display:flex;align-items:center;gap:7px;}
-/* 命格：只在多命局（六气对决）里露出来，三点朱砂，破一格就褪成空环 */
+/* 顶栏那排命格：只给多命局（六气对决）用，三点朱砂，破一格就褪成空环 */
 .lives{display:flex;align-items:center;gap:6px;margin-right:10px;}
 .hud.right .lives{margin-right:0;margin-left:10px;}
 .lives.hide{display:none;}
@@ -198,7 +198,8 @@ body{
   background:linear-gradient(180deg,rgba(255,250,232,.74),rgba(246,234,206,.52));}
 .statRow span.zhu b{color:rgba(110,78,16,.98);}
 .statRow .low b{color:var(--red);}
-/* 无限乱斗：血不写数，改由名字两侧的红星报——几颗星便是还剩几格，上限一概不写 */
+/* 无限乱斗专属：血不写数，改由名字两侧的红星报——几颗星便是还剩几格，上限一概不写。
+   三足、终极的一格血仍占名字旁这两处槽位，只是不画星，改画一颗朱砂命格 */
 .hpStars{display:none;align-items:center;gap:2.5px;flex:0 0 auto;}
 body.infmode .hpStars,body.trmode .hpStars,body.ultmode .hpStars{display:inline-flex;}
 .hpStars em.ovf{
@@ -213,8 +214,17 @@ body.infmode .hpStars,body.trmode .hpStars,body.ultmode .hpStars{display:inline-
   animation:starIn .3s cubic-bezier(.2,1.6,.4,1);
 }
 @keyframes starIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-/* 三足：血星只挂一格，亮着人还在，暗了已出局 */
+/* 掉了几格，那几颗星就褪成灰印 */
 .hpStars i.lost{background:rgba(140,124,96,.26);box-shadow:none;animation:none;}
+/* 三足、终极：同一处槽位画朱砂命格——亮着还有血，褪成空环即出局，一颗星都不挂 */
+body.trmode .hpStars i,body.ultmode .hpStars i{
+  clip-path:none;border-radius:50%;animation:none;
+  background:radial-gradient(circle at 34% 30%,#e88b80 0%,#c0392f 46%,#7b1e1b 100%);
+  box-shadow:0 0 6px rgba(186,52,44,.45);
+}
+body.trmode .hpStars i.lost,body.ultmode .hpStars i.lost{
+  background:none;box-shadow:inset 0 0 0 1.3px rgba(150,52,46,.55);
+}
 @media (max-width:560px){
   .hpStars{gap:2px;}
   .hpStars i{width:7px;height:7px;}
@@ -239,11 +249,13 @@ body.trmode .triSelf{display:flex;}
 .triSelf .triQi b{width:6px;height:6px;border-radius:50%;background:var(--gold-hi);box-shadow:0 0 6px rgba(217,180,92,.6);}
 .triSelf .triQi span{font-family:'Noto Sans SC',sans-serif;font-size:9px;color:var(--gold);}
 .triSelf .triHp{display:flex;align-items:center;gap:2px;}
+/* 血在这条签上是朱砂命格（红星只归无限乱斗），亮着还有血，褪成空环即出局 */
 .triSelf .triHp i{
-  width:7px;height:7px;background:var(--red);
-  clip-path:polygon(50% 0%,61.5% 34.5%,98% 35%,68% 57%,79% 92%,50% 70.5%,21% 92%,32% 57%,2% 35%,38.5% 34.5%);
+  width:8px;height:8px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 34% 30%,#e88b80 0%,#c0392f 46%,#7b1e1b 100%);
+  box-shadow:0 0 6px rgba(186,52,44,.45);
 }
-.triSelf .triHp i.lost{background:rgba(140,124,96,.30);}
+.triSelf .triHp i.lost{background:none;box-shadow:inset 0 0 0 1.3px rgba(150,52,46,.55);}
 .triSelf .triTxt{
   font-family:'Noto Sans SC',sans-serif;font-size:9.5px;letter-spacing:.10em;color:var(--ink2);
 }
@@ -1569,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.24</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.25</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>把<b>红色五角星</b>收归<b>无限乱斗</b>：三足鼎立与终极战争原先在名字旁挂的也是红星，现在改画<b>朱砂命格</b>——亮着一颗即还有血、褪成空环即出局；三足底签「我」旁那颗也一并换成同款朱砂。排位与五气本来就不挂星，照旧。只动显示，判定与结算未改。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.24</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>修掉<b>三足鼎立教程</b>里那条底签把血挂成一排星的问题：教学局为了不让人一记就下课，把血量放宽到九格，底签却按实数一颗一颗画，看着像有九格血。现在<b>星数只照上限画</b>——一格血就是一颗星，多出来的血只在判定里算，底签不再变样。</li>
       </ul>
@@ -4755,7 +4771,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.24';
+const VERSION='2.12.25';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -4997,7 +5013,7 @@ function renderHud(){
     put('starMeL',0);put('starAiR',0);
     put('starMeR',G.me.hp);put('starAiL',G.ai.hp);
   }else if(MODE==='ult'){
-    /* 终极战争：一格血一条命，只挂一颗星；名字底下报「择的哪一系」与「再几合可养」 */
+    /* 终极战争：一格血一条命，名字旁只挂一颗朱砂命格；底下报「择的哪一系」与「再几合可养」 */
     const star=(el,n)=>{const d=el?document.getElementById(el):null;if(!d)return;
       d.innerHTML='';for(let i=0;i<Math.max(0,n|0);i++)d.appendChild(document.createElement('i'));};
     const cap=(TUT.on&&MODE==='ult')?1:99;
@@ -5017,8 +5033,8 @@ function renderHud(){
       if(el){el.textContent='';el.classList.remove('on');}
     }
   }else if(MODE==='tri'){
-    /* 三足：顶栏这两位就是左右两位暗影，星挂各自外侧；自己那副身子在船头，
-       气、血与「此刻标的是谁」都写在屏幕底下那条横签上 */
+    /* 三足：顶栏这两位就是左右两位暗影，命格挂各自外侧（此处不挂星）；
+       自己那副身子在船头，气、血与「此刻标的是谁」都写在屏幕底下那条横签上 */
     const sm=document.getElementById('statMe'),sa=document.getElementById('statAi');
     if(sm)sm.classList.add('hide');
     if(sa)sa.classList.add('hide');
@@ -18869,8 +18885,8 @@ function renderTriHud(){
   const aoeSel=!!(G.pl.sel&&MOVES[G.pl.sel]&&MOVES[G.pl.sel].aoe);
   if(qiEl)qiEl.innerHTML=pips(G.pl.qi);
   if(hpEl){
-    /* 只有一格：亮着人还在，暗了已出局。星数只照上限画（教学局把血放宽到九格，
-       底签也不许挂成一排——一格血就是一颗星，多出来的血只在判定里算） */
+    /* 只有一格：亮着人还在，暗了已出局。格数只照上限画（教学局把血放宽到九格，
+       底签也不许挂成一排——一格血就是一颗朱砂，多出来的血只在判定里算） */
     const hp=Math.max(0,G.pl.hp|0),mx=Math.max(1,G.pl.hpMax||TRI_HP);
     let s='';for(let i=0;i<mx;i++)s+='<i class="'+(i<hp?'':'lost')+'"></i>';
     hpEl.innerHTML=s;
