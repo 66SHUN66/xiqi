@@ -3732,7 +3732,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.8.2';
+const VERSION='2.8.3';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -7079,20 +7079,31 @@ const EDGE=[['M',.33,-1.08],['C',.42,-.98,.48,-.82,.475,-.66],
 function fxDragonBreath(who,aim,isIce){
   const u=geo.unit(),gy=geo.ground(),dir=who==='me'?1:-1,pal=dragonPal(who);
   const A=anchor(who);
-  const hx=A.x+dir*u*1.04, hy=gy-u*2.26;            /* 龙首：人的斜上方 */
-  const uD=u*.64;                                   /* 按六折画：比迎敌那条真龙小一圈，别遮住人 */
+  /* 龙首必须落在画里：手机横屏竖高只那么点余量、地线又压得低，
+     2.26u 会顶出画面（只剩个下巴在框外，看着像在别的方位喷）——按可用高度收回，
+     整条龙同比例缩一点，别把头留在框外只剩脖子 */
+  const RUST=Math.min(u*2.26,Math.max(u*1.02,(gy-H*.10)*.82));   /* 龙首离地高度 */
+  const drg=clamp(RUST/(u*2.26),.58,1);                          /* 收到多高就缩多少，比例不走形 */
+  const hx=A.x+dir*u*1.04, hy=gy-RUST;              /* 龙首：人的斜上方 */
+  const uD=u*.64*drg;                               /* 按六折画：比迎敌那条真龙小一圈，别遮住人 */
   /* 骨架（首节 → 尾，尾没入云）。口的坐标按首两节现算，才咬得住吻尖 */
   const SPINE=[];
   for(let i=0;i<24;i++){
     const k=i/23;
-    SPINE.push({bx:hx-dir*u*(k*3.05), by:hy-u*Math.pow(k,.76)*2.95, k});
+    SPINE.push({bx:hx-dir*u*(k*3.05)*drg, by:hy-u*Math.pow(k,.76)*2.95*drg, k});
   }
   const hd0=SPINE[0], nk0=SPINE[1];
-  const hdx=hd0.bx-nk0.bx, hdy=hd0.by-nk0.by, hdl=Math.hypot(hdx,hdy)||1;
-  const fx0=hdx/hdl, fy0=hdy/hdl;
-  const mx=hd0.bx+fx0*uD*1.34, my=hd0.by+fy0*uD*1.34;   /* 吻尖 */
-  const ang=Math.atan2(aim.y-my,aim.x-mx);
-  const span=Math.max(u*.5,Math.hypot(aim.x-mx,aim.y-my));
+  /* 口的坐标必须跟 renderDragon 画出来的那张脸对上：头是 translate(pts[0])→rotate(hang)→scale(1.2,.9) 画的，
+     口腔中心在头的局部 (S*.35,S*.10)（S=uD*.94）。旧算法拿首两节往外推，落点在下巴底下还偏出半个头，
+     息流就像从脖子下面凭空冒出来——这里照着头的那套变换反算口的真实位置 */
+  const hang=Math.atan2(hd0.by-nk0.by,hd0.bx-nk0.bx);
+  const SH=uD*.94, hc=Math.cos(hang), hs=Math.sin(hang), yF=dir<0?-1:1;
+  const mox=SH*.42, moy=SH*.10*yF;
+  const mx=hd0.bx+(mox*hc-moy*hs), my=hd0.by+(mox*hs+moy*hc);   /* 口腔中心 */
+  /* 息流不许倒着喷：双息相抵的会合点在两人中间，可能正好落在口后面；
+     这里只把「方向」掰回身前，不去改 aim —— 命中特效还要用原来那个点 */
+  const ax=dir>0?Math.max(aim.x,mx+u*.40):Math.min(aim.x,mx-u*.40);
+  const ay=clamp(aim.y,my-u*.90,my+u*.90);
   const life=1750,P_IN=.20,P_HIT=.42,P_OUT=.74;
   addFx('breath',life,(g,t,e)=>{
     const tt=vnow();
@@ -7111,9 +7122,12 @@ function fxDragonBreath(who,aim,isIce){
     renderDragon(g,pts,uD,dir,tt,jaw,al,pal);
     /* ---- 息流 ---- */
     const grow=clamp((t-P_IN*.86)/(P_HIT-P_IN*.86),0,1);
-    const reach=span*easeOut(grow);
+    /* 长度与方向都按「这一刻的口」现算：龙还在往上升时口是随 drop 移动的，
+       拿建特效那刻的定值会出现「火从半空/脖子底下冒出来」，尾梢也够不到人 */
+    const spn=Math.max(u*.5,Math.hypot(ax-mx,ay-(my+drop)));
+    const reach=spn*easeOut(grow);
     if(reach<u*.08)return;
-    g.save();g.translate(mx,my);g.rotate(ang);
+    g.save();g.translate(mx,my+drop);g.rotate(Math.atan2(ay-(my+drop),ax-mx));   /* 口随龙升降，方向现算，尾梢永远落在瞄点上 */
     const W0=u*(isIce?.11:.09), W1=u*(isIce?.40:.44);
     const wOf=k=>W0+(W1-W0)*Math.pow(k,.62);
     g.globalAlpha=al;
@@ -15669,7 +15683,7 @@ async function resolveRound(){
       else if(plan.stop==='dodge')aim=ghostAt[foe]||{x:fo.x,y:fo.y};
       else if((plan.stop==='shield'||plan.stop==='portal')&&foeHold)aim={x:foeHold.point.x,y:foeHold.point.y};
       else if(plan.stop==='mid')aim={x:midX,y:midY};
-      else aim={x:fo.x,y:fo.y-uu*.52};
+      else aim={x:fo.x,y:fo.y-uu*.20};            /* 龙首压低后，息口几乎与人头平高，往胸口喷别往天上喷 */
       fxDragonBreath(who,aim,isIce);
       SFX.seal();
       await w(330);
