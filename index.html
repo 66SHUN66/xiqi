@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.9.7</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.9.8</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>排位新手教程第一步换成白话：<b>第一回合只能吸气，但是你想防御也不是不行，但是注意大部分技能都需要消耗气！</b></li>
+      </ul>
+      <div class="logrow"><b>v2.9.7</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>「游戏规则」那张纸瘦身：<b>形态</b>、<b>大师·宗师·至尊</b>、<b>双溺</b>、<b>局制</b>四段整块撤下，纸到「克制」即止。</li>
         <li>留下的照旧：操作说明、生命与气、键样、各招一览、三足专属三招、克制。</li>
@@ -3798,7 +3802,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.9.7';
+const VERSION='2.9.8';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -14752,7 +14756,7 @@ function loop(){
 const TUT_STEPS={
   rank:[
   {pick:'xi',ai:'xi',me:0,aiQ:0,
-   say:'先按 <b>吸气</b>。不耗气，气 +1，也不伤人——这是本局唯一的气路，其余七招全吃气。<br>记牢时限：首回合 <b>2.0 秒</b>，此后每回合少 <b>0.1 秒</b>，到 <b>1.5 秒</b> 封底；环走满还没按，就默认替你出吸气。'},
+   say:'第一回合只能<b>吸气</b>，但是你想<b>防御</b>也不是不行，但是注意大部分技能都需要消耗<b>气</b>！<br>记牢时限：首回合 <b>2.0 秒</b>，此后每回合少 <b>0.1 秒</b>，到 <b>1.5 秒</b> 封底；环走满还没按，就默认替你出吸气。'},
   {pick:'sg',ai:'xi',me:1,aiQ:0,
    say:'气已有一格，按 <b>普攻</b>：花 1 气，打 1 格，命中即死。最便宜的攻击，也最好挡。'},
   {pick:'fy',ai:'sg',me:0,aiQ:1,
