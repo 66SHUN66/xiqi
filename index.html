@@ -1569,7 +1569,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.12</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.13</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>终极装甲</b>挡下一刀之后反手补的那一格，换成一记<b>金属流体</b>：甲上的银先在手前聚成一小汪（八粒银珠往拳心收），再整条<b>抽出去</b>——起端从甲里抽细、越往前越沉，通身镜面渐变（顶上一道白、三分之一处一道暗谷、靠下再反一层亮、末了压暗边），贴脊一道纯白高光，外加几道液面暗带与挂在身下的银珠。</li>
+        <li><b>甲式</b>：一杆液枪直刺过去，枪尖收成针，砸点摊成一枚银饼、迸两圈环、九粒银珠顺着刺的方向泼出去，随后整条往回抽干。<b>乙式</b>：液身先翻上去、再从头顶砸下，顶端坠一大团水银当锤头，银珠往上炸开。</li>
+        <li>两式交替出（甲/乙轮流），手笔与声音不变；某一边没打穿那一格就不出这一下，判定一行未动。</li>
+        <li>顺带修掉一记硬伤：<b>终极装甲</b>那身银甲的甲式手笔（三片甲叶自肩外飞扣）里画布参数漏传，一放就抛错，而它走的是贴地那遍、没有兜底——整条渲染循环当场断掉，画面定住。现在参数补齐，贴地那遍也加了兜底：任何一记特效画崩都不再连累整幅画面。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.12</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>终极防御</b>不再是糊上去的两面小圆盾——人前立一台<b>投影器</b>（甲板上的金属机箱、斜玻璃台面、黄黑警示条、红指示灯、左侧一根拨杆、四片草叶脚），台口往上打出一层<b>青蓝的坚果</b>。</li>
         <li>坚果<b>悬在台口之上</b>，中间留出光锥：摊开的果子形，两侧各三道层叠壳板，通身水平扫描线，一道光带自上而下慢慢过；两只白眼、一张小嘴。<b>叠两层投影</b>就是它挡两格：后一颗只留一层错开半寸的轻影。</li>
@@ -3255,7 +3262,7 @@ function fxShieldVar(who,id){
   /* 装甲（挡一刀、自己一格没落才补一刀）——甲式三片银甲叶自肩外飞扣上身，扣定后一身银光扫下去；
      乙式两圈银光自脚边往上收到胸口，肩头与盔顶依次亮起绿光。两式都只是「扣甲」那一下的手笔，
      真正穿在身上的那身银甲见 drawUltArmor（挂到这一合收尾就散）。 */
-  const plate=(bx,by,w,hh,rot,al)=>{
+  const plate=(g,bx,by,w,hh,rot,al)=>{
     g.save();g.globalAlpha=al;g.translate(bx,by);g.rotate(rot);
     g.beginPath();
     g.moveTo(0,-hh);
@@ -3276,7 +3283,7 @@ function fxShieldVar(who,id){
         const ph=clamp((q-i*.18)/.56,0,1);if(ph<=0)continue;
         const e=easeOut(ph);
         const fx0=spots[i][0]+.28,fy0=spots[i][1]-.10;
-        plate(a.x+dir*u*(fx0+(spots[i][0]-fx0)*e),a.y+u*(fy0+(spots[i][1]-fy0)*e),
+        plate(g,a.x+dir*u*(fx0+(spots[i][0]-fx0)*e),a.y+u*(fy0+(spots[i][1]-fy0)*e),
               u*spots[i][2],u*spots[i][3],dir*spots[i][4]*(1-e*.5),al*.96*Math.min(1,ph*2.2));
       }
       const sq=clamp((q-.55)/.42,0,1);
@@ -3323,6 +3330,209 @@ function fxShieldVar(who,id){
       }
     });
   }
+}
+
+/* ---------- 终极装甲 · 反手那一格：金属流体（甲式液枪直刺 / 乙式液锤砸下） ----------
+   金属感靠五层叠出来：横跨液身的镜面渐变（白→亮银→灰→暗谷→反光）、贴上缘一道宽高光加一道细白脊、
+   沿身几道「液面暗带」、三四粒挂在液身上的串珠、砸点一枚银饼加两圈环；液珠都是偏心高光的球。 */
+function lqGrad(g,x0,y0,x1,y1,al){
+  const gr=g.createLinearGradient(x0,y0,x1,y1);
+  gr.addColorStop(0,'rgba(255,255,255,'+(.99*al).toFixed(3)+')');
+  gr.addColorStop(.13,'rgba(240,247,251,'+(.97*al).toFixed(3)+')');
+  gr.addColorStop(.31,'rgba(196,208,216,'+(.95*al).toFixed(3)+')');
+  gr.addColorStop(.44,'rgba(126,139,149,'+(.95*al).toFixed(3)+')');
+  gr.addColorStop(.54,'rgba(52,61,68,'+(.96*al).toFixed(3)+')');
+  gr.addColorStop(.64,'rgba(30,36,42,'+(.96*al).toFixed(3)+')');
+  gr.addColorStop(.80,'rgba(178,190,199,'+(.96*al).toFixed(3)+')');
+  gr.addColorStop(1,'rgba(84,95,104,'+(.95*al).toFixed(3)+')');
+  return gr;
+}
+function lqBead(g,x,y,r,al){
+  if(!(r>0)||!(al>0))return;
+  const gr=g.createRadialGradient(x-r*.38,y-r*.42,r*.06,x,y,r*1.08);
+  gr.addColorStop(0,'rgba(255,255,255,'+(.99*al).toFixed(3)+')');
+  gr.addColorStop(.28,'rgba(238,246,250,'+(.98*al).toFixed(3)+')');
+  gr.addColorStop(.52,'rgba(158,171,180,'+(.97*al).toFixed(3)+')');
+  gr.addColorStop(.74,'rgba(74,84,92,'+(.97*al).toFixed(3)+')');
+  gr.addColorStop(.92,'rgba(36,43,49,'+(.97*al).toFixed(3)+')');
+  gr.addColorStop(1,'rgba(140,152,161,'+(.96*al).toFixed(3)+')');
+  g.fillStyle=gr;
+  g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+  g.strokeStyle='rgba(22,26,29,'+(.46*al).toFixed(3)+')';
+  g.lineWidth=Math.max(.6,r*.14);g.stroke();
+}
+/* 一条液身：给中心线与宽度表，按法线撑出上下缘再填面 */
+function lqBody(g,pts,ws,al,opt){
+  const n=pts.length;if(n<3)return;
+  const o=opt||{};
+  const up=[],dn=[],nrm=[];
+  let nx0=0,ny0=0;
+  for(let i=0;i<n;i++){
+    const p0=pts[Math.max(0,i-1)],p1=pts[Math.min(n-1,i+1)];
+    const dx=p1.x-p0.x,dy=p1.y-p0.y,L=Math.hypot(dx,dy)||1;
+    let nx=-dy/L,ny=dx/L;
+    if(ny>0){nx=-nx;ny=-ny;}                 /* 法线一律朝上，高光才总在上缘 */
+    nrm.push({x:nx,y:ny});
+    nx0+=nx;ny0+=ny;
+    const w=ws[i]*.5;
+    up.push({x:pts[i].x+nx*w,y:pts[i].y+ny*w});
+    dn.push({x:pts[i].x-nx*w,y:pts[i].y-ny*w});
+  }
+  let R=1,ax=0,ay=0;
+  for(let i=0;i<n;i++){R=Math.max(R,ws[i]*.5);ax+=pts[i].x;ay+=pts[i].y;}
+  ax/=n;ay/=n;
+  const L2=Math.hypot(nx0,ny0)||1,ux=nx0/L2,uy=ny0/L2;
+  g.save();
+  g.lineJoin='round';
+  /* 1. 镜面渐变的面 */
+  g.beginPath();g.moveTo(up[0].x,up[0].y);
+  for(let i=1;i<n;i++)g.lineTo(up[i].x,up[i].y);
+  for(let i=n-1;i>=0;i--)g.lineTo(dn[i].x,dn[i].y);
+  g.closePath();
+  g.fillStyle=lqGrad(g,ax+ux*R,ay+uy*R,ax-ux*R,ay-uy*R,al);
+  g.fill();
+  /* 2. 暗边（上缘略重、下缘略轻，像金属立起来的那一圈） */
+  g.strokeStyle='rgba(20,24,27,'+(.48*al).toFixed(3)+')';
+  g.lineWidth=Math.max(1,ws[0]*.10);g.stroke();
+  /* 3. 高光：宽一道淡白 + 细一道纯白，中段最亮 */
+  const mid=[];let wsum=0;
+  for(let i=0;i<n;i++){
+    mid.push({x:pts[i].x+(up[i].x-pts[i].x)*.42,y:pts[i].y+(up[i].y-pts[i].y)*.42});
+    wsum+=ws[i];
+  }
+  const wavg=wsum/n;
+  g.lineCap='round';
+  g.strokeStyle='rgba(255,255,255,'+(.46*al).toFixed(3)+')';
+  g.lineWidth=Math.max(1,wavg*.42);
+  g.beginPath();g.moveTo(mid[0].x,mid[0].y);
+  for(let i=1;i<n;i++)g.lineTo(mid[i].x,mid[i].y);
+  g.stroke();
+  g.strokeStyle='rgba(255,255,255,'+(.96*al).toFixed(3)+')';
+  g.lineWidth=Math.max(.8,wavg*.14);
+  g.beginPath();g.moveTo(mid[0].x,mid[0].y);
+  for(let i=1;i<n;i++)g.lineTo(mid[i].x,mid[i].y);
+  g.stroke();
+  /* 4. 液面暗带：几道横跨的细暗线，液体的曲率才不像一根铁棍 */
+  g.strokeStyle='rgba(26,31,35,'+(.30*al).toFixed(3)+')';
+  for(let b=0;b<3;b++){
+    const i2=Math.round((n-1)*(.20+b*.24));
+    if(i2<1||i2>=n-1)continue;
+    const w=ws[i2]*.5;
+    g.lineWidth=Math.max(.8,w*.13);
+    g.beginPath();
+    g.moveTo(pts[i2].x+nrm[i2].x*w*.94,pts[i2].y+nrm[i2].y*w*.94);
+    g.lineTo(pts[i2].x-nrm[i2].x*w*.70,pts[i2].y-nrm[i2].y*w*.70);
+    g.stroke();
+  }
+  /* 5. 镜面闪点与挂着的串珠 */
+  for(let sI=0;sI<3;sI++){
+    const i2=Math.round((n-1)*(.18+sI*.26));
+    if(i2<1||i2>=n-1)continue;
+    const rr=ws[i2]*.26*al;
+    g.fillStyle='rgba(255,255,255,'+(.95*al).toFixed(3)+')';
+    g.beginPath();g.ellipse(mid[i2].x,mid[i2].y,rr*.40,rr,0,0,TAU);g.fill();
+  }
+  if(o.b)for(let b=0;b<3;b++){
+    const i2=Math.round((n-1)*(.30+b*.20));
+    if(i2<1||i2>=n-1)continue;
+    const sg=(b%2?-1:1),w=ws[i2]*.5;
+    lqBead(g,pts[i2].x+nrm[i2].x*w*1.12*sg,pts[i2].y+nrm[i2].y*w*1.12*sg,ws[i2]*.15,al*.92);
+  }
+  g.restore();
+}
+function lqSplash(g,x,y,u,v,dir,bp,al){
+  const q=easeOut(clamp(bp,0,1));
+  const fade=clamp(1-Math.max(0,(bp-.55)/.45),0,1)*al;
+  if(fade<=0)return;
+  g.save();
+  /* 砸点先摊成一枚银饼 */
+  if(bp<.60){
+    const sq=clamp(bp/.60,0,1);
+    const rx=u*(v?.145:.125)*(1+sq*.55),ry=u*(v?.105:.085)*(1-sq*.24);
+    const gr=g.createLinearGradient(x,y-ry,x,y+ry);
+    gr.addColorStop(0,'rgba(255,255,255,'+(.97*fade).toFixed(3)+')');
+    gr.addColorStop(.30,'rgba(214,225,232,'+(.95*fade).toFixed(3)+')');
+    gr.addColorStop(.62,'rgba(84,96,105,'+(.94*fade).toFixed(3)+')');
+    gr.addColorStop(1,'rgba(44,52,58,'+(.92*fade).toFixed(3)+')');
+    g.fillStyle=gr;
+    g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill();
+    g.strokeStyle='rgba(22,26,29,'+(.38*fade).toFixed(3)+')';g.lineWidth=Math.max(1,u*.0042);g.stroke();
+    g.strokeStyle='rgba(255,255,255,'+(.80*fade).toFixed(3)+')';g.lineWidth=Math.max(.8,u*.0038);
+    g.beginPath();g.ellipse(x,y-ry*.18,rx*.78,ry*.52,0,0,TAU);g.stroke();
+    /* 溅开的三道水痕：落在来势的那一侧 */
+    g.strokeStyle='rgba(30,36,40,'+(.30*fade).toFixed(3)+')';
+    for(let sp2=0;sp2<3;sp2++){
+      const yy=y+(sp2-1)*ry*.58, ln=rx*(1.05-sp2*.15);
+      g.lineWidth=Math.max(.7,u*.0032);
+      g.beginPath();g.moveTo(x-ln*dir,yy);g.lineTo(x-ln*.25*dir,yy);g.stroke();
+    }
+  }
+  /* 两圈环：一道白、一道淡墨压外 */
+  for(let i=0;i<2;i++){
+    const rr=u*(.09+q*(.24+i*.11));
+    g.strokeStyle='rgba(255,255,255,'+(.52*(1-q)*fade).toFixed(3)+')';
+    g.lineWidth=Math.max(1,u*.009*(1-q));
+    g.beginPath();g.ellipse(x,y,rr,rr*(v?.82:.58),0,0,TAU);g.stroke();
+    g.strokeStyle='rgba(24,29,33,'+(.26*(1-q)*fade).toFixed(3)+')';
+    g.lineWidth=Math.max(1,u*.004*(1-q));
+    g.beginPath();g.ellipse(x,y,rr*1.07,rr*(v?.87:.63),0,0,TAU);g.stroke();
+  }
+  /* 银珠四散：甲式顺着刺的方向往前泼，乙式往上炸；方向随出手的人翻转 */
+  const nb=v?11:9;
+  for(let i=0;i<nb;i++){
+    const j=Math.sin(i*7.31)+Math.sin(i*3.17)*.5;
+    const ang=(v?(-2.42+i*.28):(-1.10+i*.30))+j*.13;
+    const dd=u*(.05+q*(.30+Math.abs(j)*.12));
+    const bx=x+Math.cos(ang)*dd*dir, by=y+Math.sin(ang)*dd+u*(v?-.17:.10)*q*q;
+    lqBead(g,bx,by,u*(.021+Math.abs(j)*.013)*(1-q*.40),fade);
+  }
+  g.restore();
+}
+function fxArmorLiquid(who,tx,ty,ms){
+  const a=anchor(who),u=geo.unit(),dir=a.dir||1,v=fxAlt('fy3atk');
+  const sx=a.x+dir*u*.105, sy=a.y+u*.070, dur=ms||470, w0=u*.080;
+  /* 起手：甲上的银液先聚到胸前，越聚越紧 */
+  addFx('lqg',260,(g,p)=>{
+    const q=easeOut(clamp(p*1.70,0,1)),al=clamp(1-(p-.42)/.58,0,1);
+    for(let i=0;i<9;i++){
+      const ang=-2.42+i*.62, rr=u*(.26-.215*q);
+      lqBead(g,a.x+Math.cos(ang)*rr*dir,a.y+Math.sin(ang)*rr*.78,u*(.021+.013*q),al*.88);
+    }
+    /* 聚成一小汪，压在手前 */
+    lqBead(g,sx-dir*u*.03,sy,u*(.030+.032*q),al*.95);
+  });
+  addFx('lq',dur,(g,p)=>{
+    const grow=easeOut(clamp((p-.06)/.36,0,1));
+    const back=easeOut(clamp((p-.60)/.40,0,1));
+    const reach=grow*(1-back), al=clamp(1-back*1.15,0,1);
+    if(reach>.03&&al>.03){
+      const ex=sx+(tx-sx)*reach, ey=sy+(ty-sy)*reach;
+      const cx=(sx+ex)*.5+u*.02*Math.sin(p*7.1), cy=(sy+ey)*.5+u*((v?-.38:.07)+.05*Math.sin(p*9.3));
+      const N=18,pts=[],ws=[];
+      for(let i=0;i<=N;i++){
+        const k=i/N;
+        const ix=(1-k)*(1-k)*sx+2*(1-k)*k*cx+k*k*ex;
+        const iy=(1-k)*(1-k)*sy+2*(1-k)*k*cy+k*k*ey;
+        /* 液面本身在动：一条细波，别画成直的钢筋 */
+        const wob=1+.19*Math.sin(k*8.6+p*7.4)+.06*Math.sin(k*15.0-p*5.0);
+        let w=w0*(.80+.52*Math.sin(Math.PI*clamp(k*.92+.04,0,1)));
+        w*=(1+.34*Math.pow(k,6));             /* 越往前越沉，像一团被甩出去的水银 */
+        if(v)w*=(1+.62*Math.pow(k,2.6));      /* 乙式：顶端坠着一大团 */
+        w*=(v?(1-.40*Math.pow(k,7)):(1-.92*Math.pow(k,9)));   /* 甲式收成枪尖 */
+        w*=(.34+.66*Math.min(1,k*7));                         /* 起端从甲里抽出来，不留断口 */
+        pts.push({x:ix,y:iy});ws.push(w*wob);
+      }
+      lqBody(g,pts,ws,al,{b:true});
+      /* 底下挂着的两滴：液身自己也在往下淌 */
+      for(let dq=0;dq<2;dq++){
+        const i2=Math.round(N*(.40+dq*.24));
+        if(i2<1||i2>=N)continue;
+        lqBead(g,pts[i2].x+u*.004*(dq?1:-1),pts[i2].y+ws[i2]*.66+u*.010+u*.010*Math.sin(p*11+dq*2.1),
+               ws[i2]*.14,al*.82);
+      }
+    }
+    if(p>.44)lqSplash(g,tx,ty,u,v,dir,clamp((p-.44)/.34,0,1),al);
+  });
 }
 
 /* 门：普通反弹（返一格）——甲式三道回风弧荡出去，乙式身前立一面小铜镜，把来招照回去；
@@ -4491,7 +4701,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.12';
+const VERSION='2.12.13';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -16089,7 +16299,7 @@ function loop(){
     if(!isDeckFx(e))continue;
     const p=(t-e.t0)/e.dur;
     if(p>=1){FX.splice(i,1);continue;}
-    e.draw(ctx,clamp(p,0,1));
+    try{e.draw(ctx,clamp(p,0,1));}catch(err){}
   }
   /* 气阵先画、近舷后压：人站在船里，脚下这点光也该在舷板后面 */
   drawQiFloor(ctx);
@@ -18049,12 +18259,16 @@ async function resolveRound(){
     const ultCounter=async(who,foeLethal)=>{
       const foe=who==='me'?'ai':'me';
       const myB=baseAnchor(who),u3=geo.unit();
+      const tg0=anchor(foe);
       fxSpeedLines(who);fxDust(myB.x,myB.dir,7);
       playAnim(who,'slash',520);
+      /* 金属流体：甲上的银聚到胸前、再刺出去；液柱在冲上去这 210ms 里长到对面 */
+      fxArmorLiquid(who,tg0.x,tg0.y-u3*.02,470);
       await w(moveTo(who,myB.dir*u3*.34,0,140));
+      await w(70);
       const fo2=anchor(foe);
       burstAt(fo2.x,fo2.y,C.gold,1);
-      fxImpact(fo2.x,fo2.y,1);
+      fxImpact(fo2.x,fo2.y,1,.0);
       flash(foe,85);hitStop(120);camPunch(1.06,11);SFX.hit();
       addStain(fo2.x,1);
       floatWord('装 甲 · 反 手');
