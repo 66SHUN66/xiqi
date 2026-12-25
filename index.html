@@ -177,7 +177,7 @@ body{
   position:relative;overflow:hidden;opacity:.9;
 }
 .ban::after{content:"";position:absolute;left:-8%;top:50%;width:116%;height:1px;background:var(--red);transform:translateY(-50%) rotate(-4deg);}
-/* 属性栏：无限战争专用，名字底下那一排——四钮此刻的格数与神珠进度。
+/* 属性栏：无限乱斗专用，名字底下那一排——四钮此刻的格数与神珠进度。
    一格一签摊开，签面与字号都比原先大一号，隔着半条船也数得清 */
 .statRow{
   display:flex;gap:7px;flex-wrap:wrap;margin-top:6px;
@@ -198,7 +198,7 @@ body{
   background:linear-gradient(180deg,rgba(255,250,232,.74),rgba(246,234,206,.52));}
 .statRow span.zhu b{color:rgba(110,78,16,.98);}
 .statRow .low b{color:var(--red);}
-/* 无限战争：血不写数，改由名字两侧的红星报——几颗星便是还剩几格，上限一概不写 */
+/* 无限乱斗：血不写数，改由名字两侧的红星报——几颗星便是还剩几格，上限一概不写 */
 .hpStars{display:none;align-items:center;gap:2.5px;flex:0 0 auto;}
 body.infmode .hpStars,body.trmode .hpStars,body.ultmode .hpStars{display:inline-flex;}
 .hpStars em.ovf{
@@ -417,7 +417,7 @@ body.kb .skill .disc{transition:transform .16s ease;}
 .skill .nm{font-size:calc(var(--s)*.29);font-weight:700;letter-spacing:.06em;line-height:1;margin-top:-1px;}
 /* 四字钮（防御加强 / 攻击加强）：字缩一档、断成两行等长，才不会胀出圆盘 */
 .skill.k4 .nm{font-size:calc(var(--s)*.215);line-height:1.12;letter-spacing:0;width:2.2em;word-break:break-all;}
-/* 无限战争：攻/防当前格数、两个加强攒着的格数 */
+/* 无限乱斗：攻/防当前格数、两个加强攒着的格数 */
 /* 三合一择：每满三合铺三张牌（各人各抽一副），点一张，暗影同时自己择一张。
    牌面只报「此刻几格 → 加一格」，别的字一概不留。
    尺寸一律按舞台（--sw / --sh）算：竖握转屏时 vw/vh 是反的，牌会被挤成竖条。 */
@@ -1438,7 +1438,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
               <div class="keyModelRow" id="keyModelRow">
                 <button class="keyModel on" id="keyModelRank" data-m="rank">排 位 模 式</button>
                 <button class="keyModel" id="keyModelQ6" data-m="q6">五 气 对 决</button>
-                <button class="keyModel" id="keyModelInf" data-m="inf">无 限 战 争</button>
+                <button class="keyModel" id="keyModelInf" data-m="inf">无 限 乱 斗</button>
                 <button class="keyModel" id="keyModelTri" data-m="tri">三 足 鼎 立</button>
                 <button class="keyModel" id="keyModelUlt" data-m="ult">终 极 战 争</button>
               </div>
@@ -1562,9 +1562,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.8.5</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.8.6</b><i>2026.12.25</i><span class="new">最 新</span></div>
       <ul class="loglist">
-        <li>键位的<b>大小</b>改成<b>按局制各存一套</b>：在<b>无限战争</b>里把「轰」放大，排位里的「轰」不再跟着一起变。上方五枚标签各管自己那一套的<b>手位与大小</b>，「改回默认」也只清当前这一套，别的局制不会被连带清掉。升级时把旧的统一大小原样抄进五套，谁也不会因为升级而变样。</li>
+        <li><b>无限战争</b>改叫<b>无限乱斗</b>——择局页的局签、卡片名、键位摆位的标签、开场教程、规则书、对局里那一行都被换成新名，局制本身一格没动。</li>
+        <li><b>神珠</b>不再是「集齐三颗即胜」，改成<b>比对面多三颗才算赢</b>：对面手上有一颗，我就得攒到<b>四颗</b>；对面四颗，我就要七颗。各人各自往上攒，谁先压出三颗谁收。名字底下那签跟着变成「我有几颗 / 攒到几颗才算赢」，分母随对面的珠数走；强化牌那行也按这个口径报「再集几颗即胜」。</li>
+      </ul>
+      <div class="logrow"><b>v2.8.5</b><i>2026.12.25</i></div>
+      <ul class="loglist">
+        <li>键位的<b>大小</b>改成<b>按局制各存一套</b>：在<b>无限乱斗</b>里把「轰」放大，排位里的「轰」不再跟着一起变。上方五枚标签各管自己那一套的<b>手位与大小</b>，「改回默认」也只清当前这一套，别的局制不会被连带清掉。升级时把旧的统一大小原样抄进五套，谁也不会因为升级而变样。</li>
       </ul>
       <div class="logrow"><b>v2.8.4</b><i>2026.12.25</i></div>
       <ul class="loglist">
@@ -1580,7 +1585,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       </ul>
       <div class="logrow"><b>v2.8.1</b><i>2026.12.25</i></div>
       <ul class="loglist">
-        <li>键位摆位的标签栏从两枚扩到<b>五枚</b>：<b>排位模式 / 五气对决 / 无限战争 / 三足鼎立 / 终极战争</b>，每一局各存<b>一套</b>自己的键位，互不顶掉——五气从前跟排位共用一手位子，如今单开一套。旧版存下的手位照旧认作排位那一套，其余从头摆。</li>
+        <li>键位摆位的标签栏从两枚扩到<b>五枚</b>：<b>排位模式 / 五气对决 / 无限乱斗 / 三足鼎立 / 终极战争</b>，每一局各存<b>一套</b>自己的键位，互不顶掉——五气从前跟排位共用一手位子，如今单开一套。旧版存下的手位照旧认作排位那一套，其余从头摆。</li>
       </ul>
       <div class="logrow"><b>v2.8.0</b><i>2026.12.25</i></div>
       <ul class="loglist">
@@ -1633,19 +1638,19 @@ body.force-land .bootIn{transform:rotate(90deg);}
       </ul>
       <div class="logrow"><b>v2.6.8</b><i>2026.12.24</i></div>
       <ul class="loglist">
-        <li>无限战争：四钮一并不堪用（<b>皆被封</b>、或安与闪都用尽）时，这一合<b>什么都不做</b>，
+        <li>无限乱斗：四钮一并不堪用（<b>皆被封</b>、或安与闪都用尽）时，这一合<b>什么都不做</b>，
         空过；不再顶着被封的招硬发，也不再默认补血。</li>
       </ul>
       <div class="logrow"><b>v2.6.7</b><i>2026.12.24</i></div>
       <ul class="loglist">
-        <li>无限战争<b>血不设上限</b>：<b>回</b>补多少就落多少，不再封在十格。</li>
+        <li>无限乱斗<b>血不设上限</b>：<b>回</b>补多少就落多少，不再封在十格。</li>
         <li>名字旁的红星<b>最多挂十颗</b>，血超过十格就在星后写<b>实数</b>（如十一格即写 11）。</li>
       </ul>
       <div class="logrow"><b>v2.6.6</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>三足鼎立：盾、门、书<b>这一合用完就散</b>，不再带进下一合横在中线上。</li>
         <li>神珠抽到手后<b>绕身打转</b>：有几颗便绕几颗，转到人前更大更亮。</li>
-        <li>无限战争名字底下那排<b>放大一号</b>：安／闪／轰／回 各成一签，末尾一签报神珠几颗。</li>
+        <li>无限乱斗名字底下那排<b>放大一号</b>：安／闪／轰／回 各成一签，末尾一签报神珠几颗。</li>
       </ul>
       <div class="logrow"><b>v2.6.5</b><i>2026.12.24</i></div>
       <ul class="loglist">
@@ -1668,7 +1673,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="logrow"><b>v2.6.2</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>三足主图<b>重画竹林</b>：竹竿一节一节连着，节上有横箍、半腰挂叶，左右各两竿把广场框住；标靶的<b>朱环收小</b>，落在头顶不压人。</li>
-        <li>无限战争主图那位<b>暗影对手</b>补上了头、颈、袍角与两只脚，不再是一枚糊到地上的黑块；朱红眼照旧。</li>
+        <li>无限乱斗主图那位<b>暗影对手</b>补上了头、颈、袍角与两只脚，不再是一枚糊到地上的黑块；朱红眼照旧。</li>
         <li>「敬请期待」那格换成一叶<b>薄帘孤舟</b>，去掉原先像脏条的七道灰竖线。</li>
       </ul>
       <div class="logrow"><b>v2.6.1</b><i>2026.12.24</i></div>
@@ -1680,7 +1685,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="logrow"><b>v2.6.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
         <li>五气对决的暗影重学一遍：<b>不再开局就轰</b>——那一刀送进对手的安里就再也拿不回来；对手凑得出轰时<b>先安</b>把他的轰摘掉，安落地了才倾泻。<b>一路立墙磨到四十合</b>的打法不再稳吃。</li>
-        <li>无限战争改成<b>数刀数</b>：我收他更快就砍，一样快就先免掉这一手，落后才轮到闪与回；<b>强化优先压轰</b>，回只补到挡得住一刀为止。</li>
+        <li>无限乱斗改成<b>数刀数</b>：我收他更快就砍，一样快就先免掉这一手，落后才轮到闪与回；<b>强化优先压轰</b>，回只补到挡得住一刀为止。</li>
         <li>三足鼎立把<b>双刀</b>与<b>大防</b>提上来：一格血的三人局里，双刀是一记收两个人的招，大防正好挡两人同打的总和。</li>
       </ul>
       <div class="logrow"><b>v2.5.0</b><i>2026.12.24</i></div>
@@ -1692,7 +1697,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
       </ul>
       <div class="logrow"><b>v2.4.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
-        <li>娱乐择局改<b>左签右图</b>：左边一列四枚局签（五气对决 / 无限战争 / 三足鼎立 / 敬请期待），样式与设置页那排标签一般；右边只摆<b>当前这一局</b>的主图。</li>
+        <li>娱乐择局改<b>左签右图</b>：左边一列四枚局签（五气对决 / 无限乱斗 / 三足鼎立 / 敬请期待），样式与设置页那排标签一般；右边只摆<b>当前这一局</b>的主图。</li>
         <li>图不再挤成一条：一屏只露一局，主图放到<b>四成屏高</b>，题名与「局 制」方框的字也随之放大，规矩看得清。</li>
         <li>点签即换，换到哪局就把那局的主图重绘一遍（画布要露出来才量得出尺寸）；「开战」「新手教程」照旧在右侧卡里。</li>
       </ul>
@@ -1721,10 +1726,10 @@ body.force-land .bootIn{transform:rotate(90deg);}
       </ul>
       <div class="logrow"><b>v2.0.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
-        <li>娱乐择局改<b>四等分</b>：左上五气对决、右上无限战争、左下<b>三足鼎立</b>、右下敬请期待；每张大图底下照旧一口「局 制」方框，右侧并添一枚<b>新手教程</b>，四个局各有各的课。</li>
+        <li>娱乐择局改<b>四等分</b>：左上五气对决、右上无限乱斗、左下<b>三足鼎立</b>、右下敬请期待；每张大图底下照旧一口「局 制」方框，右侧并添一枚<b>新手教程</b>，四个局各有各的课。</li>
         <li>新增<b>三足鼎立</b>：第一人称坐在<b>船头</b>，左 <b>墨影</b>、右 <b>孤鸿</b>，各五格血、起手两口气。每合三人同时出手，你只打<b>被朱环标中的那一位</b>——<b>转手机</b>（陀螺仪）或按 <b>‹ ›</b> 两枚箭头换靶，默认先标血最少者；标靶头顶悬一枚<b>朱环信标</b>，环垂倒三角正指眉心。防御只挡一格，横劈破甲；两位暗影彼此是仇家、也会互砍，三十六合不决便由江心收场。</li>
-        <li>无限战争的血星改<b>单侧</b>：自家星挂在名字<b>右</b>、对面星挂在名字<b>左</b>，只报还剩几格，不报上限。</li>
-        <li>无限战争的<b>安</b>改成真的封招：被安掉的那一手<b>本局永废</b>，暗影也会改挑还能使的招；此后每三合弹强化牌时，被封那一手的牌面换作 <b>解封</b>，解封照旧带着原有的加强。安本身也使不出第二回。</li>
+        <li>无限乱斗的血星改<b>单侧</b>：自家星挂在名字<b>右</b>、对面星挂在名字<b>左</b>，只报还剩几格，不报上限。</li>
+        <li>无限乱斗的<b>安</b>改成真的封招：被安掉的那一手<b>本局永废</b>，暗影也会改挑还能使的招；此后每三合弹强化牌时，被封那一手的牌面换作 <b>解封</b>，解封照旧带着原有的加强。安本身也使不出第二回。</li>
       </ul>
       <div class="logrow"><b>v1.9.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
@@ -1734,18 +1739,18 @@ body.force-land .bootIn{transform:rotate(90deg);}
       </ul>
       <div class="logrow"><b>v1.8.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
-        <li>无限战争：<b>回在先，轰在后</b>。对面只剩两格，挨一记 3 格之前先回满两格——补完还够不着，这一记便不算收人；补完仍然不足，才当场败下。</li>
+        <li>无限乱斗：<b>回在先，轰在后</b>。对面只剩两格，挨一记 3 格之前先回满两格——补完还够不着，这一记便不算收人；补完仍然不足，才当场败下。</li>
         <li>双方的血改由<b>名字两侧的红星</b>报：有几颗星，还剩几格。上限一概不写，血少了星星便少一枚。</li>
         <li>设置左栏「客 服」之下添一页<b>推 荐</b>：同门之作《火柴人决斗》，附图一张，点开即往。</li>
       </ul>
       <div class="logrow"><b>v1.7.0</b><i>2026.12.24</i></div>
       <ul class="loglist">
-        <li>无限战争整局另起：<b>四个钮</b>——<b>安</b>（免这一记，还把对面这一手一并作废；开局一次）、<b>闪</b>（只避伤害，回血照旧；开局一次）、<b>轰</b>（3 格）、<b>回</b>（回 2 格，血没有上限，越回越多）。两边各起手 <b>十格血</b>，血<b>不设上限</b>；名字旁最多挂十颗红星，超出的实数写在星后。<b>气不竭</b>。四钮一并不堪用（皆被封、或安与闪都用尽）时，这一合<b>只能空过</b>。</li>
+        <li>无限乱斗整局另起：<b>四个钮</b>——<b>安</b>（免这一记，还把对面这一手一并作废；开局一次）、<b>闪</b>（只避伤害，回血照旧；开局一次）、<b>轰</b>（3 格）、<b>回</b>（回 2 格，血没有上限，越回越多）。两边各起手 <b>十格血</b>，血<b>不设上限</b>；名字旁最多挂十颗红星，超出的实数写在星后。<b>气不竭</b>。四钮一并不堪用（皆被封、或安与闪都用尽）时，这一合<b>只能空过</b>。</li>
         <li><b>每三合</b>双方各择一次强化：弹四张牌——安多一次 / 闪多一次 / 轰多一格 / 回多一格，各长各的，<b>没有上限</b>。局也不设合数上限，四十合判和那条收了。</li>
         <li>名字底下添一行<b>属性栏</b>：血、安、闪、轰、回此刻各是几，一眼看得全；四枚钮上直接写着自家的格数与余次。</li>
         <li>掉血与回血各弹一枚小字，<b>红者失血、绿者得血</b>，不落在画面正中，只贴着人物的身子往上飘。</li>
         <li>开局读数由三秒改<b>两秒</b>：2·1 各落一拍，数完才起环。</li>
-        <li>无限战争教学重写六步；择局图下的「局 制」方框、规则书「局制」一段、键位摆位的「无限七钮」一并换成四钮。</li>
+        <li>无限乱斗教学重写六步；择局图下的「局 制」方框、规则书「局制」一段、键位摆位的「无限七钮」一并换成四钮。</li>
       </ul>
       <div class="logrow"><b>v1.6.2</b><i>2026.12.24</i></div>
       <ul class="loglist">
@@ -1765,12 +1770,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <ul class="loglist">
         <li>娱乐两张大图底下各圈一道<b>「局 制」</b>方框，把这一局的规矩压在大图底下；「开 战」右边再添一枚同款<b>「新 手 教 程」</b>，按在哪局底下就只教哪一局。</li>
         <li><b>五气对决五步</b>：普攻一格一条命 → 防御抵一格 → 吸气封顶五口 → 安只免不封 → 轰两格收人。</li>
-        <li><b>无限战争七步</b>，一钮一步：攻击 → 防御 → 攻击加强 → 防御加强 → 吸血 → 安 → 闪。钮上直接写着攻防当下的格数。</li>
+        <li><b>无限乱斗七步</b>，一钮一步：攻击 → 防御 → 攻击加强 → 防御加强 → 吸血 → 安 → 闪。钮上直接写着攻防当下的格数。</li>
         <li>教学结束幕：副题与主钮都随局制改写，课后只留「调键」一张（娱乐不上榜），「返回」回的是择局那一屏；收束时棋盘顶栏一并退净，只留一张纸。</li>
       </ul>
       <div class="logrow"><b>v1.5.0</b><i>2026.12.23</i></div>
       <ul class="loglist">
-        <li>无限战争整局重做：不再是八招随手放，换成<b>七个钮</b>——安、吸血、闪、防御、防御加强、攻击、攻击加强。每回合只按一个，两边同一套。</li>
+        <li>无限乱斗整局重做：不再是八招随手放，换成<b>七个钮</b>——安、吸血、闪、防御、防御加强、攻击、攻击加强。每回合只按一个，两边同一套。</li>
         <li><b>安</b>耗两气、一局一次，那一记全免；<b>闪</b>一局一次，本回合一切来招落空；<b>防御</b>挡一格；<b>攻击</b>打一格。</li>
         <li><b>吸血</b>：命的上限永久加一格，同时把这一格补上——一条命起步，越吸越经打，没有上限。</li>
         <li><b>防御加强 / 攻击加强</b>：每按一次攒一格，下一回防御／攻击就多挡或多打一格；那一记使出去之后，立刻归回一格，再攒再涨。攒多少格由你自己掌握，也没有上限。</li>
@@ -1788,18 +1793,18 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <ul class="loglist">
         <li>六气对决里，两招撞在一起不再互相卸力：<b>各挨各的</b>——你轰过去两格，他劈回来一格，就得两格都吃下。以前势均力敌便双双归零，谁都在原地磨；现在每一招都算数，局数从十几回合压回到四五回合。</li>
         <li>连带的规矩也立住了：防御只削一格，挡不住轰；气少的人不敢再干等着防，得拿真招去换。同归于尽也成了能出现的一种收场（双方同时破尽最后一格即「同 尽」）。</li>
-        <li>排位与无限战争照旧对撞相消，一击定生死。</li>
+        <li>排位与无限乱斗照旧对撞相消，一击定生死。</li>
       </ul>
       <div class="logrow"><b>v1.3.0</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>六气对决由「一击定生死」改成<b>三格命</b>：起手六口气、三格命，挨一下不再当场躺下，命破尽才收场。顶栏各挂三点朱砂，破一格褪一环。</li>
-        <li>因此轰（2 格）成了真正的杀着——两发就要命；防御能削掉它一格，只剩一格进身；普攻、横劈的一格也不再是废招，磨得动了。排位与无限战争照旧一击定生死。</li>
+        <li>因此轰（2 格）成了真正的杀着——两发就要命；防御能削掉它一格，只剩一格进身；普攻、横劈的一格也不再是废招，磨得动了。排位与无限乱斗照旧一击定生死。</li>
         <li>择局幕的规矩行、规则书「局制」一段随之改写。</li>
       </ul>
       <div class="logrow"><b>v1.2.15</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>暗影从六气对决里撤了：那一局不再有第三者从江心长出、两个人一并收走——各吸各的气，气断了就靠吸回来续，输赢照常论，谁也不替谁收场。</li>
-        <li>暗影换了个位置站：无限战争的对面不再是一位同行的人，而是江心洇出来的<b>暗影</b>——通身是墨、无面，只两点朱红细眼，一袭墨氅曳到水面上，身后洇一团墨气；八招照用，气照旧不竭。</li>
+        <li>暗影换了个位置站：无限乱斗的对面不再是一位同行的人，而是江心洇出来的<b>暗影</b>——通身是墨、无面，只两点朱红细眼，一袭墨氅曳到水面上，身后洇一团墨气；八招照用，气照旧不竭。</li>
         <li>顶栏对面写「暗影」二字，不再挂连胜，局印仍是「无 尽」。</li>
       </ul>
       <div class="logrow"><b>v1.2.14</b><i>2026.12.23</i></div>
@@ -1817,9 +1822,9 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <div class="logrow"><b>v1.2.12</b><i>2026.12.23</i></div>
       <ul class="loglist">
         <li>开场那一颗「开始对战」拆成两颗：排 位 模 式 走原来的章程，胜负、连胜、场次、云柜榜照记；娱 乐 模 式 只是过招，一律不进战绩、不上排行。</li>
-        <li>娱乐点开是一幕「择局」：六 气 对 决 与 无 限 战 争 两幅大图并排，图下各写一行规矩，点图或点「开战」即入局，右下「返回」退回首页。两幅图不是另画的插画，是从场上那幅画里直接取景——帆、日、远山、近水、船与两个墨人都是真的那一笔。</li>
+        <li>娱乐点开是一幕「择局」：六 气 对 决 与 无 限 乱 斗 两幅大图并排，图下各写一行规矩，点图或点「开战」即入局，右下「返回」退回首页。两幅图不是另画的插画，是从场上那幅画里直接取景——帆、日、远山、近水、船与两个墨人都是真的那一笔。</li>
         <li>六气对决：双方起手各六口气，吸气这一路当场封死，气只出不进；两边都见了底，江心洇出一团墨，一个比两人都高、通身是墨、无面只两点朱红眼的「暗影」从水里长出来，随手点两记——极光扫一记、金裂轰一记，随机分给两人，各收一个，两人同收即散。此局只论气，气尽便没有输赢。</li>
-        <li>无限战争：气不竭，八招随手放，其余章程与排位一般无二。</li>
+        <li>无限乱斗：气不竭，八招随手放，其余章程与排位一般无二。</li>
         <li>顶栏添了一枚局制小印（六气/无尽），无限局的气数显示为∞；娱乐局的结束页不再报战绩。</li>
       </ul>
       <div class="logrow"><b>v1.2.11</b><i>2026.12.23</i></div>
@@ -2062,7 +2067,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="watermark">戲</div>
     <nav class="funNav" id="funNav">
       <button class="funTab on" data-fun="q6">五 气 对 决</button>
-      <button class="funTab" data-fun="inf">无 限 战 争</button>
+      <button class="funTab" data-fun="inf">无 限 乱 斗</button>
       <button class="funTab" data-fun="tri">三 足 鼎 立</button>
       <button class="funTab" data-fun="ult">终 极 战 争</button>
     </nav>
@@ -2083,8 +2088,8 @@ body.force-land .bootIn{transform:rotate(90deg);}
         <div class="funCard" id="funCardInf">
           <div class="funArt"><canvas id="artInf"></canvas></div>
           <div class="funSide">
-          <div class="funName">无 限 战 争</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">只<b>四个钮</b>、各起手 <b>十格血</b>（血不设上限）、<b>气不竭</b>；每三合<b>摊三张、择一张</b>强化，<b>无上限</b>；被封的那手改为解封（不长格）；集齐<b>三颗神珠</b>此局立胜。</p></div>
+          <div class="funName">无 限 乱 斗</div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">只<b>四个钮</b>、各起手 <b>十格血</b>（血不设上限）、<b>气不竭</b>；每三合<b>摊三张、择一张</b>强化，<b>无上限</b>；被封的那手改为解封（不长格）；神珠<b>比对面多三颗</b>才算赢（对面有一颗，我就得攒到四颗）。</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funInf">开 战</button>
             <button class="funGo" id="tutInf">新 手 教 程</button>
@@ -2185,7 +2190,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <p><b>形态</b>　每招形态开局随机抽定，此后每过八回合整套换新；同一招双方形态必不相同。</p>
     <p><b>大师 · 宗师 · 至尊</b>　连胜三场称「大师」，名号转<b>铜</b>色，普攻、防御、轰各多一形：得「掌气」「金身」「金光」，反弹不加形。连胜六场再进一阶称「宗师」，名号转<b>银</b>。连胜九场到顶称「至尊」，名号与印改为<b>鎏金</b>。三档都随连胜一断即收回；对手连胜同理，AI 也会称号。</p>
     <p><b>双溺</b>　双方「吸气」皆被封死、且双方气数归零，此局再无气可涨——船身自中裂开，两人一并沉江，作和。</p>
-    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限战争</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各起手<b>十格血</b>、<b>血不设上限</b>（名字旁最多挂十颗红星，超出的实数写在星后）、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各<b>随机摊三张</b>强化（各抽各的，未必同一副），择一张——安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>（集齐三颗此局立胜）；<b>解封那张只解封，不再长格</b>；不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒）、<b>开局三人都是空手无气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格；<b>两记对着出手会相抵</b>——你打他、他也打你，两记对撞谁也不落，第三人若也朝你来，那一记照落；反弹只认<b>唯一的一击</b>，两人同打便不成立；每合<b>三秒</b>不削减；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>终极战争</b>（开局各<b>一格血、一条命</b>，起手只有<b>普通防御 / 吸气 / 普攻</b>三枚钮，先各<b>择一系</b>——防御 / 特殊 / 攻击；此后<b>每满三合</b>只在自己那一系里往上养一处，且<b>必须顺着枝来</b>——<b>上一枚没解锁，下一枚就点不了</b>（轰没养出来便点不了必杀技；手里只有<b>横劈</b>时，下一处只可点<b>开天辟地</b>或<b>轰</b>），<b>老招一枚不丢</b>。防御系：<b>终极防御</b>（1 气 · 同一枚盾叠两层同料，共挡两格）→ <b>终极装甲</b>（2 气 · 两层盾挡下这一刀，反手再补一记普攻；盾被劈穿则反手不落），另起一支 <b>普通反弹</b> → <b>终极反弹</b>（2 气 · 两道不同的门并立，两格以内的来招整记吞下、<b>来几格返几格</b>，三格的拦不住）。特殊系只管<b>次数</b>与<b>封禁</b>：<b>闪</b>多一次机会、不另立钮，<b>安</b>免一记并永封对面一手，<b>锁</b>（0 气）把人拎到半空、四肢一张，<b>被封的招当场全解回来</b>。攻击系：<b>轰</b>（2 气 · 2 格）→ <b>必杀技</b>（4 气 · 3 格 · 神龙吐焰，冰天吐一片冰锥），<b>横劈</b> → <b>开天辟地</b>（2 气 · <b>1 格</b> · 巨斧自天而降，<b>穿安破反弹</b>；<b>盾挡得住它，盾也不会被劈碎</b>））。四局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
+    <p><b>局制</b>　首屏两门：<b>排位</b>按上列规矩打，一击定生死，记账上榜；<b>娱乐</b>不计战绩，分<b>四等分</b>——左上<b>五气对决</b>（各起手<b>五口气</b>、只<b>一条命</b>，吸气照常且<b>不设上限</b>，用掉再吸、越吸越多；<b>安与排位同</b>——免掉那一记，还要把它封住；一击定生死，对撞势均则各自收招）、右上<b>无限乱斗</b>（只<b>四钮</b>：安 / 闪 / 轰 / 回，各起手<b>十格血</b>、<b>血不设上限</b>（名字旁最多挂十颗红星，超出的实数写在星后）、气不竭，安与闪开局各只能使一次，轰三格、回两格；<b>每三合</b>双方各<b>随机摊三张</b>强化（各抽各的，未必同一副），择一张——安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>（<b>比对面多三颗</b>才算赢——对面手上有一颗，我便得攒到四颗）；<b>解封那张只解封，不再长格</b>；不设上限，亦无合数上限；对面是江心洇出来的「暗影」——通身是墨、无面，只两点朱红眼）、左下<b>三足鼎立</b>（<b>石板广场、四面竹林</b>的第一人称，左 <b>大师没吃药</b>、右 <b>金色年华</b>，各 <b>一格血</b>（名字外侧一颗红星：亮着还在，暗了已出局；一击即倒）、<b>开局三人都是空手无气</b>；只见自己的两只手；每合三人同时出手，<b>谁打谁彼此不知</b>——你挨的是<b>另外两人打来的总和</b>，防御按总和挡 1 格、大防挡 2 格；<b>两记对着出手会相抵</b>——你打他、他也打你，两记对撞谁也不落，第三人若也朝你来，那一记照落；反弹只认<b>唯一的一击</b>，两人同打便不成立；每合<b>三秒</b>不削减；你只打<b>被朱环标中的那一位</b>，<b>转手机</b>或按 <b>‹ ›</b> 换靶，默认先标血最少者；八招之外另有 <b>双刀</b>（2 气，两人各 1 格）／<b>大防</b>（1 气，挡 2 格）；两位暗影挑靶<b>绝对随机</b>，三十六合不决由场心收局；你倒下后可择<b>继续观战</b>，把两人的结局看完）、右下<b>终极战争</b>（开局各<b>一格血、一条命</b>，起手只有<b>普通防御 / 吸气 / 普攻</b>三枚钮，先各<b>择一系</b>——防御 / 特殊 / 攻击；此后<b>每满三合</b>只在自己那一系里往上养一处，且<b>必须顺着枝来</b>——<b>上一枚没解锁，下一枚就点不了</b>（轰没养出来便点不了必杀技；手里只有<b>横劈</b>时，下一处只可点<b>开天辟地</b>或<b>轰</b>），<b>老招一枚不丢</b>。防御系：<b>终极防御</b>（1 气 · 同一枚盾叠两层同料，共挡两格）→ <b>终极装甲</b>（2 气 · 两层盾挡下这一刀，反手再补一记普攻；盾被劈穿则反手不落），另起一支 <b>普通反弹</b> → <b>终极反弹</b>（2 气 · 两道不同的门并立，两格以内的来招整记吞下、<b>来几格返几格</b>，三格的拦不住）。特殊系只管<b>次数</b>与<b>封禁</b>：<b>闪</b>多一次机会、不另立钮，<b>安</b>免一记并永封对面一手，<b>锁</b>（0 气）把人拎到半空、四肢一张，<b>被封的招当场全解回来</b>。攻击系：<b>轰</b>（2 气 · 2 格）→ <b>必杀技</b>（4 气 · 3 格 · 神龙吐焰，冰天吐一片冰锥），<b>横劈</b> → <b>开天辟地</b>（2 气 · <b>1 格</b> · 巨斧自天而降，<b>穿安破反弹</b>；<b>盾挡得住它，盾也不会被劈碎</b>））。四局开局都先数<b>两秒</b>，数完才起环；每一局都配一副<b>新手教程</b>。</p>
   </div>
 
   <div class="rotate"><div class="ph"></div><p>请 横 屏 开 局</p><span class="sub">建议用 <b>浏览器</b> 打开本页，全屏体验更佳</span></div>
@@ -2218,7 +2223,7 @@ const MOVES = {
   hg:{name:'轰',cost:3,dmg:2},
   /* 闪：不耗气、不伤人，只是身法避开本回合一切来招。全局限一次，且不算「招」，安封不到它 */
   sh:{name:'闪',cost:0,evade:1,once:1,unban:1},
-  /* 无限战争四钮：安 / 闪 / 轰 / 回。气不竭，四钮一概不吃气，
+  /* 无限乱斗四钮：安 / 闪 / 轰 / 回。气不竭，四钮一概不吃气，
      所以这里只记名目，格数（伤害、回血量、可用次数）一律记在 G 上，
      由「强化」去长——那几个数一局之内只会往上走 */
   hui:{name:'回',cost:0},
@@ -2543,7 +2548,7 @@ const formFor=(who,id)=>{
   return pool.indexOf(v)>=0?v:(pool[0]||v);
 };
 const ORDER = ['fy','xi','sg','ft','an','sh','hp','hg'];
-/* 无限战争四钮：左 回 / 安，右 轰 / 闪。攻守各占一手，暗影与你同一套 */
+/* 无限乱斗四钮：左 回 / 安，右 轰 / 闪。攻守各占一手，暗影与你同一套 */
 const INF_ORDER = ['hui','an','hg','sh'];
 /* 三足鼎立十招：八招俱全，另添 双刀 / 大防 */
 const TRI_ORDER = ['fy','xi','sg','hg','hp','an','sh','ft','df','sd'];
@@ -2569,7 +2574,7 @@ const CLUSTER = {
   left:{main:'fy',cy:.60,center:-90,dir:1,subs:['an','ft','sh']},
   right:{main:'xi',cy:.66,center:228,dir:-1,subs:['hg','hp','sg']}
 };
-/* 无限战争：左手 回（主）· 安（上），右手 轰（主）· 闪（上）。
+/* 无限乱斗：左手 回（主）· 安（上），右手 轰（主）· 闪（上）。
    四下里只这两手用得最频，所以两枚主键都压到贴边、加大；两枚一次的收在上头 */
 const CLUSTER_INF = {
   left:{main:'hui',cy:.62,center:-112,dir:1,subs:['an']},
@@ -2596,7 +2601,7 @@ const DEFAULT_SCALE={fy:1.24,xi:1.32,an:.92,ft:.92,sg:.92,hp:.90,hg:.90,sh:.86,
   hui:1.16,df:.94,sd:.92,
   /* 终极战争多出来的几枚：主键不变，养上去的略小一号，一排两三枚才不叠盘 */
   fy2:1.08,fy3:1.06,ft1:1.00,ft2:1.00,hg1:1.00,hg2:.96,hp2:.96,lk:1.00};
-/* 键位大小也按局制各存一套：无限战争里把「轰」调大，排位里的「轰」不该跟着变。
+/* 键位大小也按局制各存一套：无限乱斗里把「轰」调大，排位里的「轰」不该跟着变。
    取值一律现问「当前这一套」（面板里就是面板挑的那一套），没存过就落回默认。 */
 const scaleBag=()=>{const k=previewModel();return SET.scale[k]||(SET.scale[k]={});};
 const keyScale=id=>{const v=+scaleBag()[id];return v>0?v:(DEFAULT_SCALE[id]||1);};
@@ -2765,7 +2770,7 @@ const G = {
   aiPlan:null, history:[],
   score:{w:0,l:0}, rafId:0, t0:0
 };
-/* 局制：rank 排位（记榜）· q6 六气对决 · inf 无限战争。后两种属娱乐，一概不记账 */
+/* 局制：rank 排位（记榜）· q6 六气对决 · inf 无限乱斗。后两种属娱乐，一概不记账 */
 let MODE='rank';
 const IS_RANK=()=>MODE==='rank';
 const Q6_START=5;
@@ -2774,21 +2779,21 @@ const Q6_START=5;
 const Q6_HP=1;
 /* 五气局四十合不决，江心收场判和（气不设上限，久磨无益，须有个了断） */
 const Q6_MAX_ROUND=40;
-/* 无限战争：起手十格血、血不设上限、四钮、气不竭。安与闪一局各有次数（一开始各一次，靠强化去长），
+/* 无限乱斗：起手十格血、血不设上限、四钮、气不竭。安与闪一局各有次数（一开始各一次，靠强化去长），
    轰与回一开始就是 3 格伤害、2 格回血，也靠强化往上长。局不设合数上限。
-   另有一张「神珠」：集齐三颗不必再打，七珠天降直接收人 */
+   另有一张「神珠」：比对面多三颗就不必再打，七珠天降直接收人 */
 const INF_HP=10;
 const INF_AN=1, INF_SH=1, INF_DMG=3, INF_HEAL=2;
 /* 强化：每三合一次，只摊三张、择一张；玩家与暗影各抽各的三张，未必同一副 */
 const BOOST_EVERY=3;
 const BOOST_N=3;              /* 每回摊几张 */
-const ZHU_NEED=3;             /* 神珠集齐三颗：这一局不必再打，当场收 */
+const ZHU_LEAD=3;             /* 神珠要压对手三颗才算赢：对面手上有一颗，我便得攒到四颗 */
 const BOOSTS=[
   {k:'an', name:'安 · 多一次', unit:'次', tip:'安的使用次数 +1'},
   {k:'sh', name:'闪 · 多一次', unit:'次', tip:'闪的使用次数 +1'},
   {k:'hg', name:'轰 · 多一格', unit:'格', tip:'每记轰的伤害 +1'},
   {k:'hui',name:'回 · 多一格', unit:'格', tip:'每次回血 +1'},
-  {k:'zhu',name:'神珠 · 一颗', unit:'颗', tip:'集齐三颗 · 此局立胜'}
+  {k:'zhu',name:'神珠 · 一颗', unit:'颗', tip:'比对方多三颗 · 此局立胜'}
 ];
 const boostVal=(st,k)=>k==='an'?(st.anLeft|0):k==='sh'?(st.shLeft|0):k==='hg'?(st.hgDmg|0)
   :k==='zhu'?(st.zhu|0):(st.huiHeal|0);
@@ -3131,7 +3136,7 @@ function ultUpgrade(){
 
 // #region 结算内核
 /* ---------------- 结算内核 ---------------- */
-/* 无限战争：四钮自成一套。格数不写死在招里——
+/* 无限乱斗：四钮自成一套。格数不写死在招里——
    轰的伤害、回的回量、安与闪各剩几次，全记在 G 上，由「强化」一路往上长。
    安：这一记免掉，并且把对手这一回合的出手一并作废（回也回不成、轰也发不出）；
    闪：只是身法，避得掉轰，避不掉对手的「回」；两者都只此几下。 */
@@ -3247,7 +3252,7 @@ const wpick=list=>{
   for(const it of list){r-=Math.max(0,it[1]);if(r<=0)return it[0];}
   return list.length?list[list.length-1][0]:'fy';
 };
-/* 无限战争：四钮、十格血、气不竭。暗影只看公开场面——
+/* 无限乱斗：四钮、十格血、气不竭。暗影只看公开场面——
    自己还剩几格血、你上回合是按轰还是按回、你的轰此刻是几格。 */
 function aiChooseInf(){
   /* 四钮一并不堪用（皆被封、或安与闪都用尽）：这一合干脆不按，空过 */
@@ -3291,14 +3296,15 @@ function _aiChooseInf(){
 }
 /* 强化：暗影也每三合择一张，牌只从它自己抽到的那三张里挑（与你的未必相同）。
    血低取回、血厚取轰；被封的那一手若在这三张里，先解回来（解封不长格）；
-   神珠差一颗就成事，那份便压得住其余一切 */
+   神珠够压对面三颗就成事，那份便压得住其余一切 */
 function aiBoostPick(pool){
   const ai=G.ai;
   const P=(pool||[]).filter(k=>BOOSTS.some(b=>b.k===k));
   const cand=P.length?P:BOOSTS.map(b=>b.k);
   for(const k of ['hg','hui','an','sh'])if(cand.indexOf(k)>=0&&ai.banned.has(k))return k;
   const foeDmg=G.me.hgDmg||INF_DMG, heal=ai.huiHeal||INF_HEAL;
-  const need=Math.max(0,ZHU_NEED-(ai.zhu|0));
+  /* 要压对面三颗才算赢：自己还差几颗，按「对面手上 + 3 − 我有」算 */
+  const need=Math.max(0,((G.me.zhu|0)+ZHU_LEAD)-(ai.zhu|0));
   /* 回只补到「挡得住一刀」为止：回再多也收不了人，压轰才是收人的路 */
   const w=[['hg',4.0],['hui',heal<foeDmg?2.2:.35],
            ['an',(ai.anLeft|0)<=0?1.6:.5],['sh',(ai.shLeft|0)<=0?1.2:.45],
@@ -3759,7 +3765,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.8.5';
+const VERSION='2.8.6';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -3904,7 +3910,7 @@ function renderHud(){
     if(max>9)s+='<b class="ovf">+'+(max-9)+'</b>';
     el.innerHTML=s;
   }
-  /* 无限战争：键上挂此刻的格数与余次，名字底下再报一行总账 */
+  /* 无限乱斗：键上挂此刻的格数与余次，名字底下再报一行总账 */
   if(MODE==='inf'){
     const set=(id,txt)=>{const el=btnMe[id]&&btnMe[id].querySelector('.pw');
       if(el){el.textContent=txt;el.classList.toggle('on',!!txt);}};
@@ -3916,15 +3922,16 @@ function renderHud(){
       const el=btnMe[id]&&btnMe[id].querySelector('.pw');
       if(el){el.textContent='';el.classList.remove('on');}
     }
-    const row=(el,st)=>{
+    /* 末尾那签报「我有几颗 / 攒到几颗才算赢」——分母随对面手上的珠数走 */
+    const row=(el,st,od)=>{
       if(!el)return;
       el.classList.remove('hide');
       el.innerHTML='<span>安 <b>'+(st.anLeft|0)+'</b></span><span>闪 <b>'+(st.shLeft|0)+'</b></span>'+
         '<span>轰 <b>'+(st.hgDmg||INF_DMG)+'</b></span><span>回 <b>'+(st.huiHeal||INF_HEAL)+'</b></span>'+
-        '<span class="zhu">珠 <b>'+(st.zhu|0)+'</b><i>/</i>'+ZHU_NEED+'</span>';
+        '<span class="zhu">珠 <b>'+(st.zhu|0)+'</b><i>/</i>'+(((od&&(od.zhu|0))||0)+ZHU_LEAD)+'</span>';
     };
-    row(document.getElementById('statMe'),G.me);
-    row(document.getElementById('statAi'),G.ai);
+    row(document.getElementById('statMe'),G.me,G.ai);
+    row(document.getElementById('statAi'),G.ai,G.me);
     /* 血只以红星报数：自己的星挂在名字右侧、暗影的星挂在名字左侧，
        几颗星即是几格血；只报剩多少，不报上限 */
     /* 血没有上限：星只挂十颗，超出的实数写在星旁（十一格往上，就靠那个数报） */
@@ -5107,7 +5114,7 @@ function rollAcc(){
   DRESS.me=A;DRESS.ai=B;
 }
 const has=(who,k)=>ACC[who].indexOf(k)>=0;
-/* 无限战争的对面不是人，是江心洇出来的暗影：不抽装束，只一袭墨氅曳在水面上，
+/* 无限乱斗的对面不是人，是江心洇出来的暗影：不抽装束，只一袭墨氅曳在水面上，
    通身是墨、无面，头脸只留两点朱红细眼 */
 const FOE_SHADOW=()=>MODE==='inf'||MODE==='tri';
 const DRESS_SHADOW={tag:'暗影',acc:['披风','长袍'],idle:'c',ready:'readyB'};
@@ -6443,7 +6450,7 @@ function drawShadowThird(g){
   g.restore();
 }
 /* ---------------- 暗影当对手：脚下那洼墨与身后那团气 ----------------
-   无限战争的对面是江心洇出来的暗影，不是抽签抽来的人：它脚下总有一洼没干透的墨，
+   无限乱斗的对面是江心洇出来的暗影，不是抽签抽来的人：它脚下总有一洼没干透的墨，
    身后浮着一团比纸上更深的气，两缕墨丝自肩后起来、往上散开即止。 */
 function drawFoeAura(g,who){
   const a=anchor(who),u=geo.unit(),t=vnow(),gy=geo.ground()+MV[who].y;
@@ -14669,7 +14676,7 @@ const TUT_STEPS={
   ],
   inf:[
   {pick:'hg',ai:'hui',me:99,aiQ:99,
-   say:'无限战争：各起手 <b>十格血</b>、<b>血不设上限</b>、<b>气不竭</b>，只<b>四个钮</b>，每回合只按一个。先按 <b>轰</b>：3 格伤害，四下落满就是十二格——三记多就要人命。'},
+   say:'无限乱斗：各起手 <b>十格血</b>、<b>血不设上限</b>、<b>气不竭</b>，只<b>四个钮</b>，每回合只按一个。先按 <b>轰</b>：3 格伤害，四下落满就是十二格——三记多就要人命。'},
   {pick:'hui',ai:'hg',me:99,aiQ:99,
    say:'暗影这一记落在你身上，血掉三格。按 <b>回</b>：一记补两格，<b>血没有上限</b>，越回越多；名字旁最多挂十颗红星，十一格往上就在星后写实数。看名字底下那行字，四钮各剩多少都写在那里。'},
   {pick:'an',ai:'hg',me:99,aiQ:99,
@@ -14679,7 +14686,7 @@ const TUT_STEPS={
   {pick:'hg',ai:'an',me:99,aiQ:99,
    say:'安只作废「没发出来的那一手」，作废不了已经落到身上的。所以别把安当墙——墙要自己打回来。'},
   {pick:'hui',ai:'hui',me:99,aiQ:99,
-   say:'<b>每三合</b>，各<b>随机摊三张</b>强化牌、择一张：安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>。<b>没有上限</b>，也没有合数上限——这一局可以长到很长，看谁先把对面板成窟窿。<br>被封的那手会变成「解封」：只把这一手放回来，<b>不再长格</b>。神珠集齐<b>三颗</b>，七色珠自天而降，此局当场收。'}
+   say:'<b>每三合</b>，各<b>随机摊三张</b>强化牌、择一张：安多一次 / 闪多一次 / 轰多一格 / 回多一格，另有<b>神珠</b>。<b>没有上限</b>，也没有合数上限——这一局可以长到很长，看谁先把对面板成窟窿。<br>被封的那手会变成「解封」：只把这一手放回来，<b>不再长格</b>。神珠<b>比对面多三颗</b>才算赢：对面手上有一颗，我便得攒到四颗；够数那一刻，七色珠自天而降，此局当场收。'}
   ],
   ult:[
   {pick:'xi',ai:'xi',me:0,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg'],aiOwn:['fy','xi','sg'],
@@ -14818,7 +14825,7 @@ function tutFinish(){
       : '诀窍：<b>吸气、防御、普攻</b> 放拇指放松时的落点，<b>轰</b> 可稍远；右手主攻、左手补防最快。');
   $('#tutBack').textContent=TUT.from==='fun'?'返 回 择 局':'返 回 首 屏';
   $('#tutPlay').textContent=TUT.mode==='q6'?'开 始 五 气 对 决'
-    :TUT.mode==='inf'?'开 始 无 限 战 争'
+    :TUT.mode==='inf'?'开 始 无 限 乱 斗'
     :TUT.mode==='tri'?'开 始 三 足 鼎 立':'开 始 对 战';
   document.body.classList.add('tutend');
   $('#tutEnd').classList.remove('off');
@@ -15054,7 +15061,7 @@ function tick(t){
   if(left<=0){finishSelect();return;}
   G.rafId=requestAnimationFrame(tick);
 }
-/* 无限战争：四钮里此刻还按得动的那几手（未封、未用尽、气够）。
+/* 无限乱斗：四钮里此刻还按得动的那几手（未封、未用尽、气够）。
    一手都没有，这一合就只能空过——不许顶一手被封的招硬发出来 */
 function infHands(st){
   if(!st)return [];
@@ -15083,7 +15090,7 @@ function pick(id){
   if(PAUSED||EDIT)return;
   /* 三足里自己已经倒下：只剩观战，按键一概不接 */
   if(MODE==='tri'&&G.pl&&G.pl.hp<=0)return;
-  /* 本局没有这一钮（无限战争的四个钮与排位的八招不是同一套） */
+  /* 本局没有这一钮（无限乱斗的四个钮与排位的八招不是同一套） */
   if(id&&!modelHas(id))return;
   /* 开局墨帘还没收完（init，约一秒）时拍的键先记着，等本回合开选再兑现；
      急性子的第一拍不该掉在地上 */
@@ -15185,13 +15192,13 @@ function showTag(who,id){
 }
 
 /* 神珠：七色逐颗自天而降，每一颗都砸在这一人身上；七珠落尽，整身碎光。
-   三颗神珠集齐便不再打下去——这一局到此为止 */
+   比对面多出三颗便不再打下去——这一局到此为止 */
 const ZHU_PAL=['#b8332f','#cf7d24','#d8b93c','#4a8a56','#3a8b8d','#3a5c9c','#7a4788'];
 async function zhuRain(tgt){
   const a0=anchor(tgt),u=geo.unit(),top=-H*.12;
   /* 一颗离天、一颗尚在半空、一颗已经砸下去——三颗同时在画面上，七色才数得清 */
   const GAP=132,FALL=520;
-  floatWord('三 珠 既 齐 · 七 珠 天 降');
+  floatWord('三 珠 之 差 · 七 珠 天 降');
   await w(300);
   const T0=vnow();
   const at=async ms=>{const d=ms-(vnow()-T0);if(d>0)await w(d);};
@@ -15291,7 +15298,7 @@ function boostPick(){
         :(k==='zhu'
           ?(ord+'<b class="bn">'+b.name+'</b>'+
             '<span class="bv"><s>'+cur+'</s><em>'+(cur+1)+'</em><u>颗</u></span>'+
-            '<span class="bt">'+(cur+1>=ZHU_NEED?'这一颗集齐 · 此局立胜':'再集 '+(ZHU_NEED-cur-1)+' 颗即胜')+'</span>')
+            '<span class="bt">'+(cur+1>=(G.ai.zhu|0)+ZHU_LEAD?'这一颗到手 · 此局立胜':'再集 '+Math.max(0,(G.ai.zhu|0)+ZHU_LEAD-cur-1)+' 颗即胜')+'</span>')
           :(ord+'<b class="bn">'+b.name+'</b>'+
             '<span class="bv"><s>'+cur+'</s><em>'+(cur+1)+'</em><u>'+b.unit+'</u></span>'+
             '<span class="bt">'+b.tip+'</span>'));
@@ -15300,7 +15307,7 @@ function boostPick(){
     });
     const rb=$('#boostRound');
     if(rb)rb.textContent='第 '+String(G.round).padStart(2,'0')+' 合 · 三 张 择 一'
-      +((G.me.zhu|0)>0?' · 神珠 '+G.me.zhu+'/'+ZHU_NEED:'');
+      +((G.me.zhu|0)>0?' · 神珠 '+(G.me.zhu|0)+'/'+((G.ai.zhu|0)+ZHU_LEAD):'');
     scr.classList.remove('off');
     tone(300,.5,'sine',.03,120);
     BOOSTP.pick=k=>{
@@ -15416,7 +15423,7 @@ async function resolveRound(){
   /* 吸气：光起，不参与碰撞。被安免掉时这口气照得，动作也照做，只是往后封住 */
   if(a==='xi'){playAnim('me','gather',820);fxPetal('me',fMe.xi);}
   if(b==='xi'){playAnim('ai','gather',820);fxPetal('ai',fAi.xi);}
-  /* 无限战争的三记「养」：吸血、防御加强、攻击加强，都不出招，只是当回合沉住气 */
+  /* 无限乱斗的三记「养」：吸血、防御加强、攻击加强，都不出招，只是当回合沉住气 */
   if(a==='vi'){playAnim('me','gather',820);fxPetal('me',fMe.vi);}
   if(b==='vi'){playAnim('ai','gather',820);fxPetal('ai',fAi.vi);}
   if(a==='dn'){playAnim('me','block',760);fxDust(anchor('me').x,-anchor('me').dir,7);}
@@ -16470,7 +16477,7 @@ async function resolveRound(){
   if(r.refB)floatWord('AI 反弹 '+r.refB+' 格');
   if(r.refA||r.refB)await w(90);
 
-  /* 无限战争：气不竭 —— 出招不收气，吸气也无从再加 */
+  /* 无限乱斗：气不竭 —— 出招不收气，吸气也无从再加 */
   if(MODE!=='inf'){
     G.me.qi=Math.max(0,G.me.qi-(a?MOVES[a].cost:0)+r.qiA);
     G.ai.qi=Math.max(0,G.ai.qi-(b?MOVES[b].cost:0)+r.qiB);
@@ -16480,7 +16487,7 @@ async function resolveRound(){
   if(b==='an')G.ai.anUsed=true;
   if(a==='sh')G.me.shUsed=true;
   if(b==='sh')G.ai.shUsed=true;
-  /* 无限战争：安与闪各记一次消耗，不出招的几手都在这儿收账（回血已在亮招之后先补过） */
+  /* 无限乱斗：安与闪各记一次消耗，不出招的几手都在这儿收账（回血已在亮招之后先补过） */
   if(MODE==='inf'){
     if(a==='an')G.me.anLeft=Math.max(0,(G.me.anLeft|0)-1);
     if(b==='an')G.ai.anLeft=Math.max(0,(G.ai.anLeft|0)-1);
@@ -16567,7 +16574,7 @@ async function resolveRound(){
     TUT.step++;
     if(TUT.step>=TUT.steps.length){await w(140);tutFinish();return;}
   }
-  /* 无限战争不设合数上限：两边各自往上长，直到有一边倒下 */
+  /* 无限乱斗不设合数上限：两边各自往上长，直到有一边倒下 */
   /* 五气对决亦设一条底线：气能一直吸下去，久磨便没了了断——四十合不决同样收场 */
   if(MODE==='q6'&&G.round>=Q6_MAX_ROUND){
     G.phase='over';floatWord('四 十 合 不 決 · 江 心 收 場');await w(760);
@@ -16579,12 +16586,14 @@ async function resolveRound(){
     await ultUpgrade();
     layoutFans();renderFans();renderHud();
   }
-  /* 无限战争：每满三合，双方各择一张强化牌，择完才起下一合 */
+  /* 无限乱斗：每满三合，双方各择一张强化牌，择完才起下一合 */
   if(MODE==='inf'&&(G.round-1)%BOOST_EVERY===0){
     await boostPick();
-    /* 神珠三颗集齐：这一局当场了结；同回都集齐算玩家先手，七珠先落在他身上 */
-    if((G.me.zhu|0)>=ZHU_NEED||(G.ai.zhu|0)>=ZHU_NEED){
-      const mine=(G.me.zhu|0)>=ZHU_NEED;
+    /* 神珠要压对面三颗才算赢：对面手上有一颗，我便得攒到四颗。
+       两人不可能同时满足（各压对方三颗自相矛盾），所以不必再分先后 */
+    const zM=G.me.zhu|0,zA=G.ai.zhu|0;
+    if(zM>=zA+ZHU_LEAD||zA>=zM+ZHU_LEAD){
+      const mine=zM>=zA+ZHU_LEAD;
       G.phase='over';
       await w(160);
       await zhuRain(mine?'ai':'me');
@@ -17485,7 +17494,7 @@ async function triResolve(){
 function drawZhuOrbit(g,t){
   for(const who of ['me','ai']){
     const st=G[who];if(!st)continue;
-    const n=Math.min(ZHU_NEED,(st.zhu|0)||0);
+    const n=Math.min(6,(st.zhu|0)||0);      /* 珠数可以往上长，绕身的只画到六颗，实数另有字报 */
     if(n<=0)continue;
     const fi=F[who];
     if(fi&&(fi.hidden||fi.anim==='dead'))continue;
@@ -17885,7 +17894,7 @@ function renderName(){
   const myName=PROF.cur||'玩家';
   if(nm){nm.textContent=(TITLE[rMe]?TITLE[rMe]+' ':'')+myName;
     nm.classList.toggle('master',rMe===1);nm.classList.toggle('grand',rMe===2);nm.classList.toggle('sovereign',rMe===3);}
-  /* 无限战争的对面不称名号，只写「暗影」二字 */
+  /* 无限乱斗的对面不称名号，只写「暗影」二字 */
   if(na){na.textContent=FOE_SHADOW()?'暗影':(TITLE[rAi]||'AI');
     na.classList.toggle('master',!FOE_SHADOW()&&rAi===1);na.classList.toggle('grand',!FOE_SHADOW()&&rAi===2);na.classList.toggle('sovereign',!FOE_SHADOW()&&rAi===3);}
   const sm=$('#streakMe'),sa=$('#streakAi');
@@ -19300,7 +19309,7 @@ window.addEventListener('keydown',e=>{
   const tg=e.target;
   if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
   const map={a:'fy',s:'xi',d:'sg',f:'ft',g:'an',h:'hp',j:'hg',k:'sh'};
-  /* 无限战争四钮：S 回 / G 安 / J 轰 / K 闪（原来那几枚不在这一套里的空出来） */
+  /* 无限乱斗四钮：S 回 / G 安 / J 轰 / K 闪（原来那几枚不在这一套里的空出来） */
   if(MODE==='inf'){map.s='hui';map.d='';map.f='';map.h='';}
   /* 三足鼎立十招：在八招之外，Q 大防 / E 双刀 */
   if(MODE==='tri'){map.q='df';map.e='sd';}
