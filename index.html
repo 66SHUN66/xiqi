@@ -1569,7 +1569,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.9.0</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.9.1</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>必杀技神龙吐息</b>的姿态修了：龙首的朝向取的是颈背首节的切线，旧写法把身子按 k^0.76 直接往上抬，首节与尾成了六十多度——<b>那张脸被这条切线带着整颗朝下扎</b>，看着像俯冲扑人。现在颈背按角度积分走一道拱：贴着头那一段几乎平着往后，越往尾越立，脸正对着对手。</li>
+        <li>口的位置按龙首自身 <b>1.2 / 0.9</b> 那道缩放重算了一遍，息流不再从鼻梁底下或颈根冒出来。</li>
+        <li><b>冰锥</b>改成五道锥簇：横向撑满锥宽、各自偏一点角、越远越细；每枚的尾巴按距离夹住，<b>不再整根扎在龙脸上</b>；近口补一团白雾，把息流和嘴连上。</li>
+      </ul>
+      <div class="logrow"><b>v2.9.0</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>娱乐择局那四张大图各只留一个<b>题眼</b>：场上的山、江、船、墨人、题印全撤。<b>五气对决</b>只剩五枚金珠围成一环；<b>无限乱斗</b>只剩一个墨色的 <b>&infin;</b>；<b>三足鼎立</b>只剩一笔画成的<b>三角形</b>；<b>终极战争</b>只剩一株<b>技能树</b>——短干起，岔成三条道直上（正好对上局里那三系），每条道挂三枚节点、梢头套一枚金环。</li>
         <li>四张图的笔迹改成一笔填成：原来是逐段描边，接缝处会叠出深点、内侧还留一条亮缝，看着像两道线；现在是整条笔迹一次成形，两头带圆帽。</li>
@@ -3769,7 +3775,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.9.0';
+const VERSION='2.9.1';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -7177,11 +7183,23 @@ function fxDragonBreath(who,aim,isIce){
   const drg=clamp(RUST/(u*2.26),.58,1);                          /* 收到多高就缩多少，比例不走形 */
   const hx=A.x+dir*u*1.04, hy=gy-RUST;              /* 龙首：人的斜上方 */
   const uD=u*.64*drg;                               /* 按六折画：比迎敌那条真龙小一圈，别遮住人 */
-  /* 骨架（首节 → 尾，尾没入云）。口的坐标按首两节现算，才咬得住吻尖 */
+  /* 骨架（首节 → 尾，尾没入云）。头的朝向取的是首节的切线，所以首节怎么走、脸就怎么仰。
+     旧写法 y 按 k^0.76 直接抬，首节与尾成了六十多度——那张脸被这条切线带得整颗朝下扎，
+     看着像俯冲扑人。这里改成按角度积分：贴着头那一段几乎平着往后（12°），
+     越往尾越立（到 70°），颈背自然拱起，脸也就朝前了 */
   const SPINE=[];
-  for(let i=0;i<24;i++){
-    const k=i/23;
-    SPINE.push({bx:hx-dir*u*(k*3.05)*drg, by:hy-u*Math.pow(k,.76)*2.95*drg, k});
+  {
+    const NS=24, seg=u*3.20*drg/(NS-1);
+    let px=hx, py=hy;
+    for(let i=0;i<NS;i++){
+      if(i>0){
+        const kk=(i-.5)/(NS-1);
+        const th=(12+58*Math.pow(kk,.88))*Math.PI/180;
+        px-=dir*Math.cos(th)*seg;
+        py-=Math.sin(th)*seg;
+      }
+      SPINE.push({bx:px,by:py,k:i/(NS-1)});
+    }
   }
   const hd0=SPINE[0], nk0=SPINE[1];
   /* 口的坐标必须跟 renderDragon 画出来的那张脸对上：头是 translate(pts[0])→rotate(hang)→scale(1.2,.9) 画的，
@@ -7189,7 +7207,7 @@ function fxDragonBreath(who,aim,isIce){
      息流就像从脖子下面凭空冒出来——这里照着头的那套变换反算口的真实位置 */
   const hang=Math.atan2(hd0.by-nk0.by,hd0.bx-nk0.bx);
   const SH=uD*.94, hc=Math.cos(hang), hs=Math.sin(hang), yF=dir<0?-1:1;
-  const mox=SH*.42, moy=SH*.10*yF;
+  const mox=SH*.52, moy=SH*.14*yF;   /* 口裂中心；龙首另带 scale(1.2,.9)，这里一并算进去 */
   const mx=hd0.bx+(mox*hc-moy*hs), my=hd0.by+(mox*hs+moy*hc);   /* 口腔中心 */
   /* 息流不许倒着喷：双息相抵的会合点在两人中间，可能正好落在口后面；
      这里只把「方向」掰回身前，不去改 aim —— 命中特效还要用原来那个点 */
@@ -7233,38 +7251,45 @@ function fxDragonBreath(who,aim,isIce){
       cg.addColorStop(.55,'rgba(150,190,208,.13)');
       cg.addColorStop(1,'rgba(150,190,208,0)');
       g.fillStyle=cg;g.fill();
-      /* 冰锥：一簇一簇自口里窜出去，三角带尖，锥身淡青、白尖 */
-      for(let c=0;c<8;c++){
-        const cq=.05+.86*((c+.55)/8);
-        const cs=(c*.618034)%1;
-        const cx=reach*(cq+.03*Math.sin(c*2.7));
-        const cy=Math.sin(c*1.9+cs*6.2)*u*(.05+.30*Math.pow(cq,.7));
-        for(let k=0;k<3;k++){
-          const j=c*3+k;
-          const seed=(j*.618034)%1;
-          const q=Math.min(.99,cq+(seed-.5)*.09);
-          const x=reach*q;
-          const lat=Math.sin(j*2.31+seed*5.7);
-          const y=cy+lat*u*(.04+.20*Math.pow(q,.7));
-          const rot=lat*.40+(seed-.5)*.26-q*.04;
-          const L=u*(.13+.19*((j*7)%5)/5)*(1.34-q*.52);
-          const W=L*(.24+.10*((j*3)%4)/4);
-          g.save();g.translate(x,y);g.rotate(rot);
-          g.globalAlpha=al*(1-q*.45);
-          /* 尾巴拖一道霜 */
-          g.beginPath();g.moveTo(-L*.24,0);g.lineTo(-L*1.45,lat*W*.35);
-          g.strokeStyle='rgba(226,242,248,.55)';g.lineWidth=u*.006;g.stroke();
+      /* 口边一团白雾：把息流和嘴连上，别让锥簇凭空浮在前头 */
+      for(let i=0;i<3;i++){
+        const k=.05+i*.055;
+        g.globalAlpha=al*.52*(1-i*.14);
+        g.fillStyle='rgba(244,252,255,1)';
+        g.beginPath();
+        g.ellipse(reach*k,-wOf(0)*.08+Math.sin(i*2.1+tt*.006)*u*.02,
+                  u*(.10+i*.024),u*(.072+i*.016),0,0,TAU);g.fill();
+      }
+      /* 冰锥：沿息流分五道站，一道二到四枚，横向撑满锥宽、各自偏一点角。
+         锥身细长，尾巴按距离夹住，绝不退回嘴里 */
+      const RANK=[[.19,3,1.00],[.40,3,.92],[.60,4,.82],[.79,4,.70],[.93,3,.56]];
+      for(let r=0;r<RANK.length;r++){
+        const q=clamp(RANK[r][0],0,1), cnt=RANK[r][1], sc=RANK[r][2];
+        const x0=reach*q, coneW=wOf(q);
+        for(let i=0;i<cnt;i++){
+          const t=cnt===1?0:(i/(cnt-1))*2-1;
+          const y=t*coneW*.84+Math.sin((r*3+i)*2.1)*u*.022;
+          const L0=u*(.30-.15*q)*sc*(1-.26*Math.abs(t))*(.84+.30*((i*7+r*3)%5)/5);
+          const L=Math.min(L0,Math.max(0,(x0+u*.10)*.90));
+          if(L<u*.05)continue;
+          const W=L*(.145+.05*((i+r*2)%3)/2);
+          const rot=t*.44+Math.sin((r*5+i)*1.7)*.10;
+          g.save();g.translate(x0,y);g.rotate(rot);
+          g.globalAlpha=al*(.88-.22*q)*(1-.16*Math.abs(t));
+          /* 尾后拖一道霜丝 */
+          g.beginPath();g.moveTo(-L*.24,0);g.lineTo(-L*.24-u*.16,t*.014*u);
+          g.strokeStyle='rgba(226,242,248,.46)';g.lineWidth=u*.005;g.stroke();
           g.beginPath();
-          g.moveTo(L*.92,0);
-          g.lineTo(-L*.30,-W);
-          g.lineTo(-L*.46,-W*.10);
-          g.lineTo(-L*.30,W);
+          g.moveTo(L,0);
+          g.lineTo(-L*.24,-W);
+          g.lineTo(-L*.40,-W*.10);
+          g.lineTo(-L*.24,W);
           g.closePath();
-          g.fillStyle=j%5===0?'rgba(178,210,226,.95)':'rgba(228,245,252,.97)';g.fill();
-          g.strokeStyle='rgba(24,34,42,.88)';g.lineWidth=u*.008;g.lineJoin='miter';g.stroke();
+          g.fillStyle=(i+r)%3===0?'rgba(176,208,226,.95)':'rgba(232,247,252,.97)';g.fill();
+          g.strokeStyle='rgba(24,34,42,.88)';g.lineWidth=u*.0075;g.lineJoin='miter';g.stroke();
           /* 白尖：一条细高光从尖往里收 */
-          g.beginPath();g.moveTo(L*.86,0);g.lineTo(-L*.10,-W*.42);
-          g.strokeStyle='rgba(255,255,252,.96)';g.lineWidth=u*.007;g.stroke();
+          g.beginPath();g.moveTo(L*.90,0);g.lineTo(-L*.04,-W*.38);
+          g.strokeStyle='rgba(255,255,252,.95)';g.lineWidth=u*.006;g.stroke();
           g.restore();
         }
       }
