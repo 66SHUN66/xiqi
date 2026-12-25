@@ -1569,7 +1569,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.10.4</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.10.5</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>娱乐择局「终极战争」卡上那句局制改成一句：<b>三大技能树，超多全新技能等你来解锁！</b></li>
+      </ul>
+      <div class="logrow"><b>v2.10.4</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li>娱乐择局「三足鼎立」卡上那句局制改成三句：<b>三个人同台对局！专有技能————双刀，带你飞！还支持陀螺仪定位目标哦！</b></li>
       </ul>
@@ -2194,7 +2198,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
           <div class="funArt"><canvas id="artUlt"></canvas></div>
           <div class="funSide">
           <div class="funName">终 极 战 争</div>
-          <div class="funBox"><i class="ftag">局 制</i><p class="funRule">开局<b>三手</b>：普通防御 / 吸气 / 普攻，<b>一格血一条命</b>；先<b>择一系</b>（防御 · 特殊 · 攻击），此后<b>每三合</b>在该系里顺着枝往上养一处：<b>上一枚没解锁，下一枚就点不了</b>（轰没养出来便点不了必杀技），<b>老招不丢</b>。</p></div>
+          <div class="funBox"><i class="ftag">局 制</i><p class="funRule"><b>三大技能树</b>，超多全新技能等你来解锁！</p></div>
           <div class="funGoRow">
             <button class="funGo" id="funUlt">开 战</button>
             <button class="funGo" id="tutUlt">新 手 教 程</button>
@@ -3826,7 +3830,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.10.4';
+const VERSION='2.10.5';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
