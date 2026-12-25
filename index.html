@@ -1581,7 +1581,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.35</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.36</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>娱乐局不再按合数判和</b>：五气对决那条第 <b>四十合</b>「江心收场」、三足鼎立那条 <b>三十六合</b>「江心收场」一并撤掉。气能一直吸、血能一直回，就一直打到有人倒下为止——要么收人，要么被人收，不再有「打到头算平」这一种结局。排位与正常对战的结算、AI 一行未动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.35</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>三足鼎立</b>的第一人称补齐「自己出招的形」：镜头就是自己的眼睛，人不出画，招却不能不显形。现在<b>防御</b>有一面圆盾自下沿升起立在眼前，<b>大防</b>是两层盾、多一道朱纹，一眼看出挡两格；<b>吸气</b>是四外的气丝被抽进掌心、缩成一团；<b>安</b>起一圈护体符环罩住自己、罩定落一枚朱印；<b>闪</b>视野两侧先被墨压暗、抽手带出几道风痕；<b>反弹</b>立起一面朱环镜门、环内一顺一逆两股气对着转；<b>横劈</b>是一道白刃自<b>目标的反侧</b>一路扫到目标身上、手跟着同一路划过去；<b>普攻</b>推出一枚掌印。全部只占中线一带、贴着下沿起落，不糊满屏、不压白，也不挡左右两位暗影。招式消耗、伤害、判定与结算一字未改。</li>
       </ul>
@@ -3120,8 +3124,7 @@ const Q6_START=5;
 /* 五气对决：只一条命，与排位同是一击定生死；安与排位一般，免了这一记还要封它；
    气路不设上限，起手五口只是底数，往后能一口气一口气往上摞 */
 const Q6_HP=1;
-/* 五气局四十合不决，江心收场判和（气不设上限，久磨无益，须有个了断） */
-const Q6_MAX_ROUND=40;
+/* 娱乐局一概不设合数上限：气能一直吸、血能一直回，只看谁先把谁磨倒，不再按合数判和 */
 /* 无限乱斗：起手十格血、血不设上限、四钮、气不竭。安与闪一局各有次数（一开始各一次，靠强化去长），
    轰与回一开始就是 3 格伤害、2 格回血，也靠强化往上长。局不设合数上限。
    另有一张「神珠」：比对面多三颗就不必再打，七珠天降直接收人 */
@@ -4811,7 +4814,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.35';
+const VERSION='2.12.36';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -18748,12 +18751,7 @@ async function resolveRound(){
     TUT.step++;
     if(TUT.step>=TUT.steps.length){await w(140);tutFinish();return;}
   }
-  /* 无限乱斗不设合数上限：两边各自往上长，直到有一边倒下 */
-  /* 五气对决亦设一条底线：气能一直吸下去，久磨便没了了断——四十合不决同样收场 */
-  if(MODE==='q6'&&G.round>=Q6_MAX_ROUND){
-    G.phase='over';floatWord('四 十 合 不 決 · 江 心 收 場');await w(760);
-    endGame('even');return;
-  }
+  /* 娱乐局一律不设合数上限：两边各自往上长，直到有一边倒下 */
   G.round++;await w(70);
   /* 终极战争：每满三合，双方各往自己那一系里顺枝养一处（前一枚没解锁则点不动） */
   if(MODE==='ult'&&!TUT.on&&(G.round-1)%ULT_EVERY===0){
@@ -18787,7 +18785,7 @@ function finishSelect(){resolveRound().catch(e=>{if(e!==ABORT)console.error(e);}
    一格血、空手开局（0 气）；每合三人同时出手，玩家只打「被标中的那一位」，
    转手机或按 ← → 换靶，默认先标血最少的那位。
    ============================================================ */
-const TRI_HP=1, TRI_START=0, TRI_MAX=36;
+const TRI_HP=1, TRI_START=0;
 const TRI_FOES=[{name:'大师没吃药',seal:'左'},{name:'金色年华',seal:'右'}];
 const TRI={plan:{me:null,ai:null},tgt:'me',dead:{me:false,ai:false},watch:false,
   gyro:{on:false,armed:false,base:null,t0:0,per:'idle'}};
@@ -20304,10 +20302,6 @@ async function triResolve(){
     }
   }
   if(myDead&&foesAlive>=2&&TRI.watch){
-    if(G.round>=TRI_MAX){
-      G.phase='over';floatWord('三 十 六 合 不 決 · 江 心 收 場');await w(720);
-      TRI.winner='';endGame('even');return;
-    }
     G.round++;await w(70);startRound();return;
   }
   if(myDead){
@@ -20323,10 +20317,6 @@ async function triResolve(){
   if(TUT.on){
     TUT.step++;
     if(TUT.step>=TUT.steps.length){await w(140);tutFinish();return;}
-  }
-  if(G.round>=TRI_MAX){
-    G.phase='over';floatWord('三 十 六 合 不 決 · 江 心 收 場');await w(720);
-    endGame('even');return;
   }
   G.round++;await w(70);
   startRound();
