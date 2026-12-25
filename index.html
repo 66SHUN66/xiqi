@@ -1581,7 +1581,15 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.43</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.44</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>终极装甲 · 那一格金属流体重做</b>：这一合挡下一格、同时递出去的那一格，现在有看得见的一整下了——甲面十粒银先流到拳心、攒成一小汪，再整条<b>抽出去</b>。两式交替：<b>甲式</b>一道细长液枪直刺，越往前越细、枪头前鼓一团液；<b>乙式</b>液身扬过头顶，顶上一坨水银当锤头砸下来。</li>
+        <li><b>读作液体，不读作刀条</b>：液身带一道 S 形游动、宽窄一浪一浪往前走，身里三道流线一直在淌，身下挂五滴、前头甩六粒飞珠——远看是一股水银，不再是原先那根又细又直、还带个大头的钢钎。</li>
+        <li><b>砸点那一下</b>：白核先烫一下，五道粗液刺扎出去，一枚压扁的银饼摊在身上，一把银珠泼开；人身上再留两道银白割痕，边沿挂两滴慢慢往下淌。乙式往上炸，甲式顺着刺的方向泼。</li>
+        <li><b>手没脱开液</b>：起点原先钉死在起手那一瞬的站位上，人一前冲液就留在原地（看着像脱手的一根棒）。现在起点每帧按脚下的站位重算，是<b>从拳心一路被拉出去</b>的。</li>
+        <li>判定、结算、AI、招式时长、称号一行未动；盾照削、门照吞、闪照躲、安照免，两格轰与三格必杀技照样吞不下。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.43</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>开天辟地 · 巨斧照实物重铸</b>：柄一路通到头顶，柄上六道箍、一段蓝晶、一圈朱红，柄尾一朵火；头上左右各一片月牙火焰刃，刃口在外弧、弧背挑三簇火舌，刃里嵌银衬板与蓝晶；正中一圈火环托一颗蓝核。全形压墨线、刃内缘压暗、刃口一线亮，落在宣纸上不像塑料玩具。</li>
         <li><b>落斧更重</b>：起手抡得更高，前半悬一悬，末了整柄斧一口气砸下去；下坠时带两道墨影，落定后刃口嵌在伤口里抖两下，顿帧与镜头撞感都加了一档。</li>
@@ -3606,7 +3614,7 @@ function lqSplash(g,x,y,u,v,dir,bp,al){
   /* 砸点先摊成一枚银饼 */
   if(bp<.60){
     const sq=clamp(bp/.60,0,1);
-    const rx=u*(v?.145:.125)*(1+sq*.55),ry=u*(v?.105:.085)*(1-sq*.24);
+    const rx=u*(v?.100:.086)*(1+sq*.45),ry=u*(v?.066:.056)*(1-sq*.20);
     const gr=g.createLinearGradient(x,y-ry,x,y+ry);
     gr.addColorStop(0,'rgba(255,255,255,'+(.97*fade).toFixed(3)+')');
     gr.addColorStop(.30,'rgba(214,225,232,'+(.95*fade).toFixed(3)+')');
@@ -3646,50 +3654,189 @@ function lqSplash(g,x,y,u,v,dir,bp,al){
   }
   g.restore();
 }
+/* 终极装甲那一格：甲上的银先流到拳心，再整条抽出去砸人。
+   甲式＝一杆液枪直刺（中段最沉、尖端收成针），乙式＝液团先扬过头顶、再当锤子砸下；两式交替出。
+   命中处压一道白核、七道液刺、一枚摊开的银饼与十二粒银珠，人身上再留两道还在往下淌的割痕。 */
+/* 终极装甲那一格：甲上的银先流到拳心，再整条抽出去砸人。
+   甲式＝一杆液枪直刺（中段最沉，枪头一坨液团裹圆，不画成钢钎），乙式＝液团先扬过头顶、再当锤子砸下；
+   两式交替出。命中处压一道白核、五道粗液刺、一枚摊开的银饼与一把银珠，人身上再留两道还在往下淌的割痕。 */
+/* 终极装甲那一格：甲上的银先流到拳心，再整条抽出去砸人。
+   甲式＝一道细长的液枪直刺（越往前越细、枪头裹一小团），乙式＝液身扬过头顶再当锤子砸下；两式交替出。
+   液身留两道会游动的流线，身上挂滴、前头带一把飞珠；命中处压白核、五道液刺、一枚摊开的银饼，
+   人身上再留两道还在往下淌的割痕。 */
+function lqSpines(g,x,y,u,dir,q,fade,v){
+  if(fade<=.02)return;
+  const al=fade*(1-q*.55);
+  const R=u*(.13+q*.30);
+  g.save();
+  const gr=g.createLinearGradient(x,y-u*.20,x,y+u*.20);
+  gr.addColorStop(0,'rgba(255,255,255,'+(.96*al).toFixed(3)+')');
+  gr.addColorStop(.32,'rgba(224,235,242,'+(.95*al).toFixed(3)+')');
+  gr.addColorStop(.68,'rgba(124,138,148,'+(.94*al).toFixed(3)+')');
+  gr.addColorStop(1,'rgba(50,58,64,'+(.92*al).toFixed(3)+')');
+  g.fillStyle=gr;
+  for(let i=0;i<5;i++){
+    const j=Math.sin(i*4.13)+Math.sin(i*1.77)*.55;
+    const sp=(i-2)/2;
+    const ang=(v?(-2.10+sp*.98):(-.64+sp*.72))+j*.09;
+    const ln=R*(.72+Math.abs(j)*.42);
+    const nx=Math.cos(ang)*dir, ny=Math.sin(ang);
+    const px=-ny, py=nx;
+    const bw=u*(.030+Math.abs(j)*.011)*(1-q*.55);
+    const bx=x+nx*ln*.10, by=y+ny*ln*.10, tx2=x+nx*ln, ty2=y+ny*ln, mx=x+nx*ln*.52, my=y+ny*ln*.52;
+    g.beginPath();
+    g.moveTo(bx+px*bw,by+py*bw);
+    g.quadraticCurveTo(mx+px*bw*.70,my+py*bw*.70,tx2,ty2);
+    g.quadraticCurveTo(mx-px*bw*.70,my-py*bw*.70,bx-px*bw,by-py*bw);
+    g.closePath();g.fill();
+    if(i%2===0)lqBead(g,tx2,ty2,u*.016*(1-q*.5),al*.9);
+  }
+  g.restore();
+}
 function fxArmorLiquid(who,tx,ty,ms){
-  const a=anchor(who),u=geo.unit(),dir=a.dir||1,v=fxAlt('fy3atk');
-  const sx=a.x+dir*u*.105, sy=a.y+u*.070, dur=ms||470, w0=u*.080;
-  /* 起手：甲上的银液先聚到胸前，越聚越紧 */
-  addFx('lqg',260,(g,p)=>{
-    const q=easeOut(clamp(p*1.70,0,1)),al=clamp(1-(p-.42)/.58,0,1);
-    for(let i=0;i<9;i++){
-      const ang=-2.42+i*.62, rr=u*(.26-.215*q);
-      lqBead(g,a.x+Math.cos(ang)*rr*dir,a.y+Math.sin(ang)*rr*.78,u*(.021+.013*q),al*.88);
+  const u=geo.unit(),dir=(who==='me'?1:-1),v=fxAlt('fy3atk');
+  const dur=ms||520, wMax=u*(v?.100:.086);
+  /* 起点每帧按人现在站哪儿重算：人往前顶的时候液是从拳心一路被拉出去的，不会留在原地 */
+  const root=()=>{const A=anchor(who);return {x:A.x+dir*u*.085,y:A.y-u*.020,A};};
+  /* 1. 起手：甲面十粒银往拳心流，拳前攒成一小汪 */
+  addFx('lqg',300,(g,p)=>{
+    const q=easeOut(clamp(p*1.55,0,1)),al=clamp(1-(p-.58)/.42,0,1);
+    if(al<=.02)return;
+    const R=root(),A=R.A;
+    g.save();g.lineCap='round';
+    for(let i=0;i<10;i++){
+      const ang=-2.50+i*.60, rr=u*(.30-.255*q);
+      const bx=A.x+Math.cos(ang)*rr*dir, by=A.y+Math.sin(ang)*rr*.86-u*.05;
+      const tl=u*(.05+.13*q);
+      g.strokeStyle='rgba(230,241,247,'+(.28*al*q).toFixed(3)+')';
+      g.lineWidth=Math.max(.8,u*.006);
+      g.beginPath();g.moveTo(bx-Math.cos(ang)*tl*dir,by-Math.sin(ang)*tl*.86);g.lineTo(bx,by);g.stroke();
+      lqBead(g,bx,by,u*(.019+.015*q),al*.9);
     }
-    /* 聚成一小汪，压在手前 */
-    lqBead(g,sx-dir*u*.03,sy,u*(.030+.032*q),al*.95);
+    lqBead(g,R.x-dir*u*.02,R.y,u*(.024+.030*q)*(1+.08*Math.sin(p*34)),al);
+    g.restore();
   });
+  /* 2. 出液：从拳心整条抽出去，到点砸开，再抽回甲里 */
   addFx('lq',dur,(g,p)=>{
-    const grow=easeOut(clamp((p-.06)/.36,0,1));
-    const back=easeOut(clamp((p-.60)/.40,0,1));
-    const reach=grow*(1-back), al=clamp(1-back*1.15,0,1);
-    if(reach>.03&&al>.03){
+    const out=easeOut(clamp((p-.03)/.24,0,1));
+    const back=easeOut(clamp((p-.56)/.34,0,1));
+    const reach=out*(1-back);
+    const al=clamp(1-clamp((p-.90)/.10,0,1),0,1);
+    const R=root();
+    const sx=R.x, sy=R.y;
+    if(reach>.02&&al>.02){
       const ex=sx+(tx-sx)*reach, ey=sy+(ty-sy)*reach;
-      const cx=(sx+ex)*.5+u*.02*Math.sin(p*7.1), cy=(sy+ey)*.5+u*((v?-.38:.07)+.05*Math.sin(p*9.3));
-      const N=18,pts=[],ws=[];
+      const bend=v?-.36:.05;
+      const cx=(sx+ex)*.5+u*.04*Math.sin(p*6.3), cy=(sy+ey)*.5+u*bend*.5;
+      const N=26,pts=[],ws=[];
       for(let i=0;i<=N;i++){
         const k=i/N;
         const ix=(1-k)*(1-k)*sx+2*(1-k)*k*cx+k*k*ex;
         const iy=(1-k)*(1-k)*sy+2*(1-k)*k*cy+k*k*ey;
-        /* 液面本身在动：一条细波，别画成直的钢筋 */
-        const wob=1+.19*Math.sin(k*8.6+p*7.4)+.06*Math.sin(k*15.0-p*5.0);
-        let w=w0*(.80+.52*Math.sin(Math.PI*clamp(k*.92+.04,0,1)));
-        w*=(1+.34*Math.pow(k,6));             /* 越往前越沉，像一团被甩出去的水银 */
-        if(v)w*=(1+.62*Math.pow(k,2.6));      /* 乙式：顶端坠着一大团 */
-        w*=(v?(1-.40*Math.pow(k,7)):(1-.92*Math.pow(k,9)));   /* 甲式收成枪尖 */
-        w*=(.34+.66*Math.min(1,k*7));                         /* 起端从甲里抽出来，不留断口 */
-        pts.push({x:ix,y:iy});ws.push(w*wob);
+        /* 液面自己在鼓：宽窄一浪一浪，边上再走一道细波，才不像钢钎 */
+        const wob=1+.26*Math.sin(k*6.2+p*9.3)+.12*Math.sin(k*12.6-p*7.1)+.06*Math.sin(k*21+p*13);
+        let w=wMax*(.62+.44*Math.sin(Math.PI*clamp(k*.94+.04,0,1)));
+        if(v){
+          w*=(1+.95*Math.pow(k,3.0));                          /* 乙式：一路沉到顶 */
+          w*=(1+.55*Math.exp(-Math.pow((k-.94)/.05,2)));        /* 顶上一坨水银当锤头 */
+          w*=(1-.65*Math.pow(k,32));                            /* 末端砸圆 */
+        }else{
+          w*=(1-.26*Math.pow(k,3.0));                          /* 甲式：越往前略细 */
+          w*=(1+1.05*Math.exp(-Math.pow((k-.93)/.055,2)));      /* 枪头裹一大团液 */
+          w*=(1-.72*Math.pow(k,36));                           /* 末端裹圆，不许收成尖 */
+        }
+        w*=(1+.24*Math.sin(k*10.6-p*15.4));                 /* 一浪一浪的液团往前走 */
+        w*=(.42+.58*Math.min(1,k*5.0));                        /* 根部连着拳心 */
+        pts.push({x:ix+u*.018*Math.sin(k*4.6-p*3.2),y:iy+u*(v?.030:.050)*Math.sin(k*5.2+p*8.4)+u*.013*Math.sin(k*9.6-p*3.1)});
+        ws.push(Math.max(u*.010,w*wob));
       }
-      lqBody(g,pts,ws,al,{b:true});
-      /* 底下挂着的两滴：液身自己也在往下淌 */
-      for(let dq=0;dq<2;dq++){
-        const i2=Math.round(N*(.40+dq*.24));
-        if(i2<1||i2>=N)continue;
-        lqBead(g,pts[i2].x+u*.004*(dq?1:-1),pts[i2].y+ws[i2]*.66+u*.010+u*.010*Math.sin(p*11+dq*2.1),
-               ws[i2]*.14,al*.82);
+      const cut=back>.02?Math.max(3,Math.round(N*(1-back))):N;
+      const P2=pts.slice(0,cut+1),W2=ws.slice(0,cut+1);
+      lqBody(g,P2,W2,al,{b:true});
+      /* 液身里游动的两道流线：金属在流，不是一块板 */
+      g.save();g.lineCap='round';
+      for(let f=0;f<3;f++){
+        const k0=.16+f*.22+.11*Math.sin(p*5.4+f*2.1);
+        const i0=Math.round(cut*k0), i1=Math.round(cut*(k0+.18));
+        if(i0<1||i1>=cut)continue;
+        g.strokeStyle='rgba(255,255,255,'+((f===1?.38:.26)*al).toFixed(3)+')';
+        g.lineWidth=Math.max(.9,u*(f===1?.0070:.0050));
+        g.beginPath();g.moveTo(P2[i0].x,P2[i0].y-W2[i0]*.24);
+        g.quadraticCurveTo((P2[i0].x+P2[i1].x)*.5,(P2[i0].y+P2[i1].y)*.5-W2[i1]*.32,
+                           P2[i1].x,P2[i1].y-W2[i1]*.22);
+        g.stroke();
+      }
+      g.restore();
+      /* 拳心的喷口：一圈亮边，读作「液是从甲里挤出来的」 */
+      g.save();
+      g.strokeStyle='rgba(255,255,255,'+(.66*al).toFixed(3)+')';
+      g.lineWidth=Math.max(1,u*.008);g.lineCap='round';
+      g.beginPath();g.ellipse(sx,sy,u*.046,u*.064,0,0,TAU);g.stroke();
+      g.restore();
+      /* 液身下面挂着的一串滴，自己往下淌 */
+      for(let dq=0;dq<5;dq++){
+        const i2=Math.round(cut*(.24+dq*.15));
+        if(i2<1||i2>=cut)continue;
+        lqBead(g,P2[i2].x+u*.006*((dq%3)-1),P2[i2].y+W2[i2]*.60+u*.012+u*.016*Math.sin(p*11+dq*2.1),
+               W2[i2]*(.20+dq*.02),al*.86);
+      }
+      /* 迎头甩出去的一把珠：枪头前面一直有液在飞，才读得出「泼出去」 */
+      if(p<.70){
+        const sq=clamp((p-.10)/.34,0,1);
+        for(let i=0;i<6;i++){
+          const j=Math.sin(i*3.71)+Math.sin(i*8.13)*.5;
+          const d=u*(.08+sq*(.28+Math.abs(j)*.16));
+          const ang=(v?(-.62+j*.50):j*.46);
+          lqBead(g,ex+Math.cos(ang)*d*dir,ey+Math.sin(ang)*d+u*.03*sq+u*.02,
+                 u*(.015+Math.abs(j)*.009),al*(1-sq*.45));
+        }
+      }
+      /* 断流：尖端缩回时甩出去的一串珠，往下坠 */
+      if(back>.06&&back<.98){
+        const s0=P2[cut]||P2[N], bq=clamp((back-.06)/.40,0,1);
+        for(let bi=0;bi<5;bi++){
+          const bd=u*(.05+bq*(.20+bi*.045));
+          lqBead(g,s0.x+dir*bd*.55*(bi%2?.7:1),s0.y+bd*(.5+.16*bi)-u*.10*bq,
+                 u*(.020-bi*.002),al*(1-bq*.75));
+        }
       }
     }
-    if(p>.44)lqSplash(g,tx,ty,u,v,dir,clamp((p-.44)/.34,0,1),al);
+    if(p>.22){
+      const bp=clamp((p-.22)/.42,0,1);
+      lqSplash(g,tx,ty,u,v,dir,bp,al);
+      lqSpines(g,tx,ty,u,dir,clamp((p-.22)/.36,0,1),al,v);
+    }
+  });
+  /* 3. 命中之后留在身上的一道口子：两道银白割痕，边沿还在往下滴 */
+  addFx('lqh',820,(g,p)=>{
+    const up=easeOut(clamp(p/.16,0,1));
+    const fade=clamp(1-Math.max(0,(p-.34)/.66),0,1)*up;
+    if(fade<=.02)return;
+    g.save();g.lineCap='round';
+    if(p<.30){
+      const q=clamp(p/.30,0,1);
+      const gl=g.createRadialGradient(tx,ty,0,tx,ty,u*(.15+.20*q));
+      gl.addColorStop(0,'rgba(255,255,255,'+(.86*(1-q)).toFixed(3)+')');
+      gl.addColorStop(.45,'rgba(226,240,246,'+(.40*(1-q)).toFixed(3)+')');
+      gl.addColorStop(1,'rgba(226,240,246,0)');
+      g.fillStyle=gl;g.beginPath();g.arc(tx,ty,u*(.15+.20*q),0,TAU);g.fill();
+    }
+    for(let s2=0;s2<2;s2++){
+      const ln=u*(v?.20:.17), sp=(s2?.20:-.26);
+      const x2=tx+dir*ln*.55, y2=ty+ln*sp*.55;
+      g.strokeStyle='rgba(250,253,255,'+(.72*fade).toFixed(3)+')';
+      g.lineWidth=Math.max(1,u*(.014-.003*s2));
+      g.beginPath();g.moveTo(tx,ty+u*.03);g.lineTo(x2,y2);g.stroke();
+      g.strokeStyle='rgba(24,29,33,'+(.30*fade).toFixed(3)+')';
+      g.lineWidth=Math.max(.8,u*.005);
+      g.beginPath();g.moveTo(tx,ty+u*.035);g.lineTo(x2,y2+u*.006);g.stroke();
+    }
+    for(let dq=0;dq<2;dq++){
+      const dq2=clamp((p-.16)/.72,0,1);
+      lqBead(g,tx+(dq?u*.040:-u*.028),ty+u*(.06+dq2*(.20+dq*.05)),
+             u*(.022-dq2*.008),fade*.9);
+    }
+    g.restore();
   });
 }
 
@@ -4859,7 +5006,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.43';
+const VERSION='2.12.44';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -18775,7 +18922,7 @@ async function resolveRound(){
       fxSpeedLines(who);fxDust(myB.x,myB.dir,7);
       playAnim(who,'slash',520);
       /* 金属流体：甲上的银聚到胸前、再刺出去；液柱在冲上去这 210ms 里长到对面 */
-      fxArmorLiquid(who,tg0.x,tg0.y-u3*.02,470);
+      fxArmorLiquid(who,tg0.x,tg0.y+u3*.16,470);
       await w(moveTo(who,myB.dir*u3*.34,0,140));
       await w(70);
       const fo2=anchor(foe);
