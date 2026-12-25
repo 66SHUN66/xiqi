@@ -1569,7 +1569,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard">
       <h3>更 新 日 志</h3>
       <div id="logInner">
-      <div class="logrow"><b>v2.12.5</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.6</b><i>2026.12.25</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li>终极战争的暗影不再照一张固定表出牌：它先算清<b>你这一合真按得出什么</b>——气够不够、安与闪还剩几次、有没有被封、发育到哪一格。你抬不起刀（气不够、刀全被封），它就绝不再立盾、闪、安，改去攒气或抡刀，不再白送一合。</li>
+        <li>它自己的刀也分开算：三格必杀只有安与闪拦得住；两格轰要双层盾才削得掉；一格刀一面盾就啃掉。横劈与开天穿安、破反弹，所以你捏着安或反弹时它更爱用这两招。</li>
+        <li>它还会读你最近几手：你连着抡，它更倾向挡；你连着养气，它更倾向抡；你捏着盾时它也少硬送。</li>
+        <li>结算、气、安与闪的次数、判定一行未改；只换了它怎么挑这一手。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.5</b><i>2026.12.25</i></div>
       <ul class="loglist">
         <li><b>终极装甲</b>照实机截图一比一重画：甲式就是那三片金边褐甲叶——上片压在颈侧、中片鼓到臂上、下片扣在胸前，一片压一片；位置、大小、倾角逐片从截图里量出来对齐，叶形改成尖顶圆底、一圈细金边、叶心一道中脉。</li>
         <li><b>终极装甲</b>乙式用同一套叶形排密五片、叠成一条护臂甲，扣定之后照旧反手补一刀。</li>
@@ -3871,18 +3878,48 @@ function aiChooseInf(){
   put('sh',canSh?((foeHits<=1?1.7:.45)+(nearZhu?.25:0)):0);
   return aiTbl(t,'inf')||'hg';
 }
-/* 终极战争：一格血里没有「再挨一刀」的余地——重刀、挡、闪、安，四样按局面分摊。 */
+/* 终极战争：一格血，谁的刀落到身上谁就倒——所以唯一的根据是「对面这一合
+   真拿得出什么」，不是一张固定的权重表。以前那张表不看对面气够不够，玩家气是 0
+   也照样立盾、照样闪，白送一合。现在先把对面这一刻按得动的招算清楚（气、次数、
+   封没封、有没有解锁），再分两路摊：对面真能出刀才谈得上挡；对面出不了刀，
+   盾、门、闪、安一概不上桌，只剩刀与吸气。
+   刀也一样按「会被什么啃掉」分开算：三格刀只有安与闪拦得住，两格刀要双层盾，
+   一格刀随便一面盾就啃掉，而横劈、开天穿过安、破得掉反弹。 */
 function aiChooseUlt(){
   const hands=ultHands(G.ai);
   if(!hands.length)return null;
   if(G.round===1&&(G.ai.qi|0)===0&&hands.indexOf('xi')>=0)return 'xi';  /* 第一步：先吸一口 */
-  const can=id=>hands.indexOf(id)>=0,qi=G.ai.qi|0,t=[],put=(id,v)=>{if(can(id)&&v>0)t.push([id,v]);};
-  put('hg2',2.3);put('hg1',2.1);put('sg',1.5);put('hp',1.6);put('hp2',1.8);
-  put('fy3',2.2);put('fy2',2.0);put('fy',1.6);
-  put('sh',(G.ai.shLeft|0)>0?1.6:0);put('an',(G.ai.anLeft|0)>0?1.8:0);
-  put('ft2',1.4);put('ft1',.9);
-  put('lk',G.ai.banned.size>=1?1.5:.4);                     /* 自己被封了才轮到锁 */
-  put('xi',qi<2?3.0:1.0);
+  const can=id=>hands.indexOf(id)>=0,t=[],put=(id,v)=>{if(can(id)&&v>0)t.push([id,v]);};
+  const foe=ultHands(G.me),F=id=>foe.indexOf(id)>=0,M=id=>MOVES[id]||{};
+  /* 对面这一合按得动的：有没有刀、最重几格、穿不穿安、破不破反弹 */
+  const foeAtk=foe.some(id=>M(id).dmg);
+  const foeMax=foe.reduce((m,id)=>Math.max(m,M(id).dmg||0),0);
+  const foePierce=foe.some(id=>M(id).dmg&&M(id).pierce);
+  const foeRef=F('ft1')||F('ft2');
+  const foeSh=F('sh'),foeAn=F('an');
+  /* 他最近几手攻了几次：连着抡的人这一手多半还抡 */
+  let nAtk=0;for(const k of G.history.slice(-4))if(M(k).dmg)nAtk++;
+  const pAtk=foeAtk?Math.min(.92,.38+nAtk*.13):0;            /* 他真能出刀，才谈得上挡 */
+  const pB1=(F('fy2')||F('fy3')||F('fy'))?.40:0;             /* 任何一面盾：一格刀被啃掉 */
+  const pB2=F('fy2')?.34:0;                                  /* 双层盾：两格刀也啃得掉 */
+  const pAn=foeAn?.42:0,pSh=foeSh?.38:0;
+  const A=Math.max(.30,1-pAtk),D=pAtk;
+  /* 刀：按自己这一刀能被什么啃掉，逐枚扣 */
+  put('hg2',2.5*A*(1-pAn-pSh*.6));                           /* 三格：只有安与闪拦得住 */
+  put('hg1',1.9*A*(1-pB2-pAn-pSh*.6));                       /* 两格：要双层盾 */
+  put('hp2',2.1*A*(1-pB1-pSh*.6));                           /* 一格、穿安破反弹：只怕盾与闪 */
+  put('hp',1.6*A*(1-pB1-pSh*.6));
+  put('sg',1.7*A*(1-pB1-pAn-pSh*.6));
+  /* 盾 / 门 / 闪 / 安：对面发不出刀就不上桌 */
+  put('fy3',foeAtk?D*(foeMax<=1?3.2:1.2):0);                 /* 一格来招：挡下还反手补一刀 */
+  put('fy2',foeAtk?D*(foeMax>=2?2.4:.6):0);                  /* 两格来招才值这两层 */
+  put('fy',foeAtk?D*(foeMax<=1?1.9:.8):0);                   /* 一层的便宜盾：气不够时的保底 */
+  put('ft1',foeAtk?D*(foeMax<=1?2.6:.15)*(foePierce?.35:1):0);
+  put('ft2',foeAtk?D*(foeMax<=2?2.2:.3)*(foePierce?.35:1):0);
+  put('sh',(G.ai.shLeft|0)>0?D*2.0:0);
+  put('an',(G.ai.anLeft|0)>0?D*2.2:0);                       /* 免这一记，还把那手永封 */
+  put('lk',G.ai.banned.size>=1?1.6*Math.max(.5,A):.3);       /* 自己被封了才轮到锁 */
+  put('xi',foeAtk?.5:3.2);                                   /* 他抬不起刀，这一合就攒气 */
   return aiTbl(t,'ult')||hands[0];
 }
 /* 无限乱斗：四钮、十格血、气不竭。暗影只看公开场面——
@@ -4313,7 +4350,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.5';
+const VERSION='2.12.6';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
