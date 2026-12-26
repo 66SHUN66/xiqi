@@ -1838,7 +1838,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.14.1</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.14.2</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>任何档位都不再锁帧</b>：以前 1 档锁 24 帧、2 档锁 30 帧、首页待机锁 30 帧，本意是省电，可降帧本身看起来就是「卡」。现在<b>全场满刷新率</b>，省下来的只有<b>一帧里画多少</b>——粒子数、层数、柔光、像素密度。</li>
+        <li><b>掉帧只降画质不降帧</b>：看门狗撑不住时往下走的是<b>画质档</b>，不再去动帧拍；首页也不再为了省电半速跑。</li>
+      </ul>
+      <div class="logrow"><b>v2.14.1</b><i>2026.12.26</i></div>
       <ul class="loglist">
         <li><b>修掉一个自己把自己往下拽的错</b>：掉帧看门狗原来量的是<b>原始帧间隔</b>，可二档本来就锁 30 帧（33ms）、一档锁 24 帧（41ms）——帧拍自己造成的间隔被当成了「撑不住」，一局之内二档必然退到一档，退到一档后间隔 41ms 又永远够不到升档门槛，于是一沉到底。现在改成量<b>「超出这一档帧拍预算多少」</b>，锁帧期间的正常间隔记作 0。</li>
         <li><b>锁着帧拍时不再往上猜档</b>：够快可能只是因为压根没让它跑满，这种读数不作升级依据。</li>
@@ -5531,7 +5536,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.14.1';
+const VERSION='2.14.2';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -5958,7 +5963,9 @@ const PF_TIER=[null,
   {nm:'极致',fx:1.16,snd:1.00,anim:1.00,tex:1.00,dpr:2.50}
 ];
 const PF_NV=[0,4,9,15,26,40];      /* 每档的声部预算：120ms 内最多几层同时在响 */
-const PF_FPS=[0,24,30,0,0,0];      /* 每档的帧拍上限，0 = 不额外限制 */
+/* 帧拍：所有档位一律跑满屏刷新率。省的是「一帧里画多少」，不是「一秒画几次」——
+   降帧本身就会让人觉得卡，所以档位再低也不动帧率 */
+const PF_FPS=[0,0,0,0,0,0];
 const PFKEY='xiqi_pf';
 const PF={lv:3,fx:.82,snd:.82,anim:.92,tex:1,dpr:1.7,scan:false};
 let PF_T0=0,PFV=0;
@@ -6007,8 +6014,8 @@ function pfSet(lv,save){
   pfFace();pfPaint();
   if(save!==false){try{localStorage.setItem(PFKEY,String(PF.lv));}catch(e){}}
 }
-/* 帧拍：档位给的上限（动画档越省，帧拍越低）与看门狗锁的帧取更严的那个 */
-function capNow(){const a=PF_FPS[PF.lv]||(PF.anim<.62?24:(PF.anim<.82?30:0)),b=SKIP.cap||0;return a?(b?Math.min(a,b):a):b;}
+/* 帧拍：不再锁。低档靠少画粒子 / 少铺层 / 降像素，不靠少画帧 */
+function capNow(){return 0;}
 /* 体检：在离屏画布上按实机像素铺一道全屏渐变、撒六百粒墨点、拉九十道墨痕，
    连做七遍取中位数——量的是真实填充率，跟屏上像素量、GPU 强弱直接挂钩。
    再叠硬件线索（核数 / 内存 / 触屏）算成一百分，二十一分一段切五档。 */
@@ -17047,7 +17054,9 @@ function drawScenery(g,t,gyArg){
   if(far)g.drawImage(far.cv,0,0,far.cv.width,far.cv.height,0,far.y0,W,far.bh);
   /* 三条缓慢横移的雾带：最低那条压在山脚与江面之间，把近山从水里托出来
      —— 渐变浓度量化到 1/50 后跨帧复用；折线采样 24→40，边沿本就是软渐变，粗一档看不出 */
-  for(let k=0;k<3;k++){
+  /* 雾带条数跟材质档：极省档只留一条，三条全幅填充是这一层最贵的一笔 */
+  const nb=PF.tex<.5?1:3;
+  for(let k=0;k<nb;k++){
     const yy=gy-H*(.075+k*.105);
     const off=((t*.004*(k?-1:1))%(W+400))-200;
     const rawA=(S.mist*SEG.mist*(k?1:1.16)+WORLD.rain*.22-k*.13)*(P.day?1:.82);
@@ -17437,13 +17446,11 @@ function drawRain(g,t,gy,P){
   g.restore();
 }
 const PFR={n:0,acc:0,last:0,boot:performance.now()};
-/* 帧拍：撑不住 60 就锁 30，宁可少画一半也别一卡一卡地抖 */
-const SKIP={cap:30,at:0};   /* 首页/待机先按 30 帧跑，开打放开 */
+/* 帧拍已废：不再为了省钱去锁 30 / 24 帧，撑着慢就降画质档，帧率仍然是满的 */
+const SKIP={cap:0,at:0};
 function loop(){
   const rt=performance.now();
-  const cap=capNow();
-  if(cap&&SKIP.at&&rt<SKIP.at){requestAnimationFrame(loop);return;}
-  if(cap)SKIP.at=rt+1000/cap;
+  /* 帧拍彻底放开：不做任何隔帧跳，画面每一帧都画（省的是内容不是帧数） */
   /* 真正两帧之间的间隔：超过 120ms 说明页面被挂起了（切后台/锁屏/系统卡住），
      这一帧不进帧率统计，否则一回来就被判成「撑不住」直接掉到最低档 */
   const gap=rt-lastReal;
@@ -17641,29 +17648,21 @@ function loop(){
     ctx.restore();
     HSW=Math.max(0,HSW-raw*.0024);
   }
-  /* 掉帧看门狗：连续 60 帧平均 >24ms 就降一档，降到最低档仍慢就锁 30 帧；
-     60 帧后若已很轻快（<19ms）才允许把帧拍放回 60，防止来回跳 */
-  /* 量的是「超出这一档帧拍预算多少」：锁着 30 帧时 33ms 是正常，不是撑不住。
-     以前直接量 rAF 间隔，二档（锁 30 帧）会被自己的帧拍判成掉帧，一局之内自己退到一档；
-     一档锁 24 帧后间隔 41ms，又永远够不到「升回去」的门槛，于是一沉到底。 */
+  /* 掉帧看门狗：连续 60 帧平均 >24ms（也就是掉到 40 帧以下）就降一档画质。
+     现在帧拍全放开，量到的就是真帧间隔，跟锁帧无关了 */
   PFR.n++;
-  PFR.acc+=Math.max(0,Math.min(100,rt-(PFR.last||rt))-((cap?1000/cap:1000/60)-1000/60));
+  PFR.acc+=Math.max(0,Math.min(100,rt-(PFR.last||rt)));
   PFR.last=rt;
   if(PFR.n>=60){
     const avg=PFR.acc/PFR.n;PFR.n=0;PFR.acc=0;
     const booted=performance.now()-PFR.boot>2500;
-    /* 只在真打的时候量：首页本来就锁 30 帧，别把「省电的 33ms」当成撑不住 */
+    /* 只管「画太多」，不管「画太慢」：撑不住就往下降画质档，帧率始终不锁 */
     const playing=(G.phase!=='init'&&G.phase!=='idle');
-    const capped=!!cap; /* 锁着帧拍时不做升级判断：那时「够快」是因为压根没让它跑满 */
     if(playing&&avg>24&&avg<90&&!document.hidden&&booted){
-      if(PF.lv>1){QUAL_DOWN=true;pfSet(PF.lv-1,false);} /* 掉帧只降这一场的档，不写进存档：
-         一次发热/开后台就永久钉在低档，而低档锁着帧拍又永远够不到升档门槛 */
-      else if(!SKIP.cap&&!PF_FPS[PF.lv]){SKIP.cap=30;SKIP.at=0;}
-    }else if(playing&&!capped&&avg<17&&PF.lv<5&&!QUAL_DOWN&&booted){
+      if(PF.lv>1){QUAL_DOWN=true;pfSet(PF.lv-1,false);} /* 掉帧只降这一场的档，不写进存档 */
+    }else if(playing&&avg<17&&PF.lv<5&&!QUAL_DOWN&&booted){
       /* 起步被硬件预判压低了，但实测跑得动：升回去，一场只升一次 */
       pfSet(PF.lv+1,true);
-    }else if(playing&&avg<19&&SKIP.cap&&booted){
-      SKIP.cap=0;SKIP.at=0;
     }
   }
   requestAnimationFrame(loop);
@@ -23352,8 +23351,7 @@ function backHome(){
   bgmStop();
   renderName();
   $('#startScr').classList.remove('off','leaving');
-  if(!SKIP.cap)SKIP.cap=30;                  /* 回首页又没人操作，帧拍收回来 */
-  SKIP.at=0;
+  SKIP.at=0;                                  /* 首页也不锁帧：不在这一步省电 */
   /* 排位回首页照旧请留名；从娱乐回来若还没留过名（还是无名客），也问一次 */
   if(IS_RANK()||!hasRealName())askName();
 }
