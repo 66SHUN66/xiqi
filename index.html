@@ -1732,6 +1732,7 @@ body.force-land .bootIn{transform:rotate(90deg);}
             </div>
             <p class="sethint" data-inspector-id="html:90de770c:129">改完自动保存；音量也认系统静音键。</p>
             <div class="eggRow" data-inspector-id="html:90de770c:130"><span class="eggName" data-inspector-id="html:90de770c:131">钢 琴 音 效</span><button class="eggSw" id="pianoBtn" role="switch" aria-checked="false" aria-label="钢 琴 音 效" data-inspector-id="html:90de770c:132"><i data-inspector-id="html:90de770c:133"></i></button></div>
+            <div class="eggRow"><span class="eggName">触 感 振 动</span><button class="eggSw" id="haptBtn" role="switch" aria-checked="true" aria-label="触 感 振 动"><i></i></button></div>
           </section>
           <section class="setpane" id="paneLog" data-inspector-id="html:90de770c:134"></section>
           <section class="setpane" id="paneShare" data-inspector-id="html:90de770c:135">
@@ -1842,7 +1843,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.15.2</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.15.3</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>关键判定多咬一拍</b>：<b>必杀命中、重手落人、断船</b>这几下，除了原有的慢镜，再让画面<b>真凝住 60–90ms</b>（虚拟时钟整帧不走，重手 74ms、必杀 88ms）。凝的只是画，不是帧：<b>判定、结算、回合时长、AI 一行没动</b>，常规挡招与小招也不加，免得每一下都在顿。</li>
+        <li><b>破防与护体碎各补一拍</b>：盾被轰碎后贯体那一击、终极战争里金属流体把盾砸碎那一下，各自再凝 <b>72–76ms</b>；盾先裂一道的那一下只轻振，不凝。</li>
+        <li><b>加了触觉</b>：关键判定配一记短振（必杀 <b>[0,22,36,26]</b>、重手 <b>[0,16,30,20]</b>、盾碎 <b>[0,12,22,12]</b>），设置面板里新增<b>「触 感 振 动」</b>开关，打开关掉都记进存档；<b>iOS 没有振动接口</b>，静默跳过。</li>
+      </ul>
+      <div class="logrow"><b>v2.15.2</b><i>2026.12.26</i></div>
       <ul class="loglist">
         <li><b>朱印不再每帧重新排字</b>：那枚「順」字小印每帧都要走一遍文字排版 + 字形取样，插桩实测 <b>0.20–0.33ms/帧</b>，是整幅山水里最贵的一笔。现在按尺寸把整枚印烘成一张微图，逐帧只贴一次；换尺寸、换印色、字体加载完成才重烘——观感一模一样。</li>
         <li><b>四处恒色标渐变改为跨帧复用</b>：近水化雾、船影、前景水、底边留白这四道渐变，几何与色标都不随帧变，过去每帧新建一个对象（全场共 <b>31–38 个渐变/帧</b>）。现在按 key 复用。顺手量了一下：渐变创建本身只占 <b>0.03–0.07ms/帧</b>，所以这项是省垃圾回收压力，不是省时间。</li>
@@ -3344,9 +3351,9 @@ const keyScale=id=>{const v=+scaleBag()[id];return v>0?v:(DEFAULT_SCALE[id]||1);
 const setKeyScale=(id,v)=>{const n=+v;if(n>0)scaleBag()[id]=Math.max(.6,Math.min(1.85,n));};
 let DISC=52;   // 圆盘直径缓存，避免拖动时每帧强制重算样式
 /* 设置：音量 / 键位大小 / 键位位置（位置存归一化坐标，换机型不走样） */
-const DEFAULT_SET={bgm:.55,sfx:.75};
+const DEFAULT_SET={bgm:.55,sfx:.75,hapt:true};
 /* 位置按「局制」各存一套：排位 / 五气 / 无限 / 三足 / 终极，面板上先挑摆哪一套 */
-const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,pos:{rank:{},q6:{},inf:{},tri:{},ult:{}},
+const SET={bgm:DEFAULT_SET.bgm,sfx:DEFAULT_SET.sfx,hapt:true,pos:{rank:{},q6:{},inf:{},tri:{},ult:{}},
            scale:{rank:{},q6:{},inf:{},tri:{},ult:{}}};
 const posBag=()=>{const k=previewModel();return SET.pos[k]||(SET.pos[k]={});};
 const SETKEY='yige.settings.v1';
@@ -3361,6 +3368,7 @@ function loadSettings(){
     if(!j)return;
     if(typeof j.bgm==='number')SET.bgm=Math.max(0,Math.min(1,j.bgm));
     if(typeof j.sfx==='number')SET.sfx=Math.max(0,Math.min(1,j.sfx));
+    if(typeof j.hapt==='boolean')SET.hapt=j.hapt;
     if(j.scale&&typeof j.scale==='object'){
       const nest=!!(j.scale.rank||j.scale.q6||j.scale.inf||j.scale.tri||j.scale.ult);
       if(nest){
@@ -3393,7 +3401,7 @@ function loadSettings(){
   }catch(e){}
 }
 function saveSettings(){
-  try{localStorage.setItem(SETKEY,JSON.stringify({bgm:SET.bgm,sfx:SET.sfx,scale:SET.scale,scaleVer:2,pos:SET.pos,posVer:POSVER}));}catch(e){}
+  try{localStorage.setItem(SETKEY,JSON.stringify({bgm:SET.bgm,sfx:SET.sfx,hapt:SET.hapt,scale:SET.scale,scaleVer:2,pos:SET.pos,posVer:POSVER}));}catch(e){}
 }
 let SAVE_T=0;
 function saveSoon(){clearTimeout(SAVE_T);SAVE_T=setTimeout(saveSettings,240);}
@@ -3486,6 +3494,19 @@ const vnow=()=>VT;
 /* 微顿：命中瞬间把时间压到 5%，最多 52ms。
    保留冲击的「咬住」感，但不产生死帧，画面始终在动。 */
 let HSFR=0,HSW=0;                 // 顿帧剩余帧数 / 白闪强度
+/* 触觉：关键判定给一记短振。传数字就是振这么久，传数组是「停-振-停-振」。
+   iOS 没有 navigator.vibrate，静默跳过，不抛错也不占帧。 */
+function buzz(pat){
+  if(!SET.hapt)return;
+  try{if(navigator.vibrate)navigator.vibrate(pat);}catch(e){}
+}
+/* 关键判定的一拍：真凝住 60–90ms，虚拟时钟完全不走。
+   只碰画面，不碰判定、不入结算、不改回合时长——凝的是画，不是帧。 */
+function hitPause(ms){
+  const d=clamp(ms||72,60,90);
+  freezeUntil=Math.max(freezeUntil,performance.now()+d);
+  HSFR=Math.max(HSFR,Math.round(d/16.7));
+}
 function hitStop(ms){
   const d=Math.min(52,ms*.38);
   freezeUntil=Math.max(freezeUntil,performance.now()+d);
@@ -3495,6 +3516,12 @@ function hitStop(ms){
   HSW=Math.max(HSW, ms>=130?.085:(ms>=95?.055:.032));
   /* 小子弹时间：除必杀（BULLET.on）外，每次命中都压一下时间再回弹 */
   if(!BULLET.on)slowMo(.55,Math.max(130,Math.min(200,ms*1.20)));
+  /* 关键判定（必杀、重手命中、断船）：慢镜之上再真凝 60–90ms，并配一记触觉。
+     常规挡招、小招、闪避一律不碰，免得每一下都在顿。 */
+  if(ms>=150){
+    hitPause(ms>=180?88:74);
+    buzz(ms>=180?[0,22,36,26]:[0,16,30,20]);
+  }
 }
 let slowTarget=1;
 function slowMo(scale,ms){slowTarget=scale;slowUntil=performance.now()+ms;}
@@ -5566,7 +5593,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.15.2';
+const VERSION='2.15.3';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -19499,7 +19526,7 @@ async function resolveRound(){
       await w(d2);
       if(look==='fission'){fxCoreGlow(foe,420);await w(200);burstAt(fo.x,fo.y,C.gold,2);}
       else if(id==='hg')fxFinisher(fo.x,fo.y);else fxImpact(fo.x,fo.y,2);
-      flash(foe,95);hitStop(140);camPunch(1.10,14);
+      flash(foe,95);hitStop(140);hitPause(76);buzz([0,16,30,22]);camPunch(1.10,14);
       killFoe();
       await w(150);if(moved&&!slain[who]&&!lethal[foe])await w(moveTo(who,0,0,170));return;
     }
@@ -19563,7 +19590,7 @@ async function resolveRound(){
       await w(d2);
       if(look==='fission'){fxCoreGlow(foe,420);await w(200);burstAt(fo.x,fo.y,C.gold,2);}
       else if(id==='hg')fxFinisher(fo.x,fo.y);else fxImpact(fo.x,fo.y,2);
-      flash(foe,95);hitStop(140);camPunch(1.10,14);
+      flash(foe,95);hitStop(140);hitPause(76);buzz([0,16,30,22]);camPunch(1.10,14);
       killFoe();
       await w(150);if(moved&&!slain[who]&&!lethal[foe])await w(moveTo(who,0,0,170));return;
     }
@@ -19713,7 +19740,7 @@ async function resolveRound(){
             const q=pick();
             if(q.h&&q.h.set)q.h.set('crack');
             burstAt(q.px,q.py,'#dce8ef',1);
-            hitStop(60);camPunch(1.014,7);SFX.guard();
+            hitStop(60);buzz(10);camPunch(1.014,7);SFX.guard();
           }catch(e){}
         },190);
         if(!keep)setTimeout(()=>{
@@ -19722,7 +19749,7 @@ async function resolveRound(){
             if(q.h&&q.h.set)q.h.set('shatter');
             fxShieldBreak(q.px,q.py,q.u4,q.dirf,false);
             burstAt(q.px,q.py,'#dce8ef',2);
-            hitStop(80);camPunch(1.022,9);
+            hitStop(80);hitPause(72);buzz([0,12,22,12]);camPunch(1.022,9);
             floatWord('盾 碎');
           }catch(e){}
         },330);
@@ -23534,6 +23561,7 @@ function syncSettingsUI(){
   const b=Math.round(SET.bgm*100),f=Math.round(SET.sfx*100);
   $('#volBgm').value=b;$('#volBgmV').textContent=b;
   $('#volSfx').value=f;$('#volSfxV').textContent=f;
+  if($('#haptBtn')){$('#haptBtn').classList.toggle('on',!!SET.hapt);$('#haptBtn').setAttribute('aria-checked',SET.hapt?'true':'false');}
   /* 换套之后 SETSEL 也许还指着上一套的键名，先把它拽回本套第一枚 */
   if(modelOrder().indexOf(SETSEL)<0)SETSEL=modelOrder()[0];
   $('#keySize').value=Math.round(keyScale(SETSEL)*100);
@@ -24293,6 +24321,13 @@ if($('#pianoBtn'))$('#pianoBtn').addEventListener('click',()=>{
   $('#pianoBtn').classList.toggle('on',PIANO);
   $('#pianoBtn').setAttribute('aria-checked',PIANO?'true':'false');
   if(PIANO)pianoNote(523.25,.13);
+});
+if($('#haptBtn'))$('#haptBtn').addEventListener('click',()=>{
+  SET.hapt=!SET.hapt;
+  $('#haptBtn').classList.toggle('on',!!SET.hapt);
+  $('#haptBtn').setAttribute('aria-checked',SET.hapt?'true':'false');
+  if(SET.hapt)buzz([0,14,30,18]);
+  saveSoon();
 });
 $('#volBgm').addEventListener('input',e=>{
   SET.bgm=(+e.target.value)/100;$('#volBgmV').textContent=e.target.value;
