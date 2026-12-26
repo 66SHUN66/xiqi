@@ -1838,7 +1838,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.14.0</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.14.1</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>修掉一个自己把自己往下拽的错</b>：掉帧看门狗原来量的是<b>原始帧间隔</b>，可二档本来就锁 30 帧（33ms）、一档锁 24 帧（41ms）——帧拍自己造成的间隔被当成了「撑不住」，一局之内二档必然退到一档，退到一档后间隔 41ms 又永远够不到升档门槛，于是一沉到底。现在改成量<b>「超出这一档帧拍预算多少」</b>，锁帧期间的正常间隔记作 0。</li>
+        <li><b>锁着帧拍时不再往上猜档</b>：够快可能只是因为压根没让它跑满，这种读数不作升级依据。</li>
+        <li><b>掉帧降档不再写进存档</b>：以前一次发热或切后台导致降档会永久存下来，下次打开还在低档、且低档又升不回去；现在只降这一场，重开按体检结果重新定。</li>
+      </ul>      <div class="logrow"><b>v2.14.0</b><i>2026.12.26</i></div>
       <ul class="loglist">
         <li><b>材质档终于管到柔光</b>：墨人剪影、纸牌、斧痕、血条名牌上那几道<b>实时 blur</b>（手机上最贵的一笔）现在按材质档打折——<b>3 档起照旧，2 档半径减半，1 档整笔不糊</b>。一档时整幅画面不再逐帧离屏糊一遍。</li>
         <li><b>首屏与切局不再重烘</b>：宣纸纹理同一块屏只烘一次（以前改档位、转屏都重跑一千五百笔纤维再编一张 PNG）；低档连贴图都按<b>半分辨率</b>编。三足舞台与四张模式画的像素密度也跟档位走，3 倍屏手机不再按 2 倍烘。</li>
@@ -5526,7 +5531,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.14.0';
+const VERSION='2.14.1';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -17638,16 +17643,23 @@ function loop(){
   }
   /* 掉帧看门狗：连续 60 帧平均 >24ms 就降一档，降到最低档仍慢就锁 30 帧；
      60 帧后若已很轻快（<19ms）才允许把帧拍放回 60，防止来回跳 */
-  PFR.n++;PFR.acc+=Math.min(100,rt-(PFR.last||rt));PFR.last=rt;
+  /* 量的是「超出这一档帧拍预算多少」：锁着 30 帧时 33ms 是正常，不是撑不住。
+     以前直接量 rAF 间隔，二档（锁 30 帧）会被自己的帧拍判成掉帧，一局之内自己退到一档；
+     一档锁 24 帧后间隔 41ms，又永远够不到「升回去」的门槛，于是一沉到底。 */
+  PFR.n++;
+  PFR.acc+=Math.max(0,Math.min(100,rt-(PFR.last||rt))-((cap?1000/cap:1000/60)-1000/60));
+  PFR.last=rt;
   if(PFR.n>=60){
     const avg=PFR.acc/PFR.n;PFR.n=0;PFR.acc=0;
     const booted=performance.now()-PFR.boot>2500;
     /* 只在真打的时候量：首页本来就锁 30 帧，别把「省电的 33ms」当成撑不住 */
     const playing=(G.phase!=='init'&&G.phase!=='idle');
+    const capped=!!cap; /* 锁着帧拍时不做升级判断：那时「够快」是因为压根没让它跑满 */
     if(playing&&avg>24&&avg<90&&!document.hidden&&booted){
-      if(PF.lv>1){QUAL_DOWN=true;pfSet(PF.lv-1,true);}
+      if(PF.lv>1){QUAL_DOWN=true;pfSet(PF.lv-1,false);} /* 掉帧只降这一场的档，不写进存档：
+         一次发热/开后台就永久钉在低档，而低档锁着帧拍又永远够不到升档门槛 */
       else if(!SKIP.cap&&!PF_FPS[PF.lv]){SKIP.cap=30;SKIP.at=0;}
-    }else if(playing&&avg<17&&PF.lv<5&&!QUAL_DOWN&&booted){
+    }else if(playing&&!capped&&avg<17&&PF.lv<5&&!QUAL_DOWN&&booted){
       /* 起步被硬件预判压低了，但实测跑得动：升回去，一场只升一次 */
       pfSet(PF.lv+1,true);
     }else if(playing&&avg<19&&SKIP.cap&&booted){
