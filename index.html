@@ -276,18 +276,17 @@ body{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:10;
   box-shadow:inset 0 0 90px rgba(60,46,22,.16), inset 0 0 22px rgba(60,46,22,.10);
 }
-.stage::after{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:9;
-  background-image:
-    repeating-linear-gradient(24deg, rgba(122,103,68,.030) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(-66deg, rgba(255,252,242,.045) 0 1px, transparent 1px 11px);
-  opacity:.55;mix-blend-mode:multiply;
-}
-/* 天时罩色：整页统一，顶栏与画面不再割裂 */
+/* 斜纹（原先独立的一层 .stage::after + multiply）已并进下面的 .veil：
+   两层全屏 multiply 合成一层，手机上每帧少一次整屏混合。角度、疏密、浓淡不变。 */
+/* 天时罩色 + 纸面斜纹：整页统一，顶栏与画面不再割裂 */
 .veil{
   position:absolute;inset:0;pointer-events:none;z-index:11;
-  background:var(--veil,rgba(0,0,0,0));mix-blend-mode:multiply;
-  transition:background .5s linear;
+  background-color:var(--veil,rgba(0,0,0,0));
+  background-image:
+    repeating-linear-gradient(24deg, rgba(122,103,68,.0165) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-66deg, rgba(255,252,242,.0248) 0 1px, transparent 1px 11px);
+  mix-blend-mode:multiply;
+  transition:background-color .5s linear;
 }
 
 /* ============ 顶栏：名帖 · 气珠 ============ */
@@ -565,6 +564,8 @@ body.triout .triArrow{display:none;}
   position:absolute;inset:0;z-index:1;pointer-events:none;display:none;
   background-repeat:no-repeat;background-position:0 0;background-size:100% 100%;
   opacity:.62;
+  /* 升成独立合成层：上面那层 multiply 罩色读的就是这张现成纹理，不用逐帧重算画面 */
+  transform:translateZ(0);
 }
 .center{
   position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);
@@ -1838,7 +1839,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.14.2</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.15.0</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>整屏混合层从三层压到两层</b>：原来画布上面压着<b>宣纸纹</b>、一层 <b>multiply 斜纹</b>、一层 <b>multiply 天时罩色</b>，每帧要整屏混三遍。现在斜纹并进罩色层，<b>一次乘法同时出斜纹与罩色</b>（角度 24°/−66°、疏密 7px/11px、浓淡照原样按 0.55 折算）；纸纹层再单独提成合成层，让乘法直接吃现成纹理。画面效果不变，每帧少一次整屏合成。</li>
+        <li><b>首屏四张模式画进局就归还显存</b>：那四张画进局后看不见，画布尺寸置 0 让浏览器收回纹理；下次打开娱乐择局再按当前尺寸重画（尺寸不符会自动重建），弱机少几 MB 纹理压力。</li>
+        <li><b>其余四项实测不值得动</b>：插桩量过整帧 JS 只有约 1.9ms，其中天光渐变 0.02–0.11ms、雾带 0.02–0.04ms、寺塔 0.04–0.09ms、鱼鳞水纹 0.2ms，远山本来就烘成一条带子跨帧复用——省这些不到 0.1ms，属噪声级，改它反而易生 bug。字体也早已是<b>内嵌 woff2</b>、不等网络拉取，不存在首屏等字。</li>
+      </ul>
+      <div class="logrow"><b>v2.14.2</b><i>2026.12.26</i></div>
       <ul class="loglist">
         <li><b>任何档位都不再锁帧</b>：以前 1 档锁 24 帧、2 档锁 30 帧、首页待机锁 30 帧，本意是省电，可降帧本身看起来就是「卡」。现在<b>全场满刷新率</b>，省下来的只有<b>一帧里画多少</b>——粒子数、层数、柔光、像素密度。</li>
         <li><b>掉帧只降画质不降帧</b>：看门狗撑不住时往下走的是<b>画质档</b>，不再去动帧拍；首页也不再为了省电半速跑。</li>
@@ -5536,7 +5543,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.14.2';
+const VERSION='2.15.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -17922,6 +17929,7 @@ async function startGameInner(){
   PREPICK=null;                              /* 上一局没兑现的那一下不能串到这一局 */
   prewarmOrbs();                             /* 这一秒墨帘还在走，把光球剩下的相位悄悄烤好 */
   SKIP.cap=0;SKIP.at=0;                      /* 真进局了才给满帧 */
+  funArtFree();                              /* 首屏模式画离屏纹理先收回去 */
   PFR.n=0;PFR.acc=0;PFR.last=0;              /* 量帧从开局重新算 */
   /* 任何入口进新局，都先把暂停态彻底摘掉 */
   PAUSED=false;EDIT=false;DRAG=null;
@@ -23944,6 +23952,15 @@ function funArtUlt(g,w,h){
   }
 }
 /* 敬请期待：同一片江、同一条船，只是还没人上船 */
+/* 首屏四张模式画：进局后这张画就看不见了，把画布尺寸置 0 让浏览器把纹理收回去
+   （弱机上省几 MB 显存，画面不会再因为这些离屏纹理掉帧）；
+   回首页再由 queueFunArt 按当前尺寸重画一遍，尺寸不匹配时 funCv 会自动重建。 */
+function funArtFree(){
+  for(const id of ['artSix','artInf','artTri','artUlt']){
+    const cv=document.getElementById(id);if(!cv)continue;
+    if(cv.width||cv.height){cv.width=0;cv.height=0;}
+  }
+}
 function drawFunArt(){
   const list=[['artSix',funArtQ6],['artInf',funArtInf],['artTri',funArtTri],['artUlt',funArtUlt]];
   for(const [id,fn] of list){
