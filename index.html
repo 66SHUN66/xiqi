@@ -822,7 +822,30 @@ body.infmode:not(.key-edit) .skill .cost{display:none;}
   font-family:'Noto Sans SC',sans-serif;font-size:9px;font-weight:400;letter-spacing:.14em;
   color:var(--ink3);opacity:.5;font-variant-numeric:tabular-nums;
 }
-.setver{
+/* ---------- 初始页底部：性能档位条（打开就体检，点「重测」再测） ---------- */
+/* 档位条落在初始页正文的末行（居中摊平），不与「结算/版本」角标抢位置 */
+.pfbar{
+  position:relative;z-index:3;margin-top:11px;
+  display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:2px;
+  border:1px solid rgba(20,18,13,.10);background:rgba(253,250,243,.5);
+  font-family:'Noto Sans SC',sans-serif;font-size:9px;line-height:1;
+  letter-spacing:.1em;color:var(--ink3);
+  white-space:nowrap;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.pfbar .pflv{font-weight:700;color:var(--ink2);letter-spacing:.06em;font-variant-numeric:tabular-nums;}
+.pfbar .pfseg{display:flex;align-items:center;gap:5px;opacity:.74;font-variant-numeric:tabular-nums;}
+.pfbar .pfseg s{text-decoration:none;}
+.pfbar .pfseg u{text-decoration:none;color:var(--ink2);}
+.pfbar .pfre{
+  margin-left:1px;padding:3px 9px;border-radius:2px;border:1px solid rgba(20,18,13,.42);
+  background:rgba(253,250,243,.5);color:var(--ink2);
+  font:inherit;font-size:9px;letter-spacing:.16em;text-indent:.16em;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.pfbar .pfre:active{background:rgba(20,18,13,.10);}
+.pfbar.scan .pfseg,.pfbar.scan .pflv{opacity:.42;}
+/* 动画档低：停掉两处纯装饰的循环微动（气珠高光呼吸、转屏提示摆手） */
+body.pfanilo .qi b::after,body.pfanilo .rotate .ph{animation:none!important;}.setver{
   display:inline-block;margin-left:12px;font-family:'Noto Sans SC',sans-serif;
   font-size:9px;font-weight:400;letter-spacing:.1em;text-indent:0;color:var(--ink3);opacity:.6;
   vertical-align:middle;
@@ -1774,7 +1797,11 @@ body.force-land .bootIn{transform:rotate(90deg);}
       <button class="btn ghost" id="boardBtn1" data-inspector-id="html:90de770c:192">排 行 榜</button>
     </div>
     <div class="verline" id="verBtn" title="更新日志" data-inspector-id="html:90de770c:193"><span class="verNum" data-inspector-id="html:90de770c:194">v1.0.0</span></div>
-  </div>
+    <div class="pfbar" id="pfBar">
+      <span class="pflv" data-k="lv">性能体检中…</span>
+      <span class="pfseg"><s>特效</s><u data-k="fx">—</u><s>音效</s><u data-k="sd">—</u><s>动画</s><u data-k="an">—</u><s>材质</s><u data-k="tx">—</u></span>
+      <button class="pfre" id="pfRe" type="button">重 测</button>
+    </div>  </div>
 
   <div class="overlay off" id="nameScr" data-inspector-id="html:90de770c:195">
    <div class="nameCard" data-inspector-id="html:90de770c:196">
@@ -1811,7 +1838,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.12.53</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.13.0</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>五档性能，四个旋钮</b>：<b>特效 / 音效 / 动画 / 材质</b>各分五档——<b>1 极省 · 2 省电 · 3 均衡 · 4 高 · 5 极致</b>。特效管粒子与光斑的条数；音效管同一瞬间能叠几层声、细声在低档直接丢掉；动画管帧拍上限与装饰性的循环微动；材质管分辨率、宣纸纹理与纸牌投影。</li>
+        <li><b>打开就体检</b>：初始页自动在离屏画布上按实机像素铺一道全屏渐变、撒六百粒墨点、拉九十道墨痕，连做七遍取中位，再叠核数 / 内存 / 触屏线索算成一百分，二十一分一段切五档，定完即把画布按新档重铺。</li>
+        <li><b>底部那条能点</b>：初始页左下角写着当前档位与四个百分比，点<b>重测</b>就地再测一次；打起来若连续掉帧，看门狗按档往下退一格，退过就不再自己升回去。</li>
+      </ul>      <div class="logrow"><b>v2.12.53</b><i>2026.12.26</i></div>
       <ul class="loglist">
         <li><b>那句挪到终极反弹卡上</b>：「<b>超能陆战队大白:吧啦、啦啦～</b>」上一版错挂在终极防御卡末尾，这一版撤掉，改接在<b>终极反弹</b>那句「最多都可以选择四次！」之后另起一行。终极防御卡只剩「全息坚果驾到！」。判定、气、特效、AI 一行未动。</li>
       </ul>
@@ -5240,6 +5272,7 @@ function audioTune(){
   ambiTune();
 }
 function tone(freq,dur,type='sine',vol=.05,slide=0,bus){
+  if(!pfSoundOk(vol))return;
   if(muted)return;
   try{
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
@@ -5263,6 +5296,7 @@ function noiseBuf(){
   NBUF=b;return b;
 }
 function noise(dur,opt,bus){
+  if(!pfSoundOk((opt&&opt.vol)||0.06))return;
   if(muted)return;
   opt=opt||{};
   try{
@@ -5484,7 +5518,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.53';
+const VERSION='2.13.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -5875,7 +5909,7 @@ let QUAL=IS_TOUCH?(HW_WEAK?0:1):2;
 /* 上限是这台机器「理论上能跑到的档」，起步低不代表一直低：
    开局 60 帧都轻快就允许升回去，降过档则不再升，免得来回跳 */
 let QUAL_CEIL=IS_TOUCH?1:2, QUAL_DOWN=false;
-function dprCap(){return QUAL>=2?2:(QUAL===1?1.6:1.2);}
+function dprCap(){return PF.dpr;}
 /* 开局体检：入局暖场 350ms 后，量 600ms 内的掉帧比例，折算粒子档位
    （2 高 / 1 中 / 0 低）。看的是「比最快帧慢 1.6 倍以上的帧占多少」，
    锁 30 帧或整体偏慢的机器不会被误判，零星卡一下也不至于降档。
@@ -5894,7 +5928,137 @@ function perfProbe(ms){
   PERF.done=true;
 }
 /* 按档位折算粒子数：低档只留四成半，够看出形就停 */
-const Q=n=>PERF.tier>=2?n:(PERF.tier===1?Math.max(1,Math.ceil(n*.7)):Math.max(1,Math.ceil(n*.45)));
+const Q=n=>Math.max(1,Math.round(n*PF.fx));
+/* ================= 五档性能：特效 / 音效 / 动画 / 材质 =================
+   四个维度各自分五档，而不是一刀切「降画质」：
+     1 极省 · 2 省电 · 3 均衡 · 4 高 · 5 极致
+     fx   特效：粒子、墨屑、光斑的条数——Q(n) 直接乘它
+     snd  音效：一百二十毫秒内允许多少层声音叠着响，低档先把细声丢掉
+     anim 动画：帧拍上限（一档 24 帧、二档 30 帧）+ 停掉纯装饰的循环微动
+     tex  材质：分辨率上限 dpr、宣纸纹理、纸牌投影
+   打开初始页自动体检一次，底部那条写着当前档位，点「重测」再测一遍。 */
+const PF_TIER=[null,
+  {nm:'极省',fx:.42,snd:.34,anim:.55,tex:.46,dpr:1.00},
+  {nm:'省电',fx:.62,snd:.58,anim:.74,tex:.78,dpr:1.35},
+  {nm:'均衡',fx:.82,snd:.82,anim:.92,tex:1.00,dpr:1.60},
+  {nm:'高',  fx:1.00,snd:1.00,anim:1.00,tex:1.00,dpr:2.00},
+  {nm:'极致',fx:1.16,snd:1.00,anim:1.00,tex:1.00,dpr:2.50}
+];
+const PF_NV=[0,4,9,15,26,40];      /* 每档的声部预算：120ms 内最多几层同时在响 */
+const PF_FPS=[0,24,30,0,0,0];      /* 每档的帧拍上限，0 = 不额外限制 */
+const PFKEY='xiqi_pf';
+const PF={lv:3,fx:.82,snd:.82,anim:.92,tex:1,dpr:1.7,scan:false};
+let PF_T0=0,PFV=0;
+function pfVoices(){
+  const t=performance.now();
+  if(t-PF_T0>120){PF_T0=t;PFV=0;}
+  return ++PFV;
+}
+/* 音效闸门：低档砍掉细声，且同一瞬间的声部数有上限——一记重手本来就是四五层叠着响 */
+function pfSoundOk(vol){
+  if(muted)return false;
+  vol=vol||0;
+  if(vol<(PF.snd<.5?.042:(PF.snd<.78?.028:.010)))return false;
+  return pfVoices()<=PF_NV[PF.lv];
+}
+function pfFace(){
+  const T=PF_TIER[PF.lv];
+  PF.fx=T.fx;PF.snd=T.snd;PF.anim=T.anim;PF.tex=T.tex;PF.dpr=T.dpr;
+  /* 旧的三档口径还挂在各处：四档起才开纸牌投影（手机 GPU 上 blur 最贵），
+     二档起才铺宣纸纹理；一档两样都不铺 */
+  QUAL=PF.lv>=4?2:(PF.lv>=2?1:0);
+  PERF.tier=T.fx>=.98?2:(T.fx>=.62?1:0);
+  document.body.classList.toggle('pfanilo',T.anim<.8);
+  try{if(cv.width>2)resizeCanvas();}catch(e){}
+}
+function pfPaint(){
+  const b=document.getElementById('pfBar');if(!b)return;
+  b.classList.toggle('scan',PF.scan);
+  const put=(k,v)=>{const e=b.querySelector('[data-k="'+k+'"]');if(e)e.textContent=v;};
+  const T=PF_TIER[PF.lv];
+  put('lv',PF.scan?'体检中…':('第 '+PF.lv+' 档 · '+T.nm));
+  put('fx',PF.scan?'—':Math.round(PF.fx*100)+'%');
+  put('sd',PF.scan?'—':Math.round(PF.snd*100)+'%');
+  put('an',PF.scan?'—':Math.round(PF.anim*100)+'%');
+  put('tx',PF.scan?'—':Math.round(PF.tex*100)+'%');
+}
+function pfSet(lv,save){
+  lv=Math.round(lv)||3;
+  PF.lv=lv<1?1:(lv>5?5:lv);
+  pfFace();pfPaint();
+  if(save!==false){try{localStorage.setItem(PFKEY,String(PF.lv));}catch(e){}}
+}
+/* 帧拍：档位给的上限与看门狗锁的帧取更严的那个 */
+function capNow(){const a=PF_FPS[PF.lv]||0,b=SKIP.cap||0;return a?(b?Math.min(a,b):a):b;}
+/* 体检：在离屏画布上按实机像素铺一道全屏渐变、撒六百粒墨点、拉九十道墨痕，
+   连做七遍取中位数——量的是真实填充率，跟屏上像素量、GPU 强弱直接挂钩。
+   再叠硬件线索（核数 / 内存 / 触屏）算成一百分，二十一分一段切五档。 */
+function pfBench(){
+  const dp=Math.min(2.5,window.devicePixelRatio||1);
+  const w=Math.max(320,Math.min(1600,Math.round((window.innerWidth||360)*dp)));
+  const h=Math.max(240,Math.min(1200,Math.round((window.innerHeight||640)*dp)));
+  let c,g;
+  try{
+    c=document.createElement('canvas');c.width=w;c.height=h;
+    g=c.getContext('2d');
+  }catch(e){return 12;}
+  if(!g)return 12;
+  const ts=[];
+  for(let f=0;f<7;f++){
+    const t0=performance.now();
+    g.setTransform(1,0,0,1,0,0);
+    g.clearRect(0,0,w,h);
+    const gr=g.createRadialGradient(w*.5,h*.5,0,w*.5,h*.5,Math.max(w,h)*.7);
+    gr.addColorStop(0,'rgba(52,46,34,.90)');gr.addColorStop(1,'rgba(52,46,34,0)');
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+    for(let i=0;i<600;i++){
+      g.globalAlpha=.15;g.fillStyle=(i%3)?'#26221a':'#b02a2b';
+      g.beginPath();g.arc((i*97)%w,(i*61)%h,1+((i*37)%7),0,6.2832);g.fill();
+    }
+    g.globalAlpha=1;g.strokeStyle='rgba(20,18,13,.5)';
+    for(let i=0;i<90;i++){
+      g.lineWidth=1+((i*13)%3);
+      g.beginPath();g.moveTo((i*83)%w,(i*47)%h);g.lineTo((i*151)%w,(i*113)%h);g.stroke();
+    }
+    try{g.getImageData(0,0,1,1);}catch(e){}   /* 逼出真渲染，别让命令只排队 */
+    ts.push(performance.now()-t0);
+  }
+  ts.sort((a,b)=>a-b);
+  try{c.width=c.height=1;}catch(e){}
+  return ts[3];
+}
+function pfScore(bench){
+  let s=54;
+  if(HW_CORE)s+=(Math.min(8,HW_CORE)-4)*3.6;
+  if(HW_MEM)s+=(Math.min(8,HW_MEM)-4)*3.6;
+  if(!IS_TOUCH)s+=6;
+  s-=Math.min(30,Math.max(0,(bench-2.6)*2.4));
+  return Math.max(0,Math.min(100,s));
+}
+function pfDetect(cb){
+  if(PF.scan)return;
+  PF.scan=true;pfPaint();
+  /* 先把「体检中…」画出来，再干重活，免得按钮像没点上 */
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    let bench=12;
+    try{bench=pfBench();}catch(e){}
+    const lv=Math.max(1,Math.min(5,Math.ceil(pfScore(bench)/20.4)));
+    PF.scan=false;
+    pfSet(lv,true);
+    if(cb)cb(lv,bench);
+  }));
+}
+function pfBoot(){
+  let lv=0;
+  try{lv=+localStorage.getItem(PFKEY)||0;}catch(e){}
+  if(!(lv>=1&&lv<=5))lv=HW_WEAK?2:(IS_TOUCH?3:4);
+  PF.lv=lv;pfFace();pfPaint();
+  const re=document.getElementById('pfRe');
+  if(re&&!re.dataset.b){
+    re.dataset.b='1';
+    re.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pfDetect();});
+  }
+}
 /* ---------------- 径向光斑：烘一张贴图反复贴 ----------------
    夜战上光、命中纸光、子弹时间暗角，这三处每一帧都在现 createRadialGradient：重算色标、
    新建渐变对象，几何却年年不变，只有位置和浓度在动。烘成贴图拉伸着贴，浓度交给 globalAlpha，
@@ -17255,8 +17419,9 @@ const PFR={n:0,acc:0,last:0,boot:performance.now()};
 const SKIP={cap:30,at:0};   /* 首页/待机先按 30 帧跑，开打放开 */
 function loop(){
   const rt=performance.now();
-  if(SKIP.cap&&SKIP.at&&rt<SKIP.at){requestAnimationFrame(loop);return;}
-  if(SKIP.cap)SKIP.at=rt+1000/SKIP.cap;
+  const cap=capNow();
+  if(cap&&SKIP.at&&rt<SKIP.at){requestAnimationFrame(loop);return;}
+  if(cap)SKIP.at=rt+1000/cap;
   /* 真正两帧之间的间隔：超过 120ms 说明页面被挂起了（切后台/锁屏/系统卡住），
      这一帧不进帧率统计，否则一回来就被判成「撑不住」直接掉到最低档 */
   const gap=rt-lastReal;
@@ -17463,11 +17628,11 @@ function loop(){
     /* 只在真打的时候量：首页本来就锁 30 帧，别把「省电的 33ms」当成撑不住 */
     const playing=(G.phase!=='init'&&G.phase!=='idle');
     if(playing&&avg>24&&avg<90&&!document.hidden&&booted){
-      if(QUAL>0){QUAL--;QUAL_DOWN=true;resizeCanvas();}
-      else if(!SKIP.cap){SKIP.cap=30;SKIP.at=0;}
-    }else if(playing&&avg<17&&QUAL<QUAL_CEIL&&!QUAL_DOWN&&booted){
+      if(PF.lv>1){QUAL_DOWN=true;pfSet(PF.lv-1,true);}
+      else if(!SKIP.cap&&!PF_FPS[PF.lv]){SKIP.cap=30;SKIP.at=0;}
+    }else if(playing&&avg<17&&PF.lv<5&&!QUAL_DOWN&&booted){
       /* 起步被硬件预判压低了，但实测跑得动：升回去，一场只升一次 */
-      QUAL++;resizeCanvas();
+      pfSet(PF.lv+1,true);
     }else if(playing&&avg<19&&SKIP.cap&&booted){
       SKIP.cap=0;SKIP.at=0;
     }
@@ -24154,6 +24319,9 @@ document.addEventListener('touchend',e=>{
 window.addEventListener('resize',resizeAll);
 window.addEventListener('orientationchange',()=>setTimeout(resizeAll,200));
 if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>setTimeout(resizeAll,60));
+pfBoot();
+/* 初始页出来一秒半后再体检：别跟首帧建场抢 CPU */
+setTimeout(()=>{try{pfDetect();}catch(e){}},1600);
 resizeAll();
 requestAnimationFrame(loop);
 
