@@ -1838,7 +1838,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.13.0</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.14.0</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>材质档终于管到柔光</b>：墨人剪影、纸牌、斧痕、血条名牌上那几道<b>实时 blur</b>（手机上最贵的一笔）现在按材质档打折——<b>3 档起照旧，2 档半径减半，1 档整笔不糊</b>。一档时整幅画面不再逐帧离屏糊一遍。</li>
+        <li><b>首屏与切局不再重烘</b>：宣纸纹理同一块屏只烘一次（以前改档位、转屏都重跑一千五百笔纤维再编一张 PNG）；低档连贴图都按<b>半分辨率</b>编。三足舞台与四张模式画的像素密度也跟档位走，3 倍屏手机不再按 2 倍烘。</li>
+        <li><b>低档只剩该响的</b>：一档二档不排<b>实时拨弦的琴音</b>、不点虫鸣鸟声，环境底噪增益压到 0；打击音照旧。极省档也不铺子弹时间暗角与命中纸光这两层全屏贴图。</li>
+        <li><b>帧拍跟着动画档读数走</b>：55% → 24 帧、74% → 30 帧、92% 以上不限，条上写多少就是多少。判定、气、AI、时长、称号一行未动。</li>
+      </ul>      <div class="logrow"><b>v2.13.0</b><i>2026.12.26</i></div>
       <ul class="loglist">
         <li><b>五档性能，四个旋钮</b>：<b>特效 / 音效 / 动画 / 材质</b>各分五档——<b>1 极省 · 2 省电 · 3 均衡 · 4 高 · 5 极致</b>。特效管粒子与光斑的条数；音效管同一瞬间能叠几层声、细声在低档直接丢掉；动画管帧拍上限与装饰性的循环微动；材质管分辨率、宣纸纹理与纸牌投影。</li>
         <li><b>打开就体检</b>：初始页自动在离屏画布上按实机像素铺一道全屏渐变、撒六百粒墨点、拉九十道墨痕，连做七遍取中位，再叠核数 / 内存 / 触屏线索算成一百分，二十一分一段切五档，定完即把画布按新档重铺。</li>
@@ -5439,11 +5445,12 @@ function ambiTune(){
   try{
     AMBI.flt.frequency.setTargetAtTime(freq,actx.currentTime,.6);
     AMBI.flt.Q.setTargetAtTime(q,actx.currentTime,.6);
-    AMBI.gain.gain.setTargetAtTime(muted?0:vol/.55,actx.currentTime,.8);
+    AMBI.gain.gain.setTargetAtTime((muted||PF.snd<.7)?0:vol/.55,actx.currentTime,.8);
   }catch(e){}
 }
 function ambiVoice(){
   if(muted||!AMBI.on||document.hidden)return;
+  if(PF.snd<.7)return; /* 低档不点虫鸣鸟声，底噪也压到 0（见 ambiTune） */
   if(Math.random()<.42)return;
   const S=WORLD.s,night=WORLD.tod>=.5;
   if(WORLD.rain>.5){noise(.5,{type:'lowpass',freq:900,to:300,q:.4,vol:.020},'bgm');return;}
@@ -5492,6 +5499,7 @@ function pluck(freq,vol,dur){
 }
 function bgmPhrase(){
   if(muted||!BGM.on||document.hidden||PAUSED)return;
+  if(PF.snd<.7)return; /* 一档二档不排琴音：实时拨弦比打击音更占 CPU */
   BGM.step++;
   /* 每四句留一句空白 */
   if(BGM.step%4===0)return;
@@ -5518,7 +5526,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.13.0';
+const VERSION='2.14.0';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -5961,6 +5969,9 @@ function pfSoundOk(vol){
   if(vol<(PF.snd<.5?.042:(PF.snd<.78?.028:.010)))return false;
   return pfVoices()<=PF_NV[PF.lv];
 }
+/* 材质档的两个真把手：柔光强度、离屏烘焙分辨率。只动观感，不动判定与时长。 */
+function pfBlurMul(){ return PF.tex<.5?0:(PF.tex<.9?.5:1); } /* 柔光：0 = 整笔不糊（成本归零），.5 = 半径减半，1 = 照旧 */
+function pfBakeDpr(cap){ return Math.min(cap,Math.max(1,Math.min(window.devicePixelRatio||1,PF.dpr))); }
 function pfFace(){
   const T=PF_TIER[PF.lv];
   PF.fx=T.fx;PF.snd=T.snd;PF.anim=T.anim;PF.tex=T.tex;PF.dpr=T.dpr;
@@ -5970,6 +5981,9 @@ function pfFace(){
   PERF.tier=T.fx>=.98?2:(T.fx>=.62?1:0);
   document.body.classList.toggle('pfanilo',T.anim<.8);
   try{if(cv.width>2)resizeCanvas();}catch(e){}
+  /* 改档后让吃纹理/分辨率的东西自己重算：首屏四张模式画、环境底噪增益 */
+  try{if(typeof queueFunArt==='function')queueFunArt();}catch(e){}
+  try{if(typeof ambiTune==='function')ambiTune();}catch(e){}
 }
 function pfPaint(){
   const b=document.getElementById('pfBar');if(!b)return;
@@ -5988,8 +6002,8 @@ function pfSet(lv,save){
   pfFace();pfPaint();
   if(save!==false){try{localStorage.setItem(PFKEY,String(PF.lv));}catch(e){}}
 }
-/* 帧拍：档位给的上限与看门狗锁的帧取更严的那个 */
-function capNow(){const a=PF_FPS[PF.lv]||0,b=SKIP.cap||0;return a?(b?Math.min(a,b):a):b;}
+/* 帧拍：档位给的上限（动画档越省，帧拍越低）与看门狗锁的帧取更严的那个 */
+function capNow(){const a=PF_FPS[PF.lv]||(PF.anim<.62?24:(PF.anim<.82?30:0)),b=SKIP.cap||0;return a?(b?Math.min(a,b):a):b;}
 /* 体检：在离屏画布上按实机像素铺一道全屏渐变、撒六百粒墨点、拉九十道墨痕，
    连做七遍取中位数——量的是真实填充率，跟屏上像素量、GPU 强弱直接挂钩。
    再叠硬件线索（核数 / 内存 / 触屏）算成一百分，二十一分一段切五档。 */
@@ -6119,6 +6133,8 @@ function resizeCanvas(){
 /* ---------------- 宣纸材质：离屏烘焙一次，multiply 叠在最上层 ---------------- */
 let PAPER=null,PAPER_W=0,PAPER_H=0,PAPER_DOM=false;
 function makePaper(){
+  /* 同一块屏只烘一次：改档位、来回切面板都会走 resize，别每次重烘 */
+  if(PAPER&&PAPER_W===Math.max(2,Math.ceil(W))&&PAPER_H===Math.max(2,Math.ceil(H)))return;
   const c=document.createElement('canvas');
   c.width=Math.max(2,Math.ceil(W));c.height=Math.max(2,Math.ceil(H));
   const g=c.getContext('2d');
@@ -6157,7 +6173,7 @@ function makePaper(){
   PAPER_DOM=false;
   const pl=$('#paperTop');
   try{
-    const url=shadowTexture(c);
+    const url=shadowTexture(c,PF.tex>=.99?1:.55);
     if(pl&&url&&url.length>64){
       pl.style.backgroundImage='url("'+url+'")';
       pl.style.display='block';
@@ -6169,11 +6185,12 @@ function makePaper(){
 /* 把纸纹翻成「黑度＝1−亮度」：source-over 叠上去与 multiply 完全等价
    （out = base×(1−a) + 0×a，其中 a = 1−亮度），但合成器不必读背面像素。
    全屏 multiply 是整幅画面最贵的一笔，翻过来之后 35→56 帧。 */
-function shadowTexture(src){
-  const w=src.width,h=src.height;
+function shadowTexture(src,scale){
+  const k=scale||1;
+  const w=Math.max(2,Math.round(src.width*k)),h=Math.max(2,Math.round(src.height*k));
   const o=document.createElement('canvas');o.width=w;o.height=h;
   const og=o.getContext('2d');
-  og.drawImage(src,0,0);
+  og.drawImage(src,0,0,w,h);
   const im=og.getImageData(0,0,w,h),a=im.data;
   for(let i=0;i<a.length;i+=4){
     const al=a[i+3]/255;
@@ -9715,7 +9732,7 @@ function fxAxeBlast(bx,by,u,dir){
   addFx('axeCross',1000,(g,t)=>{
     const q=Math.min(1,t/.30), al=1-clamp((t-.38)/.62,0,1);
     g.save();
-    g.lineCap='round';g.shadowColor='rgba(255,198,124,.85)';g.shadowBlur=u*.09;
+    g.lineCap='round';g.shadowColor='rgba(255,198,124,.85)';g.shadowBlur=u*.09*pfBlurMul();
     g.strokeStyle='rgba(255,252,244,'+(.90*al)+')';g.lineWidth=u*.032;
     for(const sg of [1,-1]){
       const L=u*.92*q;
@@ -12102,7 +12119,7 @@ function holdTalisman(who){
       g.fillStyle=gr;g.beginPath();g.arc(0,0,u*.62,0,TAU);g.fill();g.restore();
     }
     g.globalAlpha=fade;
-    g.shadowColor='rgba(20,18,13,.34)';g.shadowBlur=u*.045;
+    g.shadowColor='rgba(20,18,13,.34)';g.shadowBlur=u*.045*pfBlurMul();
     g.fillStyle='#eee2c7';
     g.beginPath();
     g.moveTo(-w2*.5,-h2*.5);g.lineTo(w2*.5,-h2*.5);
@@ -15223,7 +15240,7 @@ function fxGhost(who,hold,form){
     g.save();
     g.globalAlpha=al;
     g.strokeStyle=paper?'#f7f1e0':INK;g.fillStyle=paper?'#f7f1e0':INK;g.lineCap='round';g.lineJoin='round';
-    g.shadowColor=paper?'rgba(20,18,13,.80)':'rgba(20,18,13,.42)';g.shadowBlur=paper?u*.075:u*.05;
+    g.shadowColor=paper?'rgba(20,18,13,.80)':'rgba(20,18,13,.42)';g.shadowBlur=(paper?u*.075:u*.05)*pfBlurMul();
     const hx=x-s*u*.02,hy=gy-u*.85;
     g.beginPath();g.arc(hx,hy,u*.082,0,TAU);g.fill();
     g.lineWidth=u*.092;
@@ -17267,7 +17284,7 @@ function triPlaza(g,horizon){
   g.globalAlpha=1;g.fillStyle=vg;g.fillRect(0,gy-H*.06,W,H-gy+H*.06);
 }
 function triStageBake(){
-  const dpr2=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  const dpr2=pfBakeDpr(2);
   if(TRIBAKE.w===W&&TRIBAKE.h===H&&TRIBAKE.dpr===dpr2&&TRIBAKE.cv)return;
   const gy=geo.ground();
   const horizon=gy-H*.26;
@@ -17584,13 +17601,13 @@ function loop(){
   /* 宣纸材质：固定于画面，不随镜头移动 */
   if(!PAPER_DOM&&QUAL>=1&&PAPER&&PAPER_W===Math.ceil(W)&&PAPER_H===Math.ceil(H)){
     ctx.save();
-    ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.62;
+    ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.62*Math.max(.35,PF.tex);
     ctx.drawImage(PAPER,0,0,W,H);
     ctx.restore();
   }
   /* 常驻暗角已烘进纸纹（见 makePaper），此处不再每帧铺一层全屏渐变 */
-  /* 子弹时间：压暗四角，金屑缓浮，画面聚焦于中轴 */
-  if(BULLET.on||TSCALE<.97){
+  /* 子弹时间：压暗四角，金屑缓浮，画面聚焦于中轴 —— 极省档不铺这一层全屏贴图 */
+  if((BULLET.on||TSCALE<.97)&&PF.tex>=.6){
     const k=clamp((1-TSCALE)/.6,0,1);
     ctx.save();
     if(!VIG)makeVignette();
@@ -17608,7 +17625,7 @@ function loop(){
   }
   /* 命中一记：不是把整幅画压白，只在撞击那一下让画心透出一层极淡的纸光，
      边上不动——原来是一帧白压满屏，落在宣纸上就等于整块画面忽然发白 */
-  if(HSW>0){
+  if(HSW>0&&PF.tex>=.6){
     ctx.save();
     /* 光从两人中间透出来，不在屏幕正中——那一记才落在「交手处」 */
     const mx=(anchor('me').x+anchor('ai').x)*.5,my=(anchor('me').y+anchor('ai').y)*.5;
@@ -18140,7 +18157,7 @@ function drawTags(g,t){
     g.save();
     g.globalAlpha=al;
     g.translate(x,y);g.scale(sc,sc);
-    if(QUAL>=2){g.shadowColor='rgba(20,18,13,.22)';g.shadowBlur=u*.05;g.shadowOffsetY=u*.012;}
+    if(QUAL>=2){g.shadowColor='rgba(20,18,13,.22)';g.shadowBlur=u*.05*pfBlurMul();g.shadowOffsetY=u*.012;}
     g.font='700 '+(u*.155)+'px "Noto Serif SC",serif';
     g.textAlign='center';g.textBaseline='middle';
     const tw=g.measureText(T.text).width;
@@ -23695,7 +23712,7 @@ window.addEventListener('keydown',e=>{
 });
 /* 择局图：都用画布现画，不引外图 —— 山、江、船、墨人都是笔锋 */
 function funCv(cv){
-  const dpr=Math.min(2.5,window.devicePixelRatio||1);
+  const dpr=pfBakeDpr(2.5);
   /* 竖屏强制横屏时整幅转了 90°，getBoundingClientRect 会返回转过的宽高（对调），
      这里必须用布局尺寸，否则画布被横竖拉成怪形 */
   const box=cv.parentNode;
