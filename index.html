@@ -1811,9 +1811,13 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.12.52</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.12.53</b><i>2026.12.26</i><span class="new">最 新</span></div>
       <ul class="loglist">
-        <li><b>终极防御那张卡末尾再补一句</b>：「<b>超能陆战队大白:吧啦、啦啦～</b>」——接在「全息坚果驾到！」之后另起一行。判定、气、特效、AI 一行未动。</li>
+        <li><b>那句挪到终极反弹卡上</b>：「<b>超能陆战队大白:吧啦、啦啦～</b>」上一版错挂在终极防御卡末尾，这一版撤掉，改接在<b>终极反弹</b>那句「最多都可以选择四次！」之后另起一行。终极防御卡只剩「全息坚果驾到！」。判定、气、特效、AI 一行未动。</li>
+      </ul>
+      <div class="logrow"><b>v2.12.52</b><i>2026.12.26</i></div>
+      <ul class="loglist">
+        <li><b>再补一句</b>「<b>超能陆战队大白:吧啦、啦啦～</b>」——<i>这一版挂错了卡（挂在终极防御上），v2.12.53 已撤下并挪到终极反弹卡。</i>判定、气、特效、AI 一行未动。</li>
       </ul>
       <div class="logrow"><b>v2.12.51</b><i>2026.12.26</i></div>
       <ul class="loglist">
@@ -5480,7 +5484,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.12.52';
+const VERSION='2.12.53';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -17524,11 +17528,11 @@ const TUT_STEPS={
   {pick:'sg',ai:'xi',me:1,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg'],aiOwn:['fy','xi','sg'],
    say:'<b>普攻</b>在这里非常重要，<b>大部分人会忽略这一点</b>！' },
   {pick:'fy2',ai:'sg',me:1,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','fy2'],aiOwn:['fy','xi','sg'],
-   say:'<b>每三回合</b>就可以<b>加强一次技能</b>，但是如果分支里面<b>上一枚没解锁</b>，是<b>无法开启下一轮</b>的哦。<b>解锁新技能</b>，<b>老的那个是不会消失</b>的。比如如果你选了<b>防御系</b>，那么你就可以在第一次升级中选择<b>终极防御</b>！<b>全息坚果驾到！</b><br>超能陆战队大白:吧啦、啦啦～' },
+   say:'<b>每三回合</b>就可以<b>加强一次技能</b>，但是如果分支里面<b>上一枚没解锁</b>，是<b>无法开启下一轮</b>的哦。<b>解锁新技能</b>，<b>老的那个是不会消失</b>的。比如如果你选了<b>防御系</b>，那么你就可以在第一次升级中选择<b>终极防御</b>！<b>全息坚果驾到！</b>' },
   {pick:'fy3',ai:'sg',me:2,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','fy2','fy3'],aiOwn:['fy','xi','sg'],
    say:'又过三回合，你还可以选<b>终极装甲</b>！<br>假面骑士零一的<b>金属簇蝗虫</b>：朝着梦想，展翅高飞！' },
   {pick:'ft2',ai:'sg',me:2,aiQ:0,meSys:'def',aiSys:'def',meOwn:['fy','xi','sg','ft1','ft2'],aiOwn:['fy','xi','sg'],
-   say:'<b>终极反弹</b>也是<b>防御系</b>的一个分支的<b>最终技能</b>。每个系统，最多都可以选择<b>四次</b>！' },
+   say:'<b>终极反弹</b>也是<b>防御系</b>的一个分支的<b>最终技能</b>。每个系统，最多都可以选择<b>四次</b>！<br>超能陆战队大白:吧啦、啦啦～' },
   {pick:'lk',ai:'xi',me:2,aiQ:1,meSys:'spc',aiSys:'spc',meOwn:['fy','xi','sg','an','lk'],aiOwn:['fy','xi','sg'],meBan:['fy'],
    say:'特殊系管的是<b>次数</b>与<b>封禁</b>：闪只是<b>多一次机会</b>，不另立钮；被安封掉的那一手会挂在顶栏朱记上。<br>按 <b>锁</b>（0 气）：人 <b>飞到半空、四肢一张</b>，被封的招<b>当场全解回来</b>。像不像精灵球里面的宠物释放？' },
   {pick:'hg2',ai:'fy',me:4,aiQ:1,meSys:'atk',aiSys:'def',meOwn:['fy','xi','sg','hg1','hg2'],aiOwn:['fy','xi','sg'],
