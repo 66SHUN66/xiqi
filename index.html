@@ -1839,7 +1839,12 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.15.0</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.15.1</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>结算幕、排行榜开着时不再白画</b>：这两幕是 97.5% 不透明的整屏纸幕，后面那幅画每帧照样重画、你却一点看不见，还跟幕上的统计数字、印章动画抢帧。现在幕一开，主循环就地停笔（实测整屏重画从每 1.5 秒 60 次降到 <b>0 次</b>），关幕由观察器叫醒补画。</li>
+        <li><b>天时罩色不再 20ms 查一次</b>：罩色本身有 0.5 秒 CSS 过渡，改 120ms 采一次，过渡期每秒的样式重算次数降到原来的六分之一，颜色推进看不出差别。</li>
+      </ul>
+      <div class="logrow"><b>v2.15.0</b><i>2026.12.26</i></div>
       <ul class="loglist">
         <li><b>整屏混合层从三层压到两层</b>：原来画布上面压着<b>宣纸纹</b>、一层 <b>multiply 斜纹</b>、一层 <b>multiply 天时罩色</b>，每帧要整屏混三遍。现在斜纹并进罩色层，<b>一次乘法同时出斜纹与罩色</b>（角度 24°/−66°、疏密 7px/11px、浓淡照原样按 0.55 折算）；纸纹层再单独提成合成层，让乘法直接吃现成纹理。画面效果不变，每帧少一次整屏合成。</li>
         <li><b>首屏四张模式画进局就归还显存</b>：那四张画进局后看不见，画布尺寸置 0 让浏览器收回纹理；下次打开娱乐择局再按当前尺寸重画（尺寸不符会自动重建），弱机少几 MB 纹理压力。</li>
@@ -3427,6 +3432,14 @@ const $ = (s,r=document)=>r.querySelector(s);
 const wait = ms=>new Promise(r=>setTimeout(r,ms));
 /* 暂停 / 键位编辑 / 重开中止 */
 let PAUSED=false,EDIT=false,EPOCH=0,NEEDREDRAW=true;
+/* 近乎不透明的全屏幕（结算 / 排行榜）：开着时画布那层整个被盖住，不必再画 */
+const COVER={on:false};
+function coverScan(){
+  COVER.on=['endScr','boardScr'].some(id=>{
+    const e=document.getElementById(id);
+    return !!e&&!e.classList.contains('off');
+  });
+}
 let PREPICK=null;   /* 开局墨帘里按下的那一招，开选即兑现 */
 const ABORT={abort:true};
 /* 战斗用等待：走虚拟时钟，顿帧/慢镜时同步拉伸；重开时整段对招立即中止 */
@@ -5543,7 +5556,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.15.0';
+const VERSION='2.15.1';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -17481,6 +17494,9 @@ function loop(){
 
   /* 暂停时 VT 不走、画面本来就定格：除非刚改过状态，否则直接跳过整屏重画 */
   if(PAUSED&&!NEEDREDRAW){requestAnimationFrame(loop);return;}
+  /* 结算幕、排行榜这类近乎不透明的全屏幕（97.5% 遮住）开着时，画布画了也看不见：
+     停在这里省掉整屏绘制，把帧留给幕上那些统计数字与印章的动画。关幕时观察器会叫醒 */
+  if(!NEEDREDRAW&&COVER.on&&(G.phase==='over'||G.phase==='idle')){requestAnimationFrame(loop);return;}
   NEEDREDRAW=false;
   ctx.clearRect(0,0,W,H);
   ctx.save();
@@ -17503,7 +17519,7 @@ function loop(){
   if(!PAUSED&&!EDIT){lifeTick(t);worldTick();}
   if((t|0)%12===0)renderAlmanac();
   if((t|0)%90===0)ambiTune();
-  if((t|0)%20===0)veilTune();
+  if((t|0)%120===0)veilTune();   /* 罩色有 .5s CSS 过渡，120ms 采一次足够；以前 20ms 一次，过渡期每秒几十次样式重算 */
   mvTick(t);
   if(SINK.on&&SINK.up>.20){
     const k=clamp((SINK.up-.20)/.80,0,1);
@@ -24166,6 +24182,14 @@ if($('#shMake'))$('#shMake').addEventListener('click',async()=>{
   const sh=document.getElementById('sheet');
   if(sh)new MutationObserver(sync).observe(sh,{attributes:true,attributeFilter:['class']});
   sync();
+})();
+/* 结算幕 / 排行榜开会时叫醒画布：这两幕几乎不透明（97.5%），开着期间主循环不再重画 */
+(function coverWatch(){
+  for(const id of ['endScr','boardScr']){
+    const e=document.getElementById(id);
+    if(e)new MutationObserver(()=>{coverScan();NEEDREDRAW=true;}).observe(e,{attributes:true,attributeFilter:['class']});
+  }
+  coverScan();
 })();
 /* 开机：把上次的名字与连胜接回来，并把名字填回输入框 */
 (function bootProf(){
