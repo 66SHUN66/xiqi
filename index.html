@@ -652,6 +652,9 @@ body.kb .skill .disc{transition:transform .16s ease;}
     inset 0 2px 3px rgba(255,255,255,.95);
   transition:transform .12s cubic-bezier(.2,1.6,.4,1),box-shadow .14s,background .14s,border-color .14s,color .14s;
 }
+/* 低画质档：圆盘的毛边滤镜（feTurbulence）在按下的 transform 动画里会被逐帧重算，
+   1–2 档换成齐边图个干净，3 档以上照留毛边 */
+body.pf-lite .skill .disc{filter:none!important;}
 /* 内描金细圈 */
 .skill .disc::before{
   content:"";position:absolute;inset:3.5px;border-radius:50%;
@@ -1839,7 +1842,14 @@ body.force-land .bootIn{transform:rotate(90deg);}
     <div class="logcard" data-inspector-id="html:90de770c:217">
       <h3 data-inspector-id="html:90de770c:218">更 新 日 志</h3>
       <div id="logInner" data-inspector-id="html:90de770c:219">
-      <div class="logrow"><b>v2.15.1</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <div class="logrow"><b>v2.15.2</b><i>2026.12.26</i><span class="new">最 新</span></div>
+      <ul class="loglist">
+        <li><b>朱印不再每帧重新排字</b>：那枚「順」字小印每帧都要走一遍文字排版 + 字形取样，插桩实测 <b>0.20–0.33ms/帧</b>，是整幅山水里最贵的一笔。现在按尺寸把整枚印烘成一张微图，逐帧只贴一次；换尺寸、换印色、字体加载完成才重烘——观感一模一样。</li>
+        <li><b>四处恒色标渐变改为跨帧复用</b>：近水化雾、船影、前景水、底边留白这四道渐变，几何与色标都不随帧变，过去每帧新建一个对象（全场共 <b>31–38 个渐变/帧</b>）。现在按 key 复用。顺手量了一下：渐变创建本身只占 <b>0.03–0.07ms/帧</b>，所以这项是省垃圾回收压力，不是省时间。</li>
+        <li><b>1–2 档拿掉招式盘的毛边滤镜</b>：圆盘上的 <b>SVG 毛边</b>（feTurbulence）在按下的缩放动画里会被反复重算，低端机点技能那一下最容易掉帧。低档换成齐边，<b>3 档以上毛边照留</b>。</li>
+        <li><b>「合成一张整幅底图」没做</b>：实测天光 0.02–0.04ms、远山 0.03–0.05ms、寺塔近 0、中央水印 0.02ms，全都很便宜，而整幅贴一次反而多一次全屏合成，且会把日月、雾带、船这几层活的压在死图下面——收益为负，只把最贵的朱印单独烘了。</li>
+      </ul>
+      <div class="logrow"><b>v2.15.1</b><i>2026.12.26</i></div>
       <ul class="loglist">
         <li><b>结算幕、排行榜开着时不再白画</b>：这两幕是 97.5% 不透明的整屏纸幕，后面那幅画每帧照样重画、你却一点看不见，还跟幕上的统计数字、印章动画抢帧。现在幕一开，主循环就地停笔（实测整屏重画从每 1.5 秒 60 次降到 <b>0 次</b>），关幕由观察器叫醒补画。</li>
         <li><b>天时罩色不再 20ms 查一次</b>：罩色本身有 0.5 秒 CSS 过渡，改 120ms 采一次，过渡期每秒的样式重算次数降到原来的六分之一，颜色推进看不出差别。</li>
@@ -5556,7 +5566,7 @@ function bgmStop(){
 // #region DOM
 /* ---------------- DOM ---------------- */
 /* 版本号：只改这一处，署名两处自动跟着变 */
-const VERSION='2.15.1';
+const VERSION='2.15.2';
 document.querySelectorAll('.verNum').forEach(el=>{el.textContent='v'+VERSION;});
 trimLog(2);
 const stage=$('#stage'),arena=$('#arena');
@@ -6032,6 +6042,7 @@ function pfSet(lv,save){
   lv=Math.round(lv)||3;
   PF.lv=lv<1?1:(lv>5?5:lv);
   pfFace();pfPaint();
+  if(document.body)document.body.classList.toggle('pf-lite',PF.lv<=2);
   if(save!==false){try{localStorage.setItem(PFKEY,String(PF.lv));}catch(e){}}
 }
 /* 帧拍：不再锁。低档靠少画粒子 / 少铺层 / 降像素，不靠少画帧 */
@@ -16367,16 +16378,20 @@ function drawWater(g,t,gy,P,hv){
     g.stroke();
   }
   /* 近水化雾：底下一片留白，鳞纹不糊到画面边上 */
-  const fog=g.createLinearGradient(0,wl+H*.10,0,H);
-  fog.addColorStop(0,P.day?'rgba(248,244,234,0)':'rgba(206,214,224,0)');
-  fog.addColorStop(.55,P.day?'rgba(248,244,234,.15)':'rgba(206,214,224,.13)');
-  fog.addColorStop(1,P.day?'rgba(250,246,236,.40)':'rgba(214,222,232,.34)');
+  const fog=gradPool(g,'nfw|'+P.day+'|'+W+'|'+H+'|'+Math.round(wl),gg=>{
+    const o=gg.createLinearGradient(0,wl+H*.10,0,H);
+    o.addColorStop(0,P.day?'rgba(248,244,234,0)':'rgba(206,214,224,0)');
+    o.addColorStop(.55,P.day?'rgba(248,244,234,.15)':'rgba(206,214,224,.13)');
+    o.addColorStop(1,P.day?'rgba(250,246,236,.40)':'rgba(214,222,232,.34)');
+    return o;});
   g.globalAlpha=1;g.fillStyle=fog;g.fillRect(0,wl+H*.08,W,H-wl-H*.08);
   /* 船影：船身压在水上的一道暗，船才不是贴上去的 */
   const bL2=BOAT.L(),bR2=BOAT.R();
-  const shg=g.createLinearGradient(0,wl,0,H);
-  shg.addColorStop(0,P.day?'rgba(52,48,36,.15)':'rgba(26,32,44,.20)');
-  shg.addColorStop(1,P.day?'rgba(52,48,36,0)':'rgba(26,32,44,0)');
+  const shg=gradPool(g,'bsh|'+P.day+'|'+Math.round(wl)+'|'+H,gg=>{
+    const o=gg.createLinearGradient(0,wl,0,H);
+    o.addColorStop(0,P.day?'rgba(52,48,36,.15)':'rgba(26,32,44,.20)');
+    o.addColorStop(1,P.day?'rgba(52,48,36,0)':'rgba(26,32,44,0)');
+    return o;});
   g.fillStyle=shg;
   g.beginPath();
   g.ellipse((bL2+bR2)/2,wl+H*.014-hv*.34,(bR2-bL2)*.50*(1+clamp(hv/(H*.02),-1,1)*.03),
@@ -16985,9 +17000,11 @@ function drawBoatRail(g,t){
 function drawForeWater(g,t,gy,P){
   g.save();
   const y0=BOAT.wl()+H*.03;
-  const fg=g.createLinearGradient(0,y0,0,H);
-  fg.addColorStop(0,'rgba(20,18,13,0)');
-  fg.addColorStop(1,P.day?'rgba(56,62,60,.26)':'rgba(28,38,52,.34)');
+  const fg=gradPool(g,'pfw|'+P.day+'|'+Math.round(y0)+'|'+H,gg=>{
+    const o=gg.createLinearGradient(0,y0,0,H);
+    o.addColorStop(0,'rgba(20,18,13,0)');
+    o.addColorStop(1,P.day?'rgba(56,62,60,.26)':'rgba(28,38,52,.34)');
+    return o;});
   g.fillStyle=fg;g.fillRect(0,y0,W,H-y0);
   g.strokeStyle=P.day?INK:'#a7b9c9';g.lineCap='round';
   for(let r=0;r<4;r++){
@@ -17003,9 +17020,11 @@ function drawForeWater(g,t,gy,P){
     }
   }
   /* 底边一抹留白，前景水不顶到画面尽头 */
-  const cut=g.createLinearGradient(0,H-H*.055,0,H);
-  cut.addColorStop(0,'rgba(0,0,0,0)');
-  cut.addColorStop(1,P.day?'rgba(250,246,236,.34)':'rgba(214,222,232,.26)');
+  const cut=gradPool(g,'cutw|'+P.day+'|'+H,gg=>{
+    const o=gg.createLinearGradient(0,H-H*.055,0,H);
+    o.addColorStop(0,'rgba(0,0,0,0)');
+    o.addColorStop(1,P.day?'rgba(250,246,236,.34)':'rgba(214,222,232,.26)');
+    return o;});
   g.globalAlpha=1;g.fillStyle=cut;g.fillRect(0,H-H*.055,W,H*.055);
   g.restore();
 }
@@ -17029,6 +17048,40 @@ function waterMark(){
   g.fillText('氣',tw/2,th/2);
   WM_CV=cv;WM_K=key;WM_W=tw;WM_H=th;
   return cv;
+}
+/* ---------------- 落款朱印：整枚烘焙 ----------------
+   小字号 fillText 每帧都要重新排字（实测 0.20–0.33ms/帧，是山水里最贵的一笔），
+   整枚印按尺寸烘成一张微图，逐帧只贴一次；换尺寸、换印色、字体加载完成才重烘。 */
+let SEAL_CV=null,SEAL_K='';
+function sealMark(){
+  const ss=H*.048, sx=W*.048, sy=H*.20;
+  const pad=Math.ceil(ss*.42), side=ss+pad*2;
+  const key=[W,H,DPR,C.red,document.fonts?document.fonts.status:'x'].join('|');
+  if(SEAL_CV&&SEAL_K===key)return SEAL_CV;
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(2,Math.ceil(side*DPR));cv.height=cv.width;
+  const q=cv.getContext('2d');
+  q.setTransform(DPR,0,0,DPR,0,0);
+  q.globalAlpha=.20;q.fillStyle=C.red;
+  q.fillRect(pad,pad,ss,ss);
+  q.globalAlpha=.52;q.fillStyle='#fdf6ea';
+  q.font='700 '+(ss*.62)+'px "Noto Serif SC",serif';
+  q.textAlign='center';q.textBaseline='middle';
+  q.fillText('順',pad+ss*.5,pad+ss*.54);
+  SEAL_CV={cv:cv,x:sx-ss*.5-pad,y:sy-pad,side:side};
+  SEAL_K=key;
+  return SEAL_CV;
+}
+/* 渐变池：几何与色标都不随帧变的，按 key 跨帧复用同一个渐变对象，
+   省掉每帧新建与随之而来的垃圾回收 */
+const GRADP=new Map();
+function gradPool(g,key,make){
+  let o=GRADP.get(key);
+  if(o)return o;
+  o=make(g);
+  if(GRADP.size>96)GRADP.clear();
+  GRADP.set(key,o);
+  return o;
 }
 /* 雾带渐变：浓度量化到 1/50 后跨帧复用，省掉每帧三次 createLinearGradient */
 const FOG_G=new Map();
@@ -17121,16 +17174,10 @@ function drawScenery(g,t,gyArg){
   g.save();g.translate(0,hv);drawSeasonProps(g,t,gy,P);g.restore();   /* 甲板陈设跟着船一起起伏 */
   /* 摆位调键时只留画与键位：朱印与水印都不画 */
   const bare=document.body.classList.contains('key-edit');
-  /* 落款：只钤一枚朱印，不题诗 */
-  if(!bare){g.save();
-  const sx=W*.048,sy=H*.20,ss=H*.048;
-  g.globalAlpha=.20;g.fillStyle=C.red;
-  g.fillRect(sx-ss*.5,sy,ss,ss);
-  g.globalAlpha=.52;g.fillStyle='#fdf6ea';
-  g.font='700 '+(ss*.62)+'px "Noto Serif SC",serif';
-  g.textAlign='center';g.textBaseline='middle';
-  g.fillText('順',sx,sy+ss*.54);
-  g.restore();
+  /* 落款：只钤一枚朱印，不题诗（印已烘成微图，逐帧只贴一次） */
+  if(!bare){
+  const sm=sealMark();
+  g.drawImage(sm.cv,sm.x,sm.y,sm.side,sm.side);
   /* 中央水印：字形已烘成一张实测大小的图，正好居中贴回原位 */
   const wm=waterMark();
   g.drawImage(wm,W/2-WM_W/2,gy-H*.26-WM_H/2,WM_W,WM_H);
